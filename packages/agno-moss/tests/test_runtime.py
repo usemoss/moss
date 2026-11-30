@@ -161,6 +161,32 @@ def test_upsert_empty_list_noop(runtime, mock_moss_client):
 # ------------------------------------------------------------------
 
 
+def test_search_with_results(runtime, mock_moss_client):
+    hit = MagicMock()
+    hit.id = "hit-sync"
+    hit.text = "Sync found text"
+    hit.score = 0.95
+    hit.metadata = {"tag": "sync"}
+
+    query_res = MagicMock()
+    query_res.docs = [hit]
+    mock_moss_client.query.return_value = query_res
+
+    results = runtime.search("sync query", limit=4, filters={"tag": "sync"})
+
+    mock_moss_client.query.assert_awaited_once()
+    args, kwargs = mock_moss_client.query.call_args
+    assert args[0] == runtime.index_name
+    assert args[1] == "sync query"
+    assert kwargs["options"].top_k == 4
+    assert kwargs["options"].alpha == pytest.approx(runtime.alpha)
+    assert kwargs["options"].filter == {"tag": "sync"}
+
+    assert len(results) == 1
+    assert results[0].id == "hit-sync"
+    assert results[0].content == "Sync found text"
+
+
 async def test_async_search(runtime, mock_moss_client):
     hit = MagicMock()
     hit.id = "hit-1"
@@ -198,24 +224,29 @@ def test_search_empty_docs(runtime, mock_moss_client):
 # ------------------------------------------------------------------
 
 
-def test_exists_and_async_exists(runtime, mock_moss_client):
+async def test_exists_and_async_exists(runtime, mock_moss_client):
     idx_mock = MagicMock()
     idx_mock.name = runtime.index_name
     mock_moss_client.list_indexes.return_value = [idx_mock]
 
     assert runtime.exists() is True
+    assert await runtime.async_exists() is True
 
     mock_moss_client.list_indexes.return_value = []
     assert runtime.exists() is False
+    assert await runtime.async_exists() is False
 
 
-def test_name_exists(runtime, mock_moss_client):
+async def test_name_exists_and_async_name_exists(runtime, mock_moss_client):
     idx_mock = MagicMock()
     idx_mock.name = runtime.index_name
     mock_moss_client.list_indexes.return_value = [idx_mock]
 
     assert runtime.name_exists(runtime.index_name) is True
+    assert await runtime.async_name_exists(runtime.index_name) is True
+
     assert runtime.name_exists("other-name") is False
+    assert await runtime.async_name_exists("other-name") is False
 
 
 def test_id_exists(runtime, mock_moss_client):
@@ -244,7 +275,7 @@ def test_content_hash_exists(runtime, mock_moss_client):
 # ------------------------------------------------------------------
 
 
-def test_create_and_async_create(runtime, mock_moss_client):
+def test_create(runtime, mock_moss_client):
     idx_mock = MagicMock()
     idx_mock.name = runtime.index_name
     mock_moss_client.list_indexes.return_value = [idx_mock]
@@ -253,10 +284,24 @@ def test_create_and_async_create(runtime, mock_moss_client):
     mock_moss_client.load_index.assert_awaited_once()
 
 
-def test_drop_and_async_drop(runtime, mock_moss_client):
+async def test_async_create(runtime, mock_moss_client):
+    idx_mock = MagicMock()
+    idx_mock.name = runtime.index_name
+    mock_moss_client.list_indexes.return_value = [idx_mock]
+
+    await runtime.async_create()
+    mock_moss_client.load_index.assert_awaited_once()
+
+
+async def test_drop_and_async_drop(runtime, mock_moss_client):
     runtime._index_loaded = True
     runtime.drop()
-    mock_moss_client.delete_index.assert_awaited_once_with(runtime.index_name)
+    mock_moss_client.delete_index.assert_awaited_with(runtime.index_name)
+    assert runtime._index_loaded is False
+
+    runtime._index_loaded = True
+    await runtime.async_drop()
+    mock_moss_client.delete_index.assert_awaited_with(runtime.index_name)
     assert runtime._index_loaded is False
 
 
