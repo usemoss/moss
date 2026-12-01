@@ -259,7 +259,7 @@ Three parts:
 - **Index** - your documents and their vectors, packaged as a single artifact that lives on Moss Cloud.
 - **Runtime** - embedded in your application. It pulls indexes over HTTPS, holds them in memory, and serves queries locally.
 
-Once an index is loaded, queries don't leave your process - that's where the sub-10 ms latency comes from. Document changes flow through Moss Cloud and the runtime stays in sync.
+Once an index is loaded, queries run inside your process - that's where the sub-10 ms latency comes from. Query text reaches Moss Cloud only if your organization opts in to [query sharing](https://docs.moss.dev/docs/reference/telemetry#query-sharing). Document changes flow through Moss Cloud and the runtime stays in sync.
 
 ### Two ways to run the runtime
 
