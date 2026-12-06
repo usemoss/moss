@@ -20,8 +20,7 @@ client = OpenAI(
 try:
     response = client.responses.create(
         model="moss/fastlane-1",
-        instructions="You are the support agent for Acme.",
-        input="Write a one-sentence greeting for a customer.",
+        input="Reply with the word ready.",
     )
 except OpenAIError as error:
     sys.exit(f"Request failed: {error}")

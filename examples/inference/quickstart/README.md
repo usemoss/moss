@@ -19,16 +19,18 @@ node stream.mjs
 
 ## Expected output
 
-The wording varies. The Python and Node scripts print the reply text, the `stream` ones as it arrives:
+`first_response.py` and `first_response.mjs` print the reply text:
 
 ```text
-Thank you for reaching out to Acme, and how can we assist you today?
+ready
 ```
+
+The `stream` scripts print a one-sentence greeting as it arrives; the wording varies.
 
 `curl.sh` prints the JSON (trimmed here), with the text in `output[0].content[0].text`. The token counts differ when the reply comes from the reply cache:
 
 ```json
-{"id":"resp_329a...","object":"response","status":"completed","model":"moss/fastlane-1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Thank you for reaching out to Acme, and how can we assist you today?"}]}],"usage":{"total_tokens":147,"input_tokens":129,"output_tokens":18}}
+{"id":"resp_6cfe...","object":"response","status":"completed","model":"moss/fastlane-1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ready"}]}],"usage":{"total_tokens":94,"input_tokens":92,"output_tokens":2}}
 ```
 
 On an error every script exits non-zero. With a wrong key:

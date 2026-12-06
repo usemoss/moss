@@ -32,27 +32,23 @@ OpenAI-compatible API, with SDKs for Python, Node.js, Swift, Android and C.
 [Sign up](https://portal.usemoss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys):
 
 ```bash
-export MOSS_PROJECT_ID=your_project_id
-export MOSS_PROJECT_KEY=your_project_key
+export MOSS_PROJECT_ID="your-project-id"
+export MOSS_PROJECT_KEY="your-project-key"
 ```
 
 Calls are billed against the project's credits; see [pricing](https://docs.moss.dev/docs/inference/pricing).
 
 ```bash
 curl --fail-with-body -sS https://inference.moss.dev/v1/responses \
-  -H "Authorization: Bearer $MOSS_PROJECT_ID:$MOSS_PROJECT_KEY" \
+  -H "Authorization: Bearer ${MOSS_PROJECT_ID}:${MOSS_PROJECT_KEY}" \
   -H "Content-Type: application/json" \
-  -d '{
-    "model": "moss/fastlane-1",
-    "instructions": "You are the support agent for Acme.",
-    "input": "Write a one-sentence greeting for a customer."
-  }'
+  -d '{"model":"moss/fastlane-1","input":"Reply with the word ready."}'
 ```
 
-The response, trimmed. The wording varies, and the token counts differ when the reply comes from the reply cache:
+The response, trimmed. The token counts differ when the reply comes from the reply cache:
 
 ```json
-{"id":"resp_7342...","object":"response","status":"completed","model":"moss/fastlane-1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Thank you for reaching out to Acme; how can I assist you today?"}]}],"usage":{"total_tokens":146,"input_tokens":129,"output_tokens":17}}
+{"id":"resp_6cfe...","object":"response","status":"completed","model":"moss/fastlane-1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ready"}]}],"usage":{"total_tokens":94,"input_tokens":92,"output_tokens":2}}
 ```
 
 With the OpenAI SDK, only the base URL and the key are specific to Moss:
