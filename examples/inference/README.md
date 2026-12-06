@@ -31,6 +31,7 @@ Runnable examples for [Moss Inference](https://docs.moss.dev/docs/inference/over
 | [livekit](livekit/) | A LiveKit voice agent with Moss Inference as the LLM | Python | Demo index; Deepgram and Cartesia keys for audio |
 | [pipecat](pipecat/) | A Pipecat pipeline with Moss Inference as the LLM | Python | Demo index; Deepgram and Cartesia keys for audio |
 | [vapi](vapi/) | Set Moss Inference as the Custom LLM in the Vapi dashboard | No code | A Vapi account; demo index for the grounded step |
+| [elevenlabs](elevenlabs/) | Set Moss Inference as the Custom LLM in the ElevenLabs dashboard | No code | An ElevenLabs account; demo index for the grounded step |
 | [retell](retell/) | Connect Moss Inference to a Retell agent through a small websocket server | Python | Demo index; a Retell account |
 | [browser-task](browser-task/) | A browser agent task through `POST /v1/tasks` | Python | |
 | [eval](eval/) | Accuracy, latency and cost on a labelled question set | Python | Demo index |
