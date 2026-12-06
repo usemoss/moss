@@ -45,36 +45,70 @@ The response, trimmed. The token counts differ when the reply comes from the rep
 {"id":"resp_6cfe...","object":"response","status":"completed","model":"moss/fastlane-1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ready"}]}],"usage":{"total_tokens":94,"input_tokens":92,"output_tokens":2}}
 ```
 
-With the OpenAI SDK, only the base URL and the key are specific to Moss:
+The same request with the OpenAI SDK. Only the base URL and the key are specific to Moss.
+
+Python (`pip install openai`):
 
 ```python
+import os
+from openai import OpenAI
+
 client = OpenAI(
     base_url="https://inference.moss.dev/v1",
-    api_key=f"{project_id}:{project_key}",
+    api_key=f"{os.environ['MOSS_PROJECT_ID']}:{os.environ['MOSS_PROJECT_KEY']}",
 )
+response = client.responses.create(
+    model="moss/fastlane-1",
+    input="Reply with the word ready.",
+)
+print(response.output_text)
 ```
 
-Runnable Python and Node versions, with streaming, are in [`examples/inference/quickstart/`](examples/inference/quickstart/).
+Node (`npm install openai`):
+
+```js
+import OpenAI from 'openai'
+
+const client = new OpenAI({
+  baseURL: 'https://inference.moss.dev/v1',
+  apiKey: `${process.env.MOSS_PROJECT_ID}:${process.env.MOSS_PROJECT_KEY}`,
+})
+const response = await client.responses.create({
+  model: 'moss/fastlane-1',
+  input: 'Reply with the word ready.',
+})
+console.log(response.output_text)
+```
+
+Runnable versions, with streaming, are in [`examples/inference/quickstart/`](examples/inference/quickstart/).
 
 ## Ground it in your data
 
-Name a Moss index in the `X-Moss-Indexes` header and the gateway searches it before the model answers. The [grounded-answer](examples/inference/grounded-answer/) recipe builds a small FAQ index and asks it two questions, one the FAQ does not cover. It needs [uv](https://docs.astral.sh/uv/).
+Name a Moss index in the `X-Moss-Indexes` header and the gateway searches it before the model answers. First create the demo index, a small shipping FAQ (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash
 cd examples/inference/grounded-answer
 uv run seed.py
-uv run ask.py
+```
+
+Then ask, with the same client as above:
+
+```python
+response = client.responses.create(
+    model="moss/fastlane-1",
+    instructions="You are the support agent for Acme. Answer only from the facts provided. "
+    "If they do not contain the answer, say you don't have that information.",
+    input="How long does delivery to Canada take?",
+    extra_headers={"X-Moss-Indexes": "moss-inference-demo-faq"},
+)
+print(response.output_text)
 ```
 
 ```text
-Q: How long does delivery to Canada take?
-A: Standard delivery to Canada takes 5–7 business days.
-
-Q: Do you offer gift wrapping?
-A: I don’t have that information.
+Standard delivery to Canada takes 5–7 business days.
 ```
 
-Its README then changes a fact in the index and shows the answer change.
+A question the FAQ does not cover, such as "Do you offer gift wrapping?", gets "I don’t have that information." The [grounded-answer](examples/inference/grounded-answer/) recipe runs both, then changes a fact in the index and shows the answer change.
 
 ## Recipes
 
