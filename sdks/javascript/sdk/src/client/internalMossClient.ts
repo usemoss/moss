@@ -142,8 +142,8 @@ interface ParseOptionsInput {
 }
 
 /**
- * The native auth bridge's request callback. `rejectedToken` is set on the
- * retry after a 401 and holds the token the Moss service rejected.
+ * The native auth bridge's request callback. `rejectedToken` is set after the
+ * Moss service refused a token, on a 401 or a telemetry post, and holds that token.
  */
 type AuthNotifyFn = (
   err: Error | null,
@@ -334,8 +334,8 @@ export class InternalMossClient {
         }
       };
       // NAPI-RS calls notifyFn with Node.js error-first convention:
-      // (err, requestId, rejectedToken). rejectedToken is set on the retry
-      // after a 401, and the cache drops it if it still holds it. err is null
+      // (err, requestId, rejectedToken). rejectedToken is set after a refused
+      // token, and the cache drops it if it still holds it. err is null
       // on every current call (the Rust bridge always calls with Ok, passing
       // the request id and the rejected token or null), but the same rule as
       // `wrapProgress` applies: an error means there is no payload, so there

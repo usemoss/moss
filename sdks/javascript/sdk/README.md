@@ -586,6 +586,27 @@ for (const file of (await client.tasks.files.list(done.id)).data) {
 }
 ```
 
+A task created with `zero_data_retention: true` keeps its content only while
+it runs and for about an hour after it ends, its `content_expires_at`, so
+`wait` or `retrieve` can collect the answer. Then the gateway blanks it:
+`goal` becomes empty, `output_schema`, `metadata`, `result` and
+`verification` become null, `error` keeps its `code` with an empty `message`,
+and `content_deleted_at` says when. `retrieve` keeps answering with the id,
+status, times, model, limits and usage. The gateway stores no trace,
+screenshots or files for such a task: `trace`, `files.list` and
+`files.content` reject with a 410 `zero_data_retention`, and
+`files_expire_at` is null. Only an organization on the enterprise plan may
+ask: elsewhere the create rejects with a 400 `zero_data_retention_not_enabled`,
+while false or nothing is fine anywhere.
+
+```typescript
+const done = await client.tasks.run(
+  { goal: "Find the library's opening hours.", environment: { type: "browser" }, zero_data_retention: true },
+  { timeout: 600_000 },
+);
+console.log(done.result?.output_text, done.content_expires_at);
+```
+
 Each call takes the options of `responses.create`, and retries as it does.
 `create` and `run` also take `apiKey`, and send only that call's key as
 `X-Moss-Provider-Key`, for the task's model calls; see the pricing docs. Tasks
@@ -599,15 +620,63 @@ the client's `headers` is not used. `inference.tasks` is the `tasks` of a client
 built from the environment, and reading it throws when the credentials are
 missing.
 
+#### Task scripts
+
+A task can run your own Playwright script before the agent. Store the script
+once with `client.scripts.create`, then pass its id as the `script` of
+`tasks.create` or `tasks.run`. When the script exits 0 the task completes with
+no model call. When it keeps failing, the agent finishes the task in the same
+browser and writes a corrected script, which replaces the stored one for the
+next run:
+
+```typescript
+import { readFile } from "node:fs/promises";
+
+const script = await client.scripts.create({
+  name: "report-sync",
+  source: await readFile("sync.ts", "utf8"),
+});
+const task = await client.tasks.run({
+  environment: { type: "browser" },
+  script: { id: script.id, retries: 2, env: { SINCE: "2026-11-28" } },
+});
+console.log(task.script?.ran_by, task.script?.updated);
+```
+
+A script is one Playwright file in Python, JavaScript or TypeScript. The
+gateway reads the language from the source and returns it as `language`,
+`python` or `node`. The script connects to the task's browser with
+`chromium.connectOverCDP(process.env.MOSS_CDP_URL)`, in Python
+`chromium.connect_over_cdp(os.environ["MOSS_CDP_URL"])`, and does not launch
+one. `script` takes the `id`, `retries`, how many times a failing script runs
+again, 2 when left out, and `env`, the environment variables the
+script reads its inputs from. Pass `goal` or `script`, not both. The task's
+time limit covers the script, its retries and the agent. The task's `script`
+has the script's `id`, `ran_by`,
+which is `script` or `agent` once one of them has run, else null, and `updated`, true
+when the agent's script replaced the stored one.
+
+`scripts.retrieve(script.id)` resolves to the script with its `source`,
+`previous_source` and `updated_by_task`, and
+`scripts.update(script.id, { source })` replaces the source and resolves to the
+script with its `version` one higher. To revert an update, send the
+`previous_source` back. `scripts.list({ limit, after })` resolves to a page of
+the project's scripts, newest first and without their source; pass its
+`last_id` as `after` while `has_more` is true. The gateway sends the script's source to the model when
+the agent takes over, so keep credentials out of it.
+`inference.scripts` is the `scripts` of a client built from the environment.
+
 | `status` | `type` | `errorCode` | When |
 | --- | --- | --- | --- |
 | 400 | `invalid_request_error` | `invalid_request_error` | A field or value the gateway refuses |
 | 400 | `invalid_request_error` | `model_not_found` | A model the gateway does not serve |
+| 400 | `invalid_request_error` | `zero_data_retention_not_enabled` | `zero_data_retention: true` for an organization that is not on the enterprise plan |
 | 403 | `permission_error` | `tasks_not_enabled` | Tasks are not enabled for the project |
 | 404 | `not_found_error` | `not_found_error` | No such task in the project, no trace yet, or no such file |
 | 429 | `rate_limit_error` | `too_many_queued_tasks` | Too many queued tasks; retry after `retryAfter` |
 | 409 | `invalid_request_error` | `task_not_finished` | The files of a task that has not ended |
 | 410 | `invalid_request_error` | `files_expired` | The trace or files after `files_expire_at` |
+| 410 | `invalid_request_error` | `zero_data_retention` | The trace or files of a task created with `zero_data_retention` |
 | 422 | `invalid_request_error` | `idempotency_key_reused` | A create's key was sent before with another body |
 | 503 | `server_error` | `server_error` | Tasks are not enabled on the gateway |
 | 503 | `server_error` | `tasks_unavailable` | Tasks cannot run now; a create retries after `retryAfter` |

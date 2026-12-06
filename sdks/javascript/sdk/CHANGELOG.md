@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-01
+
+### Added
+
+- `goal` is optional in the parameters of `tasks.create` and `tasks.run`: pass `goal` or `script`, not both.
+- `MossInference.scripts.list({ limit, after })` resolves to a `ScriptList`, a page of the project's scripts, newest first and without their source, with `first_id`, `last_id`, `has_more` and `total`. `limit` is 1 to 100 and 20 when left out, and `after` takes the `last_id` of the page before.
+- `MossInference.scripts` stores the Playwright scripts that a task can run before its agent: `create({ name, source })` resolves to a `Script` with its `id`, `language` and `version`, `retrieve` resolves to it with its `source`, `previous_source` and `updated_by_task`, and `update(scriptId, { source })` replaces the source and raises the `version`. The parameters of `tasks.create` and `tasks.run` take `script`, a `TaskScriptParams` with the script's `id` and an optional `retries` and `env`, and `Task` gains `script`, a `TaskScript` with `ran_by`, `script` or `agent`, and `updated`. `inference.scripts` is the `scripts` of a client built from the environment.
+
+## [1.27.0] - 2026-11-26
+
+### Added
+
+- `zero_data_retention` in the parameters of `tasks.create` and `tasks.run`. A task created with it keeps its content only while it runs and for about an hour after it ends, so `wait` or `retrieve` can collect the answer, and the gateway stores no trace, screenshots or files for it. `Task` gains `zero_data_retention`, `content_expires_at`, when the gateway blanks the content, and `content_deleted_at`, when it did. A blanked task keeps its id, status, times, model, limits and usage, with an empty `goal`, null `output_schema`, `metadata`, `result` and `verification`, and an `error` that keeps its `code` with an empty `message`. `files_expire_at` is null for such a task. Only an organization on the enterprise plan may ask: elsewhere the create rejects with an `InferenceError` of status 400 and `errorCode` `zero_data_retention_not_enabled`.
+- `tasks.trace`, `tasks.files.list` and `tasks.files.content` reject with an `InferenceError` of status 410, type `invalid_request_error` and `errorCode` `zero_data_retention` for a task created with `zero_data_retention`, which has no trace or files. The call is not retried.
+
+### Fixed
+
+- A `MossClient` or session whose project key Moss rejects no longer exchanges the key again on every telemetry flush, every 3 seconds, while it has usage to report. It tries the key again after about a minute, and after each further rejection in a row it waits twice as long, up to an hour. Until then a call that needs the key fails at once with a `MossError` whose code is `UNAUTHORIZED`, without contacting Moss. `loadIndex`, `loadIndexes` and opening a session still try the key, at most once every 10 seconds. A token ends the wait. Clients in one process with the same key wait together, and a client with another key, or a new process, tries at once.
+- Telemetry that Moss refuses, for a revoked license or a token it no longer accepts, is no longer posted again every 3 seconds. A refused token is replaced once, and then the client waits from about a minute up to an hour between posts. After a license returns, queries work again once a client's telemetry is accepted.
+
 ## [1.26.0] - 2026-11-23
 
 ### Added

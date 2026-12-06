@@ -304,13 +304,26 @@ export interface TaskLimits {
 }
 
 /**
+ * The stored script a task runs before its agent. The agent takes over when the script
+ * keeps failing, and `script` on the {@link Task} says which of them reached the goal.
+ */
+export interface TaskScriptParams {
+  /** The id that `scripts.create` gave, such as `scr_...`. */
+  id: string;
+  /** How many times a failing script runs again. The gateway uses 2 when it is left out. */
+  retries?: number;
+  /** The environment variables the script reads its inputs from. */
+  env?: Record<string, string>;
+}
+
+/**
  * The parameters of `tasks.create`, sent as the JSON body unchanged.
  * The gateway fills in what is left out, such as the model and the limits,
  * and refuses a field it does not know with `invalid_request_error`.
  */
 export interface TaskCreateParams {
-  /** What the agent should do, in plain words. */
-  goal: string;
+  /** What the agent should do, in plain words. Pass `goal` or `script`, not both. */
+  goal?: string;
   environment: TaskEnvironment;
   /** A JSON Schema for `result.output`. The gateway checks the answer against it. */
   output_schema?: Record<string, unknown>;
@@ -320,6 +333,16 @@ export interface TaskCreateParams {
   effort?: "low" | "medium" | "high";
   /** Your own data, sent back with the task. */
   metadata?: Record<string, unknown>;
+  /**
+   * True keeps the task's content only while it runs and for about an hour after it ends,
+   * so `wait` or `retrieve` can collect the answer, and stores no trace, screenshots or files.
+   * Then the gateway blanks the content; see `content_deleted_at` on {@link Task}.
+   * Only an organization on the enterprise plan may ask: elsewhere the create rejects
+   * with a 400 `zero_data_retention_not_enabled`, while false or nothing is fine anywhere.
+   */
+  zero_data_retention?: boolean;
+  /** A stored script to run before the agent. */
+  script?: TaskScriptParams;
 }
 
 /** The state of a task. It ends `completed`, `failed` or `cancelled`. */
@@ -360,6 +383,16 @@ export interface TaskError {
   [key: string]: any;
 }
 
+/** The script of a task. */
+export interface TaskScript {
+  id: string;
+  /** `script` when the script reached the goal, `agent` when the agent took over. */
+  ran_by: "script" | "agent" | (string & {}) | null;
+  /** True when the agent's corrected script replaced the stored one. */
+  updated: boolean;
+  [key: string]: any;
+}
+
 /**
  * A task, the JSON the gateway sent. `Output` types `result.output`.
  * The SDK does not check it: `verification` says whether it matched `output_schema`.
@@ -392,9 +425,80 @@ export interface Task<Output = unknown> {
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
-  /** When the gateway removes the trace and files, 7 days after the task ends. */
+  /**
+   * When the gateway removes the trace and files, 7 days after the task ends.
+   * Null for a task with `zero_data_retention`, which has none.
+   */
   files_expire_at?: string | null;
+  /** True for a task created with `zero_data_retention`. */
+  zero_data_retention?: boolean;
+  /**
+   * When the gateway blanks the content of a task with `zero_data_retention`,
+   * about an hour after it ends. Null before it ends, and for other tasks.
+   */
+  content_expires_at?: string | null;
+  /**
+   * When the gateway blanked the content. Null while the content is there. Blanked, `goal`
+   * is empty, `output_schema`, `metadata`, `result` and `verification` are null, `error`
+   * keeps its `code` with an empty `message`, and the id, status, times, model, limits
+   * and usage stay.
+   */
+  content_deleted_at?: string | null;
+  /** The script the task ran first, for a task created with `script`. */
+  script?: TaskScript | null;
   [key: string]: any;
+}
+
+/** A stored Playwright script that a task can run before its agent, the JSON the gateway sent. */
+export interface Script {
+  /** Such as `scr_...`. */
+  id: string;
+  name: string;
+  /** Which the gateway reads from the source. */
+  language: "python" | "node" | (string & {});
+  /** 1 for a new script, and one more after each update. */
+  version: number;
+  /** The source, which `scripts.retrieve` returns. */
+  source?: string;
+  /** The source before the last update, which `scripts.retrieve` returns. */
+  previous_source?: string | null;
+  /** The id of the task whose agent last rewrote the script. */
+  updated_by_task?: string | null;
+  [key: string]: any;
+}
+
+/** The parameters of `scripts.create`, sent as the JSON body unchanged. */
+export interface ScriptCreateParams {
+  name: string;
+  /** The source of one Playwright file, in Python, JavaScript or TypeScript. */
+  source: string;
+}
+
+/** The parameters of `scripts.list`, sent as the query. */
+export interface ScriptListParams {
+  /** The scripts of a page, 1 to 100, and 20 when left out. */
+  limit?: number;
+  /** The `last_id` of the page before, for the page that follows it. */
+  after?: string;
+}
+
+/** A page of a project's scripts, newest first, each without its source. */
+export interface ScriptList {
+  object: "list";
+  data: Script[];
+  first_id: string | null;
+  /** The `after` of the next page. */
+  last_id: string | null;
+  /** True when more scripts follow the page. */
+  has_more: boolean;
+  /** The number of the project's scripts, across all pages. */
+  total: number;
+  [key: string]: any;
+}
+
+/** The parameters of `scripts.update`, sent as the JSON body unchanged. */
+export interface ScriptUpdateParams {
+  source: string;
 }
 
 /** A file of a task, such as a screenshot. */
