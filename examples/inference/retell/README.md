@@ -35,7 +35,7 @@ It prints an `https://<host>` URL. Keep it and the server running.
 
 ## 3. Connect it in the Retell dashboard
 
-1. Go to **Agents > Create an Agent > Voice Agent**.
+1. In the [Retell dashboard](https://dashboard.retellai.com), go to **Agents > Create an Agent > Voice Agent**.
 2. In the dialog, open **Other options** (top right), choose **Custom LLM** and create the agent.
 
    <img src="custom-llm.png" width="600" alt="Retell Create agent dialog with the Other options menu open and Custom LLM highlighted">

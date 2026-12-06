@@ -4,14 +4,12 @@
 
 ## Set it up in the dashboard
 
-1. **Integrations > Model Providers > Custom LLM**: paste `<project_id>:<project_key>` into **API Key**, leave the OAuth2 fields empty, and press **Save**.
-2. **Assistants**: open your assistant and click the **Model** card. In **Model Settings**, set:
+1. In [Integrations](https://dashboard.vapi.ai/settings/integrations), open **Model Providers > Custom LLM**. Paste `<project_id>:<project_key>` into **API Key**, leave the OAuth2 fields empty, and press **Save**.
+2. In [Assistants](https://dashboard.vapi.ai/assistants), open your assistant and click the **Model** card. In **Model Settings**, set:
    - **Model** (the dropdown): `Custom LLM`
    - **Model** (the text field): `moss/fastlane-1`
    - **Custom LLM URL**: `https://inference.moss.dev/v1`
 3. Press **Publish > Next > Publish**, then **Talk**.
-
-<img src="custom-llm.png" width="400" alt="Vapi Model Settings panel with Custom LLM selected, model moss/fastlane-1 and Custom LLM URL https://inference.moss.dev/v1">
 
 ## Answer from your own data
 
