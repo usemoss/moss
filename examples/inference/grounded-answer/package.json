@@ -1,0 +1,9 @@
+{
+  "name": "moss-inference-grounded-answer",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "openai": "^7.0.0"
+  }
+}

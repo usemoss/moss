@@ -1,0 +1,21 @@
+{
+  "name": "Acme support (Moss Inference)",
+  "firstMessage": "Hi, this is Acme support. How can I help?",
+  "model": {
+    "provider": "custom-llm",
+    "url": "https://inference.moss.dev/v1",
+    "model": "moss/fastlane-1",
+    "headers": {
+      "X-Moss-Indexes": "moss-inference-demo-faq"
+    },
+    "metadataSendMode": "off",
+    "temperature": 0.3,
+    "maxTokens": 250,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are the phone support agent for Acme. Answer only from the facts provided, in one or two short spoken sentences. If they do not contain the answer, say you don't have that information."
+      }
+    ]
+  }
+}
