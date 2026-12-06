@@ -31,7 +31,7 @@ export type { IAuthenticator, AuthToken } from "./auth/authenticator.interface";
 
 // Responses and browser tasks through the Moss inference gateway, in the shape of OpenAI's APIs
 export { MossInference, inference } from "./inference";
-export type { Responses, TaskFiles, Tasks } from "./inference";
+export type { Responses, Scripts, TaskFiles, Tasks } from "./inference";
 export { ResponseStream } from "./inference/stream";
 export { InferenceError } from "./inference/error";
 export type { InferenceErrorType } from "./inference/error";
@@ -56,6 +56,11 @@ export type {
   ResponseOutputText,
   ResponseStreamEvent,
   ResponseUsage,
+  Script,
+  ScriptCreateParams,
+  ScriptList,
+  ScriptListParams,
+  ScriptUpdateParams,
   Task,
   TaskCreateOptions,
   TaskCreateParams,
@@ -68,6 +73,8 @@ export type {
   TaskRequestOptions,
   TaskResult,
   TaskRunOptions,
+  TaskScript,
+  TaskScriptParams,
   TaskStatus,
   TaskUsage,
   TaskVerification,

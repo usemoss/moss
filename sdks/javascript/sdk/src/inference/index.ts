@@ -14,6 +14,11 @@ import type {
   ResponseCreateParams,
   ResponseCreateParamsNonStreaming,
   ResponseCreateParamsStreaming,
+  Script,
+  ScriptCreateParams,
+  ScriptList,
+  ScriptListParams,
+  ScriptUpdateParams,
   Task,
   TaskCreateOptions,
   TaskCreateParams,
@@ -206,7 +211,10 @@ export interface Responses {
   ): Promise<ResponseStream | MossResponse>;
 }
 
-/** The files of a task, under `tasks.files`. */
+/**
+ * The files of a task, under `tasks.files`. A task created with `zero_data_retention`
+ * has none: its calls reject with a 410 `zero_data_retention`.
+ */
 export interface TaskFiles {
   /**
    * Lists the screenshots and output files of a task once it ends.
@@ -264,17 +272,42 @@ export interface Tasks {
    * The agent's step-by-step record, as the gateway sent it.
    * It rejects with `not_found_error` until `trace_available` is true,
    * and with `files_expired` after `files_expire_at`, 7 days after the task ends.
+   * A task created with `zero_data_retention` has no trace: it rejects with a 410
+   * `zero_data_retention`.
    */
   trace(taskId: string, options?: TaskRequestOptions): Promise<unknown>;
   readonly files: TaskFiles;
+}
+
+/**
+ * The `scripts` namespace of a {@link MossInference} client: stored Playwright scripts that
+ * tasks run before their agent. Pass a script's id as the `script` of `tasks.create` or `tasks.run`.
+ * Failures reject with {@link InferenceError}.
+ */
+export interface Scripts {
+  /** Stores a script and resolves to it, with its `id` and `version` 1. */
+  create(params: ScriptCreateParams, options?: TaskRequestOptions): Promise<Script>;
+  /** Fetches a page of the project's scripts, newest first, each without its source. */
+  list(params?: ScriptListParams, options?: TaskRequestOptions): Promise<ScriptList>;
+  /** Fetches a script by its id, with its `source` and `previous_source`. */
+  retrieve(scriptId: string, options?: TaskRequestOptions): Promise<Script>;
+  /**
+   * Replaces the source of a script and resolves to it, with its `version` one higher.
+   * The source it had becomes its `previous_source`, so sending that back reverts it.
+   */
+  update(
+    scriptId: string,
+    params: ScriptUpdateParams,
+    options?: TaskRequestOptions,
+  ): Promise<Script>;
 }
 
 /** A Tasks API request, with its path under the base URL. */
 interface TaskCall {
   method: "GET" | "POST";
   path: string;
-  /** The parameters of a create, the one call with a body, which must not start two tasks. */
-  body?: TaskCreateParams;
+  /** The parameters of a task create, which must not start two tasks, or of a script call. */
+  body?: TaskCreateParams | ScriptCreateParams | ScriptUpdateParams;
   /** Sent as `Accept`, `application/json` by default. */
   accept?: string;
   /** The milliseconds left in a wait, which cut the call's `timeout` when shorter. */
@@ -310,6 +343,13 @@ function taskPath(taskId: unknown): string {
   if (typeof taskId !== "string" || taskId === "" || taskId === "." || taskId === "..")
     throw invalid("taskId must be a task id, such as task_...");
   return `/tasks/${encodeURIComponent(taskId)}`;
+}
+
+/** The URL path of a script, after its id is checked and encoded. */
+function scriptPath(scriptId: unknown): string {
+  if (typeof scriptId !== "string" || scriptId === "" || scriptId === "." || scriptId === "..")
+    throw invalid("scriptId must be a script id, such as scr_...");
+  return `/tasks/scripts/${encodeURIComponent(scriptId)}`;
 }
 
 /** The URL path of a task's file, each part encoded. Empty, `.` and `..` parts are an error. */
@@ -411,6 +451,29 @@ function tasksOf(send: (call: TaskCall, options?: TaskCreateOptions) => Promise<
   });
 }
 
+/** The `scripts` namespace over `send`, which makes one Tasks API request. */
+function scriptsOf(
+  send: (call: TaskCall, options?: TaskRequestOptions) => Promise<TaskReply>,
+): Scripts {
+  const script = async (call: TaskCall, options?: TaskRequestOptions) =>
+    decode(await send(call, options)) as Script;
+  return Object.freeze({
+    create: async (params: ScriptCreateParams, options?: TaskRequestOptions) =>
+      script({ method: "POST", path: "/tasks/scripts", body: params }, options),
+    list: async (params: ScriptListParams = {}, options?: TaskRequestOptions) => {
+      const query = new URLSearchParams();
+      if (params.limit != null) query.set("limit", String(params.limit));
+      if (params.after != null) query.set("after", params.after);
+      const path = `/tasks/scripts${query.toString() && `?${query}`}`;
+      return decode(await send({ method: "GET", path }, options)) as ScriptList;
+    },
+    retrieve: async (scriptId: string, options?: TaskRequestOptions) =>
+      script({ method: "GET", path: scriptPath(scriptId) }, options),
+    update: async (scriptId: string, params: ScriptUpdateParams, options?: TaskRequestOptions) =>
+      script({ method: "POST", path: scriptPath(scriptId), body: params }, options),
+  });
+}
+
 /**
  * A drop-in for OpenAI's client that answers from your Moss indexes.
  *
@@ -424,6 +487,8 @@ export class MossInference {
   readonly responses: Responses;
   /** Browser tasks with time and dollar limits, run by the Moss inference gateway. */
   readonly tasks: Tasks;
+  /** Stored Playwright scripts that tasks run before their agent. */
+  readonly scripts: Scripts;
   /** The base URL of every call, up to and including `/v1`. */
   readonly #base: string;
   /** The caller's headers for every call. */
@@ -453,6 +518,9 @@ export class MossInference {
       this.#create(params, call);
     this.responses = Object.freeze({ create: create as Responses["create"] });
     this.tasks = tasksOf((call, options) => this.#task(call, options));
+    this.scripts = scriptsOf((call, options) =>
+      this.#task(call, { ...options, apiKey: undefined }),
+    );
   }
 
   /** The settings of a call: its own where given, else the client's. */
@@ -489,7 +557,8 @@ export class MossInference {
       if ("apiKey" in call.body || "api_key" in call.body)
         throw invalid("Pass the provider key as apiKey in the options of create, not in params.");
       own["Content-Type"] = "application/json";
-      own["Idempotency-Key"] = headersOf(options.headers).get("Idempotency-Key") ?? randomUUID();
+      if (call.path === "/tasks")
+        own["Idempotency-Key"] = headersOf(options.headers).get("Idempotency-Key") ?? randomUUID();
       if (options.apiKey != null) own["X-Moss-Provider-Key"] = credential("apiKey", options.apiKey);
     }
     const headers = this.#merge(options.headers, own);
@@ -654,6 +723,7 @@ function defaultClient(): MossInference {
 export const inference: {
   readonly responses: Responses;
   readonly tasks: Tasks;
+  readonly scripts: Scripts;
 } = Object.freeze({
   responses: Object.freeze({
     create: (async (params: ResponseCreateParams, options?: InferenceRequestOptions) =>
@@ -662,5 +732,9 @@ export const inference: {
   /** The `tasks` of the client. Reading it throws {@link InferenceError} without credentials. */
   get tasks(): Tasks {
     return defaultClient().tasks;
+  },
+  /** The `scripts` of the client. Reading it throws {@link InferenceError} without credentials. */
+  get scripts(): Scripts {
+    return defaultClient().scripts;
   },
 });
