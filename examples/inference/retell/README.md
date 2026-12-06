@@ -1,113 +1,46 @@
-# Retell AI with Moss Inference as the LLM
+# Use Moss Inference in Retell AI
 
-[Retell AI](https://www.retellai.com) has no OpenAI-compatible LLM setting. Its Custom LLM option opens a websocket to a server you run and exchanges its own events. `server.py` is that server: it turns each Retell `response_required` event into a streaming Moss Inference chat completion with `X-Moss-Indexes`, and streams the text back as Retell `response` events.
+Unlike [Vapi](../vapi), [Retell](https://www.retellai.com) does not accept a model URL. Its Custom LLM option connects to a websocket server you host. [`server.py`](server.py) is that server: it sends each caller turn to Moss Inference, which searches your index, and streams the answer back to Retell.
 
-- `server.py` is the bridge (FastAPI, one file).
-- `test_bridge.py` plays Retell's side of the websocket for one call, so you can check the bridge without a Retell account.
+You need `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` ([setup](../README.md#prerequisites)), [uv](https://docs.astral.sh/uv/), and the demo index (`uv run seed.py` in [grounded-answer](../grounded-answer)). To use your own data, change `INDEX`, `BEGIN_MESSAGE` and `SYSTEM_PROMPT` in `server.py`.
 
-The bridge sends the greeting on connect, echoes `ping_pong`, answers `response_required` and `reminder_required`, and cancels the in-flight request when a newer `response_id` arrives.
-
-Needs `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` ([setup](../README.md#prerequisites)), the demo index (`uv run seed.py` in [grounded-answer](../grounded-answer)) and [uv](https://docs.astral.sh/uv/).
-
-## 1. Run the bridge
+## 1. Run the server
 
 ```bash
 uv run server.py
 ```
 
-It listens on port 8080.
-
-## 2. Test it locally
-
-In a second terminal:
+It listens on port 8080. To check it before involving Retell, run the test client in a second terminal. It plays Retell's side of a call, including an interruption:
 
 ```bash
 uv run test_bridge.py
 ```
 
-The client asks about returns as `response_id` 1, then interrupts with a Canada delivery question as `response_id` 2 as soon as the first chunk arrives:
-
 ```text
-<- {"response_type": "config", "config": {"auto_reconnect": true}}
-<- {"response_type": "response", "response_id": 0, "content": "Hi, this is Acme support. How can I help?", "content_complete": true}
-<- {"response_type": "ping_pong", "timestamp": 1703302407333}
-<- {"response_type": "response", "response_id": 1, "content": "Unused", "content_complete": false}
-<- {"response_type": "response", "response_id": 2, "content": "Standard", "content_complete": false}
-<- {"response_type": "response", "response_id": 2, "content": " delivery to Canada", "content_complete": false}
-<- {"response_type": "response", "response_id": 2, "content": " takes 5", "content_complete": false}
-<- {"response_type": "response", "response_id": 2, "content": "–", "content_complete": false}
-<- {"response_type": "response", "response_id": 2, "content": "7 business days", "content_complete": false}
-<- {"response_type": "response", "response_id": 2, "content": ".", "content_complete": false}
-<- {"response_type": "response", "response_id": 2, "content": "", "content_complete": true}
-
 Answer to response_id 2: Standard delivery to Canada takes 5–7 business days.
 PASS: response 1 was dropped after the interruption, response 2 is grounded
 ```
 
-## 3. Connect a Retell agent
+## 2. Expose it
 
-Expose the bridge on a public URL with a tunnel:
+Retell needs a public address. With [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/):
 
 ```bash
 cloudflared tunnel --url http://localhost:8080
 ```
 
-Create an agent whose response engine is your server. Retell appends the call id to the URL, so give it the path without one:
+It prints an `https://<host>` URL. Keep it and the server running.
 
-```bash
-curl --fail-with-body -sS https://api.retellai.com/create-agent \
-  -H "Authorization: Bearer $RETELL_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "response_engine": {
-      "type": "custom-llm",
-      "llm_websocket_url": "wss://<your-tunnel-host>/llm-websocket"
-    },
-    "voice_id": "retell-Cimo"
-  }'
-```
+**The server does not authenticate callers.** Anyone who finds the URL can spend your Moss credits and query your index. Stop the tunnel when you finish testing, and before real traffic put the server behind a secret path or check the caller.
 
-In the dashboard the same field is the Custom LLM URL of the agent, and its test panel starts a call from the browser. To start a web call from your own page instead, create one:
+## 3. Connect it in the Retell dashboard
 
-```bash
-curl --fail-with-body -sS https://api.retellai.com/v3/create-web-call \
-  -H "Authorization: Bearer $RETELL_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"agent_id": "<agent_id>"}'
-```
+1. Go to **Agents > Create an Agent > Voice Agent**.
+2. In the dialog, open **Other options** (top right), choose **Custom LLM** and create the agent.
 
-and pass the response to [`retell-client-js-sdk`](https://www.npmjs.com/package/retell-client-js-sdk) 3.x in the browser:
+   <img src="custom-llm.png" width="600" alt="Retell Create agent dialog with the Other options menu open and Custom LLM highlighted">
 
-```js
-import { RetellWebClient } from "retell-client-js-sdk";
+3. Paste `wss://<host>/llm-websocket` into **Custom LLM URL**. Retell adds the call id to the end of the path.
+4. Open **Test > Audio**, press **Run test** and ask "How long does delivery to Canada take?".
 
-new RetellWebClient().startCall({
-  accessToken: call.access_token,
-  callId: call.call_id,
-  transport: call.transport,
-  iceServers: call.ice_servers,
-});
-```
-
-Retell connects to `/llm-websocket/<call_id>`, the agent speaks the greeting, and each caller turn arrives as `response_required`:
-
-```text
-INFO:     100.20.5.228:0 - "WebSocket /llm-websocket/call_8c55a4f93a564e09f1c252c0430" [accepted]
-```
-
-Ask "How long does delivery to Canada take?", hang up, and read the transcript:
-
-```bash
-curl -sS https://api.retellai.com/v2/get-call/<call_id> \
-  -H "Authorization: Bearer $RETELL_API_KEY"
-```
-
-```text
-Agent: Hi, this is Acme support. How can I help?
-User: How long does delivery to Canada take?
-Agent: Standard delivery to Canada takes 5–7 business days.
-```
-
-Delete the test agent with `curl -X DELETE https://api.retellai.com/delete-agent/<agent_id> -H "Authorization: Bearer $RETELL_API_KEY"`.
-
-The bridge does not authenticate the websocket. Before real traffic, put it behind a secret path or check the caller.
+You should hear the greeting, then an answer of 5 to 7 business days. The server logs a `WebSocket /llm-websocket/call_...` line when Retell connects.

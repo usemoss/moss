@@ -112,7 +112,7 @@ A question the FAQ does not cover, such as "Do you offer gift wrapping?", gets "
 
 ## Recipes
 
-The [recipe catalog](examples/inference/) has a run command and the expected output for each: OpenAI migration, Vercel AI SDK, LangChain, OpenAI Agents SDK, LiveKit, Pipecat, Vapi, Retell, browser tasks, and an eval of answer quality, latency and cost on your own questions.
+The [recipe catalog](examples/inference/) has a run command and the expected output for each: a [Medicare coverage agent](examples/inference/medicare-agent/) that answers from the official handbook, OpenAI migration, Vercel AI SDK, LangChain, OpenAI Agents SDK, LiveKit, Pipecat, Vapi, Retell, browser tasks, and an eval of answer quality, latency and cost on your own questions.
 
 ## Retrieval
 

@@ -23,14 +23,15 @@ Runnable examples for [Moss Inference](https://docs.moss.dev/docs/inference/over
 | --- | --- | --- | --- |
 | [quickstart](quickstart/) | First response, plain and streaming | curl, Python, Node | |
 | [grounded-answer](grounded-answer/) | Answers from your documents; edit a fact and see the answer change | Python, Node | |
+| [medicare-agent](medicare-agent/) | A chat agent that answers Medicare coverage questions from the official handbook, with page numbers | Python | |
 | [openai-migration](openai-migration/) | The diff that moves an OpenAI SDK app to Moss Inference, and what is not supported | Python (Node diff in README) | |
 | [vercel-ai-sdk](vercel-ai-sdk/) | `streamText` with retrieval and a function tool | Node | Demo index |
 | [langchain](langchain/) | `ChatOpenAI` with retrieval and a function tool | Python | Demo index |
 | [openai-agents](openai-agents/) | An OpenAI Agents SDK agent with retrieval and a function tool | Python | Demo index |
 | [livekit](livekit/) | A LiveKit voice agent with Moss Inference as the LLM | Python | Demo index; Deepgram and Cartesia keys for audio |
 | [pipecat](pipecat/) | A Pipecat pipeline with Moss Inference as the LLM | Python | Demo index; Deepgram and Cartesia keys for audio |
-| [vapi](vapi/) | A Vapi assistant that uses Moss Inference as its custom LLM | Python, curl | Demo index; a Vapi account |
-| [retell](retell/) | A websocket bridge from Retell's Custom LLM protocol to Moss Inference | Python | Demo index; a Retell account |
+| [vapi](vapi/) | Set Moss Inference as the Custom LLM in the Vapi dashboard | No code | A Vapi account; demo index for the grounded step |
+| [retell](retell/) | Connect Moss Inference to a Retell agent through a small websocket server | Python | Demo index; a Retell account |
 | [browser-task](browser-task/) | A browser agent task through `POST /v1/tasks` | Python | |
 | [eval](eval/) | Accuracy, latency and cost on a labelled question set | Python | Demo index |
 
