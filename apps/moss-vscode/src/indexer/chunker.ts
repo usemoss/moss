@@ -1,4 +1,4 @@
-import type { DocumentInfo } from "@moss-dev/moss";
+import type { DocumentInfo } from "@moss-js/moss";
 import * as path from "node:path";
 
 const MAX_CHARS_PER_CHUNK = 2400;

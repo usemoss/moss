@@ -14,14 +14,14 @@
  * The client is constructed with a top-level `cachePath`, which is also where
  * the anonymous per-device telemetry id is persisted (`<cachePath>/.moss-device-id`).
  *
- * Requires `@moss-dev/moss` >= 1.2.1 (client-level `cachePath` option).
+ * Requires `@moss-js/moss` >= 1.2.1 (client-level `cachePath` option).
  *
  * Required Environment Variables:
  * - MOSS_PROJECT_ID: Your Moss project ID
  * - MOSS_PROJECT_KEY: Your Moss project key
  */
 
-import { MossClient, DocumentInfo } from "@moss-dev/moss";
+import { MossClient, DocumentInfo } from "@moss-js/moss";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { config } from "dotenv";

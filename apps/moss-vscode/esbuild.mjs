@@ -12,8 +12,8 @@ const options = {
   outdir: "dist",
   external: [
     "vscode",
-    "@moss-dev/moss",
-    "@moss-dev/moss-core",
+    "@moss-js/moss",
+    "@moss-js/moss-core",
   ],
   format: "cjs",
   platform: "node",

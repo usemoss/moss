@@ -1,5 +1,7 @@
 # Voice Agents
 
+To use Moss Inference as the LLM, see [`examples/inference/livekit`](../inference/livekit/) and [`examples/inference/pipecat`](../inference/pipecat/).
+
 End-to-end voice agent examples that use [Moss](https://moss.dev) for
 sub-10ms retrieval inside the speech loop.
 
@@ -8,6 +10,7 @@ sub-10ms retrieval inside the speech loop.
 | [`mortgage-lending/`](mortgage-lending/) | Multi-agent flow: a retrieval-heavy mortgage Q&A agent hands off to a payment flow agent, with shared session state. |
 | [`airline-pnr/`](airline-pnr/) | **Ambient retrieval** for airline customer service: no `lookup_*` tool, every user turn auto-queries the active booking before the LLM is invoked. Pairs with per-PNR Moss indexes (one warm index per caller, swap mid-call for companion bookings). |
 | [`candidate-screening/`](candidate-screening/) | Two-index retrieval (job description + candidate resume) powering a live voice screening interview that emits a structured scorecard JSON. Single agent, phased prompt, bias-mitigation rules, deterministic eval suite. |
+| [`insurance-adjuster/`](insurance-adjuster/) | Field voice agent for property claims adjusters: every utterance queries three indexes in parallel (claims knowledge base, the selected policy, live findings) before the LLM responds, and logged damage items are indexed into a Moss session mid-call. |
 
 Each subfolder is self-contained - its own `pyproject.toml`, `.env.example`,
 and `README.md`. Pick one, follow its README, and you have a working voice

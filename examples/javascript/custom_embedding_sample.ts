@@ -3,7 +3,7 @@
 
 // ---------- Imports ----------
 import { config as loadEnv } from "dotenv";
-import { MossClient } from "@moss-dev/moss";
+import { MossClient } from "@moss-js/moss";
 import OpenAI from "openai";
 
 loadEnv();
@@ -158,7 +158,8 @@ async function main(): Promise<void> {
 		await new Promise((resolve) => setTimeout(resolve, 2000));
 		console.log();
 
-		console.log("🔍 Step 3: Querying via hotpath (cloud query without loading index)...");
+		console.log("🔍 Step 3: Loading the index and querying...");
+		await mossClient.loadIndex(INDEX_NAME);
 		const queryEmbedding = await generateEmbedding(WORKFLOW_QUERY);
 		console.log(`   Generated query embedding (dim: ${queryEmbedding.length})`);
 
@@ -167,7 +168,7 @@ async function main(): Promise<void> {
 			topK: 5,
 		});
 
-		console.log(`   ✅ Hotpath query returned ${hotpathResults.docs.length} results`);
+		console.log(`   ✅ Query returned ${hotpathResults.docs.length} results`);
 		console.log(`   Time taken: ${hotpathResults.timeTakenInMs?.toFixed(2)}ms`);
 		console.log();
 		console.log("   Top 3 results:");
@@ -186,7 +187,7 @@ async function main(): Promise<void> {
 		);
 		console.log();
 
-		console.log("💾 Step 4: Loading index locally...");
+		console.log("💾 Step 4: Reloading the index...");
 		const loadedIndexName = await mossClient.loadIndex(INDEX_NAME);
 		console.log(`   ✅ Index "${loadedIndexName}" loaded successfully`);
 		console.log();

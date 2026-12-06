@@ -5,7 +5,7 @@
   "license": "ISC",
   "author": "Moss <contact@moss.dev>",
   "type": "commonjs",
-  "main": "sample.ts",
+  "main": "comprehensive_sample.ts",
   "keywords": [
     "moss",
     "semantic-search",
@@ -19,19 +19,19 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/moss-for-tig.git"
+    "url": "https://github.com/usemoss/moss.git"
   },
   "bugs": {
-    "url": "https://github.com/your-username/moss-for-tig/issues"
+    "url": "https://github.com/usemoss/moss/issues"
   },
-  "homepage": "https://github.com/your-username/moss-for-tig#readme",
+  "homepage": "https://github.com/usemoss/moss#readme",
   "engines": {
     "node": ">=20.9.0"
   },
   "scripts": {
-    "start": "tsx sample.ts",
-    "faq": "tsx faqSample.ts",
-    "dev": "tsx --watch sample.ts",
+    "start": "tsx comprehensive_sample.ts",
+    "load-and-query": "tsx load_and_query_sample.ts",
+    "dev": "tsx --watch comprehensive_sample.ts",
     "type-check": "tsc --noEmit",
     "lint": "ESLINT_USE_FLAT_CONFIG=true eslint .",
     "format": "prettier --write .",
@@ -42,7 +42,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
-    "@moss-dev/moss": "^1.3.0",
+    "@moss-js/moss": "^1.26.0",
     "dotenv": "^17.4.2",
     "openai": "^6.42.0"
   },

@@ -7,7 +7,7 @@
 
 import { Agent } from '@mastra/core/agent';
 import { createTool } from '@mastra/core/tools';
-import { MossClient } from '@moss-dev/moss';
+import { MossClient } from '@moss-js/moss';
 import { z } from 'zod';
 import { config } from 'dotenv';
 import * as path from 'path';
@@ -18,8 +18,8 @@ config();
 
 // Minimal interface so execute functions can be tested without a real MossClient
 export interface MossClientLike {
-  query: (index: string, query: string, opts: { topK: number }) => Promise<{ docs: Array<{ text: string; score: number }>; timeTakenInMs: number }>;
-  addDocs: (index: string, docs: Array<{ id: string; text: string }>, opts: { upsert: boolean }) => Promise<void>;
+  query: (index: string, query: string, opts: { topK: number }) => Promise<{ docs: Array<{ text: string; score: number }>; timeTakenInMs?: number }>;
+  addDocs: (index: string, docs: Array<{ id: string; text: string }>, opts: { upsert: boolean }) => Promise<unknown>;
 }
 
 export async function executeMossSearch(
@@ -30,7 +30,7 @@ export async function executeMossSearch(
   const results = await client.query(indexName, query, { topK: 3 });
   return {
     results: results.docs.map(doc => ({ content: doc.text, score: doc.score })),
-    timeTakenInMs: results.timeTakenInMs,
+    timeTakenInMs: results.timeTakenInMs ?? 0,
   };
 }
 

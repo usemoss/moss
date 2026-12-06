@@ -1,4 +1,4 @@
-import type { DocumentInfo } from "@moss-dev/moss";
+import type { DocumentInfo } from "@moss-js/moss";
 import * as fs from "node:fs";
 import * as fsp from "node:fs/promises";
 import * as path from "node:path";

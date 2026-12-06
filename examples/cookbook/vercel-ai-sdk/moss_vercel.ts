@@ -1,7 +1,7 @@
 import 'dotenv/config';
-import { MossClient } from '@moss-dev/moss';
+import { MossClient } from '@moss-js/moss';
 import { mossSearchTool } from '@moss-tools/vercel-sdk';
-import { generateText, streamText } from 'ai';
+import { generateText, stepCountIs, streamText } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { requireEnv } from './utils.js';
 
@@ -37,7 +37,7 @@ if (useGenerate) {
     tools,
     system: systemPrompt,
     prompt: question,
-    maxSteps: 3,
+    stopWhen: stepCountIs(3),
   });
 
   console.log(`A: ${text}`);
@@ -49,7 +49,7 @@ if (useGenerate) {
     tools,
     system: systemPrompt,
     prompt: question,
-    maxSteps: 3,
+    stopWhen: stepCountIs(3),
   });
 
   process.stdout.write('A: ');

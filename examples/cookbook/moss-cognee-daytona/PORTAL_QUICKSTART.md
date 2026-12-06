@@ -42,7 +42,7 @@ Paste this into a `.env` file at the root of your project. Add `.env` to `.gitig
 
 ```bash
 # JavaScript / TypeScript
-npm install @moss-dev/moss dotenv
+npm install @moss-js/moss dotenv
 
 # Python
 pip install moss python-dotenv
@@ -56,7 +56,7 @@ Since the index was created from the portal, your code only needs to **load** it
 
 ```ts
 import 'dotenv/config'
-import { MossClient } from '@moss-dev/moss'
+import { MossClient } from '@moss-js/moss'
 
 const client = new MossClient(
   process.env.MOSS_PROJECT_ID!,

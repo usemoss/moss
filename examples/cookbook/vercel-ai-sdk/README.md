@@ -1,5 +1,7 @@
 # Moss + Vercel AI SDK Cookbook
 
+To use Moss Inference as the LLM, see [`examples/inference/vercel-ai-sdk`](../../inference/vercel-ai-sdk/).
+
 A minimal example showing how to plug Moss semantic search into an agent
 built with the Vercel AI SDK, using the official `@moss-tools/vercel-sdk`
 tool wrappers.
@@ -13,14 +15,19 @@ tool wrappers.
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 20.4+
 - A Moss project (project id + project key). You do not need an existing index; the seed script below creates one for you.
 - An OpenAI API key
 
 ## Install
 
     cd examples/cookbook/vercel-ai-sdk
+    npm --prefix ../../../packages/vercel-sdk ci
+    npm --prefix ../../../packages/vercel-sdk run build
     npm install
+
+The example uses the `@moss-tools/vercel-sdk` 0.2 source in this repo, so it is built first.
+
 ## Configure
 
 Copy the example env file and fill in your own values:
@@ -42,7 +49,8 @@ support-doc snippets in `seed_data.ts`:
 
     npm run seed
 
-This deletes any existing index named by `MOSS_INDEX_NAME` in your `.env` and recreates it.
+If an index named by `MOSS_INDEX_NAME` already exists, the script leaves it untouched.
+
 ## Run
 
     npm start -- "What is the refund policy?"

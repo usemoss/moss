@@ -1,4 +1,4 @@
-import type { QueryResultDocumentInfo } from "@moss-dev/moss";
+import type { QueryResultDocumentInfo } from "@moss-js/moss";
 import type { LocalMossSession } from "../moss/client";
 import { getSearchOptions } from "../moss/config";
 

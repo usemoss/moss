@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { MossClient } from '@moss-dev/moss';
+import { MossClient } from '@moss-js/moss';
 import { sampleDocs } from './seed_data.js';
 import { requireEnv } from './utils.js';
 
@@ -10,9 +10,10 @@ async function seed() {
   );
   const indexName = requireEnv('MOSS_INDEX_NAME');
 
-  const deleted = await client.deleteIndex(indexName);
-  if (deleted) {
-    console.log(`Deleted existing index "${indexName}".`);
+  const indexes = await client.listIndexes();
+  if (indexes.some((index) => index.name === indexName)) {
+    console.log(`Index "${indexName}" already exists, leaving it as is.`);
+    return;
   }
 
   console.log(

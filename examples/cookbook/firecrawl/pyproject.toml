@@ -14,7 +14,7 @@ authors = [
 ]
 dependencies = [
     "firecrawl-py>=1.0.0",
-    "moss>=1.0.0",
+    "moss>=1.9.0",
     "python-dotenv",
 ]
 

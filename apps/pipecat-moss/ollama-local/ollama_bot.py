@@ -32,12 +32,15 @@ import os
 from dotenv import load_dotenv
 from loguru import logger
 from pipecat.audio.vad.silero import SileroVADAnalyzer, VADParams
-from pipecat.frames.frames import LLMRunFrame
+from pipecat.frames.frames import Frame, LLMContextFrame, LLMMessagesAppendFrame
 from pipecat.pipeline.pipeline import Pipeline
-from pipecat.pipeline.runner import PipelineRunner
-from pipecat.pipeline.task import PipelineParams, PipelineTask
-from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContext
-from pipecat.processors.frameworks.rtvi import RTVIConfig, RTVIObserver, RTVIProcessor
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
+from pipecat.processors.aggregators.llm_context import LLMContext
+from pipecat.processors.aggregators.llm_response_universal import (
+    LLMContextAggregatorPair,
+    LLMUserAggregatorParams,
+)
+from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 from pipecat.runner.run import main as runner_main
 from pipecat.runner.types import RunnerArguments
 from pipecat.runner.utils import create_transport
@@ -46,14 +49,32 @@ from pipecat.services.deepgram.stt import DeepgramSTTService
 from pipecat.services.ollama.llm import OLLamaLLMService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
 from pipecat.transports.daily.transport import DailyParams
+from pipecat.workers.runner import WorkerRunner
 from pipecat_moss import MossRetrievalService
-from pipecat_moss.moss_index_processor import MossIndexProcessor
 
 # Load environment variables from .env file
 load_dotenv(override=True)
 
 print("Starting Ollama Local Voice AI Bot...")
 logger.debug("All components loaded successfully!")
+
+
+class RetrievalAsUserMessage(FrameProcessor):
+    """Send Moss passages as a user message: Ollama ignores a system message after a user one."""
+
+    async def process_frame(self, frame: Frame, direction: FrameDirection):
+        """Relabel the passages the Moss processor added to the context."""
+        await super().process_frame(frame, direction)
+        if isinstance(frame, LLMContextFrame):
+            for message in frame.context.get_messages():
+                if (
+                    isinstance(message, dict)
+                    and message.get("role") == "system"
+                    and "Moss knowledge base" in str(message.get("content", ""))
+                ):
+                    message["role"] = "user"
+        await self.push_frame(frame, direction)
+
 
 async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
     """Run the voice bot pipeline with Ollama LLM."""
@@ -74,7 +95,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
         ),
     )
     llm = OLLamaLLMService(
-        model=os.getenv("OLLAMA_MODEL", "llama3.2"),
+        settings=OLLamaLLMService.Settings(model=os.getenv("OLLAMA_MODEL", "llama3.2")),
         base_url=os.getenv("OLLAMA_BASE_URL", "http://ollama:11434/v1"),
     )
 
@@ -94,26 +115,6 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
         project_key=project_key,
         system_prompt="Relevant passages from the Moss knowledge base:\n\n",
     )
-
-    # Patch MossIndexProcessor to use 'user' role instead of 'system'
-    # Ollama ignores system messages that follow user messages
-    _orig_process = MossIndexProcessor.process_frame
-
-    async def _patched_process(self, frame, direction):
-        from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContextFrame
-        if isinstance(frame, OpenAILLMContextFrame):
-            context = frame.context
-            msgs_before = len(context.get_messages())
-            await _orig_process(self, frame, direction)
-            msgs_after = context.get_messages()
-            # Convert any new system messages added by Moss to user role
-            for i in range(msgs_before, len(msgs_after)):
-                if msgs_after[i].get("role") == "system" and "Moss knowledge base" in msgs_after[i].get("content", ""):
-                    msgs_after[i]["role"] = "user"
-        else:
-            await _orig_process(self, frame, direction)
-
-    MossIndexProcessor.process_frame = _patched_process
 
     # Load the Moss index
     await moss_service.load_index(index_name)
@@ -137,18 +138,22 @@ Rules:
         },
     ]
 
-    context = OpenAILLMContext(messages)  # type: ignore
-    context_aggregator = llm.create_context_aggregator(context)
-    rtvi = RTVIProcessor(config=RTVIConfig(config=[]))
+    context = LLMContext(messages)
+    context_aggregator = LLMContextAggregatorPair(
+        context,
+        user_params=LLMUserAggregatorParams(
+            vad_analyzer=SileroVADAnalyzer(params=VADParams(threshold=0.7, min_volume=0.5)),
+        ),
+    )
 
     # Build the processing pipeline with Moss information injection
     pipeline = Pipeline(
         [
             transport.input(),  # Transport user input
-            rtvi,  # RTVI processor
             stt,  # Speech-to-text
             context_aggregator.user(),  # User responses
             moss_service.query(index_name, top_k=top_k),  # Moss retrieval
+            RetrievalAsUserMessage(),  # Passages as a user message for Ollama
             llm,  # LLM (receives enhanced context)
             tts,  # Text-to-speech
             transport.output(),  # Transport bot output
@@ -156,15 +161,14 @@ Rules:
         ]
     )
 
-    # Create and configure the pipeline task
-    task = PipelineTask(
+    # Create and configure the pipeline worker
+    worker = PipelineWorker(
         pipeline,
         params=PipelineParams(
             enable_metrics=True,
             enable_usage_metrics=True,
             report_only_initial_ttfb=True,
         ),
-        observers=[RTVIObserver(rtvi)],
     )
 
     # Define transport event handlers
@@ -176,17 +180,23 @@ Rules:
             "A customer has just connected to customer support. Greet them warmly and ask how you "
             "can help them today."
         )
-        messages.append({"role": "user", "content": greeting})
-        await task.queue_frames([LLMRunFrame()])
+        await worker.queue_frames(
+            [
+                LLMMessagesAppendFrame(
+                    messages=[{"role": "user", "content": greeting}], run_llm=True
+                )
+            ]
+        )
 
     @transport.event_handler("on_client_disconnected")
     async def on_client_disconnected(transport, client):
         logger.debug("Customer disconnected from support")
-        await task.cancel()
+        await worker.cancel()
 
-    runner = PipelineRunner(handle_sigint=runner_args.handle_sigint)
+    runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
 
-    await runner.run(task)
+    await runner.add_workers(worker)
+    await runner.run()
 
 # Runner entry point
 async def bot(runner_args: RunnerArguments):
@@ -214,12 +224,10 @@ async def bot(runner_args: RunnerArguments):
         "daily": lambda: DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
-            vad_analyzer=SileroVADAnalyzer(params=VADParams(threshold=0.7, min_volume=0.5)),
         ),
         "webrtc": lambda: TransportParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
-            vad_analyzer=SileroVADAnalyzer(params=VADParams(threshold=0.7, min_volume=0.5)),
         ),
     }
 

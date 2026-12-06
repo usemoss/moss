@@ -28,7 +28,7 @@ npm run verify-package
 This will:
 
 1. Compile `dist/extension.js` and `dist/mossWorker.js`
-2. Install **all** `@moss-dev/moss-core-*` platform binaries into `node_modules`
+2. Install **all** `@moss-js/moss-core-*` platform binaries into `node_modules`
 3. Bundle production dependencies into `moss-vscode-0.1.0.vsix`
 
 ## Publish

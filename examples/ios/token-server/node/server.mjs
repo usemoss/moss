@@ -16,7 +16,7 @@
  */
 
 import http from 'http';
-import { MossClient } from '@moss-dev/moss';
+import { MossClient } from '@moss-js/moss';
 
 const PROJECT_ID = process.env.MOSS_PROJECT_ID;
 const PROJECT_KEY = process.env.MOSS_PROJECT_KEY;

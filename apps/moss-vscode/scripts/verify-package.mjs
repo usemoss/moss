@@ -9,16 +9,16 @@ const required = [
   "dist/extension.js",
   "dist/mossWorker.js",
   "media/icon.svg",
-  "node_modules/@moss-dev/moss/package.json",
-  "node_modules/@moss-dev/moss-core/package.json",
+  "node_modules/@moss-js/moss/package.json",
+  "node_modules/@moss-js/moss-core/package.json",
 ];
 
 const platformPackages = [
-  "@moss-dev/moss-core-darwin-arm64",
-  "@moss-dev/moss-core-darwin-x64",
-  "@moss-dev/moss-core-linux-arm64-gnu",
-  "@moss-dev/moss-core-linux-x64-gnu",
-  "@moss-dev/moss-core-win32-x64-msvc",
+  "@moss-js/moss-core-darwin-arm64",
+  "@moss-js/moss-core-darwin-x64",
+  "@moss-js/moss-core-linux-arm64-gnu",
+  "@moss-js/moss-core-linux-x64-gnu",
+  "@moss-js/moss-core-win32-x64-msvc",
 ];
 
 for (const rel of required) {
@@ -44,8 +44,8 @@ const latestVsix = vsixFiles.sort().at(-1);
 const listing = execSync(`unzip -l "${path.join(extensionRoot, latestVsix)}"`, {
   encoding: "utf8",
 });
-if (!listing.includes("node_modules/@moss-dev/moss-core/")) {
-  throw new Error(`VSIX ${latestVsix} does not bundle @moss-dev/moss-core`);
+if (!listing.includes("node_modules/@moss-js/moss-core/")) {
+  throw new Error(`VSIX ${latestVsix} does not bundle @moss-js/moss-core`);
 }
 
 console.log(`Package verification passed (${latestVsix}).`);

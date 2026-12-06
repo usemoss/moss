@@ -33,7 +33,7 @@ Moss does **not** re-embed your documents server-side during `pushIndex`; embedd
 
 ## Telemetry
 
-The `@moss-dev/moss` SDK sends usage telemetry (for example during `session()` / `loadIndex()`). Each event carries a stable per-device id: a random UUID generated once and persisted locally, not a hardware identifier and not personal data. It is used to count active devices for your Moss project.
+The `@moss-js/moss` SDK sends usage telemetry (for example during `session()` / `loadIndex()`). Each event carries a stable per-device id: a random UUID generated once and persisted locally, not a hardware identifier and not personal data. It is used to count active devices for your Moss project.
 
 Usage telemetry cannot be disabled.
 

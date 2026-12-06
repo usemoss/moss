@@ -1,4 +1,4 @@
-import type { DocumentInfo } from "@moss-dev/moss";
+import type { DocumentInfo } from "@moss-js/moss";
 import * as vscode from "vscode";
 import type { LocalMossSession } from "../moss/client";
 import { chunkFile } from "./chunker";

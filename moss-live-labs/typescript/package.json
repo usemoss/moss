@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@moss-dev/moss": "^1.0.1",
+    "@moss-js/moss": "^1.26.0",
     "dotenv": "^17.4.2"
   }
 }

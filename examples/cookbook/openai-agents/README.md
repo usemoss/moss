@@ -1,5 +1,7 @@
 # OpenAI Agents + Moss Cookbook
 
+To use Moss Inference as the LLM, see [`examples/inference/openai-agents`](../../inference/openai-agents/).
+
 This cookbook shows how to use [Moss](https://docs.moss.dev) semantic search as
 a local function tool inside the
 [OpenAI Agents Python SDK](https://github.com/openai/openai-agents-python).

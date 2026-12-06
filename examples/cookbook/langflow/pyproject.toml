@@ -14,7 +14,7 @@ authors = [
 ]
 dependencies = [
     "langflow>=1.10.0",
-    "moss>=1.1.1",
+    "moss>=1.9.0",
 ]
 
 [project.optional-dependencies]

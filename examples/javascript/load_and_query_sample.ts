@@ -10,7 +10,7 @@
  * - MOSS_INDEX_NAME: Name of existing FAQ index to query
  */
 
-import { MossClient } from "@moss-dev/moss";
+import { MossClient } from "@moss-js/moss";
 import { config } from 'dotenv';
 
 // Load environment variables
@@ -76,6 +76,7 @@ async function loadAndQuerySample(): Promise<void> {
 
   } catch (error) {
     console.error(`Error: ${error}`);
+    process.exitCode = 1;
   }
 }
 

@@ -4,21 +4,21 @@ This project demonstrates the usage of the Moss C SDK (`libmoss`) for semantic s
 
 ## Setup
 
-From this directory (`examples/c`), download the `libmoss` archive for your platform from the [`c-sdk-v0.9.0` release](https://github.com/usemoss/moss/releases/tag/c-sdk-v0.9.0) and extract it so that `include/` and `lib/` sit alongside the `.c` files.
+From this directory (`examples/c`), download the `libmoss` archive for your platform from the [`c-sdk-v0.33.0` release](https://github.com/usemoss/moss/releases/tag/c-sdk-v0.33.0) and extract it so that `include/` and `lib/` sit alongside the `.c` files.
 
 | Archive | OS | Arch |
 | --- | --- | --- |
-| `libmoss-v0.9.0-aarch64-apple-darwin.tar.gz` | macOS | ARM64 (Apple Silicon) |
-| `libmoss-v0.9.0-x86_64-unknown-linux-gnu.tar.gz` | Linux | x86_64 |
-| `libmoss-v0.9.0-aarch64-unknown-linux-gnu.tar.gz` | Linux | ARM64 |
-| `libmoss-v0.9.0-x86_64-pc-windows-msvc.tar.gz` | Windows | x86_64 |
+| `libmoss-v0.33.0-aarch64-apple-darwin.tar.gz` | macOS | ARM64 (Apple Silicon) |
+| `libmoss-v0.33.0-x86_64-unknown-linux-gnu.tar.gz` | Linux | x86_64 |
+| `libmoss-v0.33.0-aarch64-unknown-linux-gnu.tar.gz` | Linux | ARM64 |
+| `libmoss-v0.33.0-x86_64-pc-windows-msvc.tar.gz` | Windows | x86_64 |
 
 For example, on Apple Silicon macOS:
 
 ```bash
-gh release download c-sdk-v0.9.0 --repo usemoss/moss \
-  --pattern 'libmoss-v0.9.0-aarch64-apple-darwin.tar.gz'
-tar xzf libmoss-v0.9.0-aarch64-apple-darwin.tar.gz --strip-components=1
+gh release download c-sdk-v0.33.0 --repo usemoss/moss \
+  --pattern 'libmoss-v0.33.0-aarch64-apple-darwin.tar.gz'
+tar xzf libmoss-v0.33.0-aarch64-apple-darwin.tar.gz --strip-components=1
 ```
 
 After extraction, this directory should contain:
@@ -32,8 +32,7 @@ examples/c/
 ├── include/
 │   └── libmoss.h
 └── lib/
-    ├── libmoss.dylib  (or .so / .dll)
-    └── libmoss.a      (or .lib)
+    └── libmoss.dylib  (or .so / .dll)
 ```
 
 ## Running Samples
