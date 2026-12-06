@@ -21,9 +21,11 @@
 
 # Moss Inference
 
-Low-latency LLM inference with built-in retrieval for voice, web and long-running agents. It has an OpenAI-compatible API and SDKs for Python, Node.js, Swift, Android and C.
+Low-latency LLM inference with built-in retrieval for real-time and long-running agents. Stream a response, then ground it in your own data through the same API.
 
-[Get credentials](https://portal.usemoss.dev/auth/sign-up) · [Quickstart](#first-response) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Docs](https://docs.moss.dev) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
+OpenAI-compatible API, with SDKs for Python, Node.js, Swift, Android and C.
+
+[Get project credentials](https://portal.usemoss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Docs](https://docs.moss.dev) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
 
 ## First response
 
