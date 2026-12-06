@@ -4,18 +4,29 @@
 # ///
 import asyncio
 import json
+import os
 import sys
 
 import websockets
 
-URL = "ws://localhost:8080/llm-websocket/test-call"
+secret = os.environ.get("RETELL_PATH_SECRET")
+if not secret:
+    sys.exit("Set RETELL_PATH_SECRET to the value the server uses")
+
+URL = "ws://localhost:8080/{}/llm-websocket/test-call"
 GREETING = {"role": "agent", "content": "Hi, this is Acme support. How can I help?"}
 RETURNS = [GREETING, {"role": "user", "content": "What is your returns policy?"}]
 CANADA = RETURNS + [{"role": "user", "content": "Sorry, I meant: how long does delivery to Canada take?"}]
 
 
 async def main():
-    async with websockets.connect(URL) as ws:
+    try:
+        async with websockets.connect(URL.format("wrong-secret")):
+            sys.exit("FAIL: the server accepted a wrong secret")
+    except websockets.InvalidStatus as error:
+        print("Wrong secret rejected: HTTP", error.response.status_code)
+
+    async with websockets.connect(URL.format(secret)) as ws:
         async def send(event):
             await ws.send(json.dumps(event))
 

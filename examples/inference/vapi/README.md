@@ -16,8 +16,8 @@
 Moss searches your index on every turn when the request has an `X-Moss-Indexes` header. Model Settings has no field for headers, so set it through the API. This needs [jq](https://jqlang.org), a Vapi private API key in `VAPI_API_KEY`, the assistant's id in `ASSISTANT_ID`, and an index. For the demo index used here, run `uv run seed.py` in [grounded-answer](../grounded-answer).
 
 ```bash
-curl --fail-with-body -sS "https://api.vapi.ai/assistant/$ASSISTANT_ID" -H "Authorization: Bearer $VAPI_API_KEY" \
-  | jq '{model: (.model + {headers: {"X-Moss-Indexes": "moss-inference-demo-faq"}})}' \
+curl -fsS "https://api.vapi.ai/assistant/$ASSISTANT_ID" -H "Authorization: Bearer $VAPI_API_KEY" \
+  | jq '{model} | .model.headers["X-Moss-Indexes"] = "moss-inference-demo-faq"' \
   | curl --fail-with-body -sS -X PATCH "https://api.vapi.ai/assistant/$ASSISTANT_ID" \
       -H "Authorization: Bearer $VAPI_API_KEY" -H "Content-Type: application/json" -d @-
 ```

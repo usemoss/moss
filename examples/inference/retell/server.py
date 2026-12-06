@@ -3,6 +3,7 @@
 # dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "openai>=1.66"]
 # ///
 import asyncio
+import hmac
 import os
 import sys
 
@@ -23,6 +24,9 @@ project_id = os.environ.get("MOSS_PROJECT_ID")
 project_key = os.environ.get("MOSS_PROJECT_KEY")
 if not project_id or not project_key:
     sys.exit("Set MOSS_PROJECT_ID and MOSS_PROJECT_KEY")
+path_secret = os.environ.get("RETELL_PATH_SECRET")
+if not path_secret:
+    sys.exit("Set RETELL_PATH_SECRET (generate one with: openssl rand -hex 16)")
 
 client = AsyncOpenAI(
     base_url="https://inference.moss.dev/v1",
@@ -69,9 +73,13 @@ async def respond(websocket, event):
         await send("Sorry, I'm having trouble right now.", True)
 
 
-@app.websocket("/llm-websocket/{call_id}")
-async def llm_websocket(websocket: WebSocket, call_id: str):
+@app.websocket("/{secret}/llm-websocket/{call_id}")
+async def llm_websocket(websocket: WebSocket, secret: str, call_id: str):
+    if not hmac.compare_digest(secret.encode(), path_secret.encode()):
+        await websocket.close()
+        return
     await websocket.accept()
+    print(f"Call connected: {call_id}", flush=True)
     await websocket.send_json({"response_type": "config", "config": {"auto_reconnect": True}})
     await websocket.send_json(
         {
@@ -99,4 +107,5 @@ async def llm_websocket(websocket: WebSocket, call_id: str):
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8080)
+    print("Starting on port 8080", flush=True)
+    uvicorn.run(app, host="127.0.0.1", port=8080, log_level="warning")
