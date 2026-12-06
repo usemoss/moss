@@ -120,6 +120,7 @@ async function main(): Promise<void> {
 	console.log(`Documents to add later: ${NEW_DOCUMENTS.length}`);
 	console.log();
 
+	let indexCreated = false;
 	try {
 		console.log("🏗️  Step 0: Creating index with 10 initial documents...");
 		console.log("   Generating embeddings for initial documents...");
@@ -133,6 +134,7 @@ async function main(): Promise<void> {
 
 		console.log("   Creating index with custom embeddings...");
 		await mossClient.createIndex(INDEX_NAME, initialDocsWithEmbeddings);
+		indexCreated = true;
 		console.log(`   ✅ Index "${INDEX_NAME}" created successfully with custom embeddings`);
 		console.log("   ⏳ Waiting 3 seconds for index to initialize...");
 		await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -232,8 +234,10 @@ async function main(): Promise<void> {
 		console.error("=".repeat(80));
 		throw error;
 	} finally {
-		console.log();
-		await deleteIndex(INDEX_NAME);
+		if (indexCreated) {
+			console.log();
+			await deleteIndex(INDEX_NAME);
+		}
 	}
 }
 

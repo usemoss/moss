@@ -21,7 +21,7 @@ async def main():
     if not project_id or not project_key:
         sys.exit("Set MOSS_PROJECT_ID and MOSS_PROJECT_KEY")
 
-    docs = [DocumentInfo(id=d["id"], text=d["text"]) for d in json.loads(POLICY.read_text())]
+    docs = [DocumentInfo(id=d["id"], text=d["text"]) for d in json.loads(POLICY.read_text(encoding="utf-8"))]
     client = MossClient(project_id, project_key)
     started = time.monotonic()
 

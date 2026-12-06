@@ -1,7 +1,7 @@
 [project]
 name = "moss-inference-pipecat"
 version = "0.0.0"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.15"
 dependencies = [
     "pipecat-ai[cartesia,deepgram,openai,runner,silero,webrtc]>=1.18.0",
 ]

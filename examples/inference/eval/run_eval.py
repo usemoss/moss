@@ -51,7 +51,7 @@ client = OpenAI(
     default_headers=headers,
     http_client=httpx.Client(http2=True),
 )
-questions = [json.loads(line) for line in (HERE / "questions.jsonl").read_text().splitlines() if line.strip()]
+questions = [json.loads(line) for line in (HERE / "questions.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def ask(question):
