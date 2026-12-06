@@ -70,11 +70,4 @@ Thank you for reaching out to Acme, and how can we assist you today?
 
 ## What is not supported
 
-A refused field returns `400` with `code: unsupported_parameter` and a message that names it.
-
-- Stored responses: `store` is ignored, `previous_response_id` and `conversation` are refused.
-- OpenAI built-in tools such as `web_search`, `file_search` and `code_interpreter`. Supported tool types are `function`, `mcp` and `moss_search`.
-- File, audio and `file_id` image inputs. `moss/fastlane-1` reads text only.
-- OpenAI endpoints other than `/v1/responses`, `/v1/chat/completions` and `/v1/models`.
-
-Full list: https://docs.moss.dev/docs/inference/openai-compatibility
+Stored responses, OpenAI built-in tools such as `web_search`, and file or audio inputs. A refused field returns `400` with `code: unsupported_parameter` and a message that names it. See [OpenAI compatibility](https://docs.moss.dev/docs/inference/openai-compatibility) for the full list and [errors and limits](https://docs.moss.dev/docs/inference/errors-and-limits) for the rest.

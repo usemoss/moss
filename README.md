@@ -23,22 +23,16 @@
 
 Low-latency LLM inference with built-in retrieval for real-time and long-running agents. Stream a response, then ground it in your own data through the same API.
 
-OpenAI-compatible API, with SDKs for Python, Node.js, Swift, Android and C.
-
-[Get project credentials](https://portal.usemoss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Docs](https://docs.moss.dev) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
+[Get project credentials](https://portal.usemoss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
 
 ## First response
 
-[Sign up](https://portal.usemoss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys):
+[Sign up](https://portal.usemoss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys). Calls are billed against the project's credits; see [pricing](https://docs.moss.dev/docs/inference/pricing).
 
 ```bash
 export MOSS_PROJECT_ID="your-project-id"
 export MOSS_PROJECT_KEY="your-project-key"
-```
 
-Calls are billed against the project's credits; see [pricing](https://docs.moss.dev/docs/inference/pricing).
-
-```bash
 curl --fail-with-body -sS https://inference.moss.dev/v1/responses \
   -H "Authorization: Bearer ${MOSS_PROJECT_ID}:${MOSS_PROJECT_KEY}" \
   -H "Content-Type: application/json" \
@@ -84,13 +78,7 @@ Its README then changes a fact in the index and shows the answer change.
 
 ## Recipes
 
-All in [`examples/inference/`](examples/inference/), each with a run command and the output to expect. The Node recipes need Node 22+:
-
-- Start: [quickstart](examples/inference/quickstart/), [grounded-answer](examples/inference/grounded-answer/), [openai-migration](examples/inference/openai-migration/)
-- Frameworks: [vercel-ai-sdk](examples/inference/vercel-ai-sdk/), [langchain](examples/inference/langchain/), [openai-agents](examples/inference/openai-agents/)
-- Voice: [livekit](examples/inference/livekit/), [pipecat](examples/inference/pipecat/), [vapi](examples/inference/vapi/), [retell](examples/inference/retell/)
-- More: [browser-task](examples/inference/browser-task/)
-- Measure: [eval](examples/inference/eval/) measures answer quality, time to first token and cost on your own questions
+The [recipe catalog](examples/inference/) has a run command and the expected output for each: OpenAI migration, Vercel AI SDK, LangChain, OpenAI Agents SDK, LiveKit, Pipecat, Vapi, Retell, browser tasks, and an eval of answer quality, latency and cost on your own questions.
 
 ## Retrieval
 

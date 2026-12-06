@@ -2,6 +2,8 @@
 
 Runs a labelled question set against Moss Inference and reports how often the answer is right, how often the model correctly says it does not know, time to first token, total latency and cost.
 
+This is a starter kit for your own questions, not a benchmark. The demo set is small and easy, so expect every answer to be right here; replace it with your questions.
+
 - `questions.jsonl` has 15 questions over the demo FAQ: 12 it answers and 3 it does not.
 - `run_eval.py` sends each question 3 times as a streaming Chat Completions request with the reply cache off, after one uncounted warm-up request. It grades each reply as `correct`, `incorrect`, `correct-abstain` or `wrong-abstain`.
 

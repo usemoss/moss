@@ -31,16 +31,7 @@ Runnable examples for [Moss Inference](https://docs.moss.dev/docs/inference/over
 | [pipecat](pipecat/) | A Pipecat pipeline with Moss Inference as the LLM | Python | Demo index; Deepgram and Cartesia keys for audio |
 | [vapi](vapi/) | A Vapi assistant that uses Moss Inference as its custom LLM | Python, curl | Demo index; a Vapi account |
 | [retell](retell/) | A websocket bridge from Retell's Custom LLM protocol to Moss Inference | Python | Demo index; a Retell account |
-| [browser-task](browser-task/) | A browser agent task through `POST /v1/tasks` | Python | Credits; a task is billed even if it fails or is cancelled |
+| [browser-task](browser-task/) | A browser agent task through `POST /v1/tasks` | Python | |
 | [eval](eval/) | Accuracy, latency and cost on a labelled question set | Python | Demo index |
 
-The voice recipes were run against the gateway with text turns or simulated clients, not with live audio or live Vapi and Retell accounts. Each README says what was run.
-
-## API
-
-- Base URL: `https://inference.moss.dev/v1`
-- Auth: `Authorization: Bearer <project_id>:<project_key>`. With an OpenAI SDK, the API key is `<project_id>:<project_key>`.
-- Model: `moss/fastlane-1`, or an id from `GET /v1/models`
-- Retrieval: header `X-Moss-Indexes: <index>[,<index>]`. `X-Moss-Cache: off` turns the reply cache off.
-
-Full reference: https://docs.moss.dev
+API reference: https://docs.moss.dev. Error codes and rate limits: [errors and limits](https://docs.moss.dev/docs/inference/errors-and-limits).

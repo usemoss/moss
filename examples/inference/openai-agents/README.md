@@ -18,8 +18,4 @@ Q: Where is my order A1001?
 A: Your order A1001 has shipped via UPS, with an estimated delivery date of January 15, 2026.
 ```
 
-The wording varies. Checked with `openai-agents` 0.26.2:
-
-- `OpenAIChatCompletionsModel` with the same client also works, through `/v1/chat/completions`.
-- OpenAI hosted tools are not available. Adding `WebSearchTool()` returns `400 - tools[1] of type web_search is not supported`.
-- `set_tracing_disabled(True)` stops the SDK from trying to export traces to OpenAI.
+The wording varies. OpenAI hosted tools such as `WebSearchTool()` are refused with a `400`, and `set_tracing_disabled(True)` stops the SDK from trying to export traces to OpenAI. Checked with `openai-agents` 0.26.2.
