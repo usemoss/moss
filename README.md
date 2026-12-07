@@ -321,22 +321,23 @@ Full API reference: [docs.moss.dev](https://docs.moss.dev).
 
 ## Architecture
 
-This repository holds the clients, examples and integrations. Hosted inference calls Moss's API at `inference.moss.dev`; the gateway and models are not in this repo. The local and offline properties described below apply to the retrieval runtime only.
+Moss Inference is a hosted API. This repo has the clients, examples and integrations, not the gateway or models.
 
-![Moss runtime architecture](https://github.com/user-attachments/assets/7aebbedf-a467-48a4-be38-feddfa4f7d04)
+![Moss architecture: your app calls the hosted Inference API, and Moss Cloud stores the indexes that Inference and the Moss SDK search](assets/moss-architecture.svg)
 
-Three parts:
+- **Inference API** - Responses and Chat Completions, for a Moss SDK or an OpenAI client, and Tasks.
+- **Retrieval** (optional) - searches the indexes you name and adds what it finds to the prompt before the model answers.
+- **Models** - `moss/fastlane-1` and third-party models.
+- **Browser tasks** - an agent works toward your goal in a cloud browser, and your app polls for the result.
+- **Moss Cloud** - stores the indexes you create from your data.
+- **Moss SDK retrieval** - searches the same indexes inside your app.
 
-- **Moss Cloud** - handles ingestion, document embedding, storage, and distribution. Point the SDK at it with a project ID and key.
-- **Index** - your documents and their vectors, packaged as a single artifact that lives on Moss Cloud.
-- **Runtime** - embedded in your application. It pulls indexes over HTTPS, holds them in memory, and serves queries locally.
+### Moss SDK retrieval
 
-Once an index is loaded, queries don't leave your process - that's where the sub-10 ms latency comes from. Document changes flow through Moss Cloud and the runtime stays in sync.
+The SDK downloads an index and holds it in memory. After that, queries don't leave your process - that's where the sub-10 ms latency comes from. Load the index with `auto_refresh` (`autoRefresh` in JavaScript) to keep it in sync with Moss Cloud.
 
-### Two ways to run the runtime
-
-- **Server-side** - `moss` (Python) and `@moss-js/moss` (Node.js 20+) embed the runtime in your backend. Use this when your agent runs on a server.
-- **Browser** - `@moss-dev/moss-web` is a WebAssembly build that downloads the index and runs queries entirely client-side, no server required. Use this for static sites, browser extensions, and offline-first apps. See [`examples/javascript-web/`](examples/javascript-web/).
+- **Server-side** - `moss` (Python) and `@moss-js/moss` (Node.js 20+) run in your backend.
+- **Browser** - `@moss-dev/moss-web` runs queries client-side in WebAssembly. See [`examples/javascript-web/`](examples/javascript-web/).
 
 The source and samples of each JavaScript, Python and Elixir SDK release are in [`sdks/`](sdks/).
 
