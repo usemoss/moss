@@ -1,6 +1,6 @@
 # Use Moss Inference in Vapi
 
-[Vapi](https://vapi.ai) handles the speech and calls Moss Inference as a Custom LLM. You need your Moss project id and key ([setup](../README.md#prerequisites)). There is no server to host.
+Build a voice support agent that answers from your FAQ. [Vapi](https://vapi.ai) handles the speech and calls Moss Inference as a Custom LLM. You need your Moss project id and key ([setup](../README.md#prerequisites)). There is no server to host.
 
 ## Set it up in the dashboard
 
@@ -22,7 +22,12 @@ curl -fsS "https://api.vapi.ai/assistant/$ASSISTANT_ID" -H "Authorization: Beare
       -H "Authorization: Bearer $VAPI_API_KEY" -H "Content-Type: application/json" -d @-
 ```
 
-It reads the model first because `PATCH` replaces the whole `model` object, including the system prompt. The header stays when you later publish from the dashboard. Reload the assistant page, press **Talk** and ask "How long does delivery to Canada take?". The demo index says 5-7 business days.
+It reads the model first because `PATCH` replaces the whole `model` object, including the system prompt. The header stays when you later publish from the dashboard. Reload the assistant page, press **Talk** and ask about delivery:
+
+```text
+You:   How long does delivery to Canada take?
+Agent: Standard delivery to Canada takes 5 to 7 business days.
+```
 
 ## Set it up with the API instead
 

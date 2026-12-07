@@ -1,6 +1,6 @@
 # Use Moss Inference in Retell AI
 
-Unlike [Vapi](../vapi), [Retell](https://www.retellai.com) does not accept a model URL. Its Custom LLM option connects to a websocket server you host. [`server.py`](server.py) is that server: it sends each caller turn to Moss Inference, which searches your index, and streams the answer back to Retell.
+Build a voice support agent that answers from your FAQ. Unlike [Vapi](../vapi), [Retell](https://www.retellai.com) does not accept a model URL. Its Custom LLM option connects to a websocket server you host. [`server.py`](server.py) is that server: it sends each caller turn to Moss Inference, which searches your index, and streams the answer back to Retell.
 
 You need `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` ([setup](../README.md#prerequisites)), [uv](https://docs.astral.sh/uv/), and the demo index (`uv run seed.py` in [grounded-answer](../grounded-answer)). To use your own data, change `INDEX`, `BEGIN_MESSAGE` and `SYSTEM_PROMPT` in `server.py`.
 
@@ -49,6 +49,12 @@ Keep the full websocket URL in the next step private: it contains the secret, an
    <img src="custom-llm.png" width="600" alt="Retell Create agent dialog with the Other options menu open and Custom LLM highlighted">
 
 3. Replace the placeholder in **Custom LLM URL** with `wss://<host>/<secret>/llm-websocket`. It saves automatically, and Retell adds the call id to the end of the path.
-4. Open **Test > Audio**, press **Run test** and ask "How long does delivery to Canada take?".
+4. Open **Test > Audio**, press **Run test** and ask about delivery:
 
-You should hear the greeting, then an answer of 5 to 7 business days. The server prints `Call connected: call_...` when Retell connects.
+```text
+Agent: Hi, this is Acme support. How can I help?
+You:   How long does delivery to Canada take?
+Agent: Standard delivery to Canada takes 5–7 business days.
+```
+
+The server prints `Call connected: call_...` when Retell connects.
