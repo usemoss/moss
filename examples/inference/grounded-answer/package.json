@@ -4,6 +4,6 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "dependencies": {
-    "openai": "^7.0.0"
+    "@moss-js/moss": "^1.28.0"
   }
 }

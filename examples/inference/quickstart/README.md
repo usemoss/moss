@@ -9,10 +9,10 @@ Needs `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` ([setup](../README.md#prerequisit
 ```bash
 ./curl.sh                  # raw Response JSON
 
-uv run first_response.py   # OpenAI SDK, Python
+uv run first_response.py   # Moss SDK, Python
 uv run stream.py
 
-npm install                # OpenAI SDK, Node
+npm install                # Moss SDK, Node
 node first_response.mjs
 node stream.mjs
 ```
@@ -36,7 +36,9 @@ The `stream` scripts print a one-sentence greeting as it arrives; the wording va
 On an error every script exits non-zero. With a wrong key:
 
 ```text
-Request failed: Error code: 401 - The project credentials were rejected
+Request failed: The project credentials were rejected
 ```
+
+To use the OpenAI SDK instead, see [openai-migration](../openai-migration).
 
 Next: [grounded-answer](../grounded-answer) answers from your own documents.

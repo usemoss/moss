@@ -45,7 +45,7 @@ history.append({"role": "user", "content": "And to the US?"})
 second = client.responses.create(model="moss/fastlane-1", input=history)
 ```
 
-Runnable Responses scripts are in [quickstart](../quickstart).
+To use the Moss SDK for new code instead, see [quickstart](../quickstart).
 
 ## Chat Completions
 

@@ -1,4 +1,4 @@
-import OpenAI from 'openai'
+import { MossInference } from '@moss-js/moss'
 
 const INDEX = 'moss-inference-demo-faq'
 const QUESTIONS = ['How long does delivery to Canada take?', 'Do you offer gift wrapping?']
@@ -9,14 +9,7 @@ if (!MOSS_PROJECT_ID || !MOSS_PROJECT_KEY) {
   process.exit(1)
 }
 
-const headers = { 'X-Moss-Indexes': INDEX }
-if (process.argv.includes('--no-cache')) headers['X-Moss-Cache'] = 'off'
-
-const client = new OpenAI({
-  baseURL: 'https://inference.moss.dev/v1',
-  apiKey: `${MOSS_PROJECT_ID}:${MOSS_PROJECT_KEY}`,
-  defaultHeaders: headers,
-})
+const client = new MossInference(MOSS_PROJECT_ID, MOSS_PROJECT_KEY)
 
 for (const question of QUESTIONS) {
   try {
@@ -25,6 +18,8 @@ for (const question of QUESTIONS) {
       instructions:
         "You are the support agent for Acme. Answer only from the facts provided. If they do not contain the answer, say you don't have that information.",
       input: question,
+      indexes: [INDEX],
+      cache: !process.argv.includes('--no-cache'),
     })
     console.log(`Q: ${question}\nA: ${response.output_text}\n`)
   } catch (error) {

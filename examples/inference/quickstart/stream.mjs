@@ -1,4 +1,4 @@
-import OpenAI from 'openai'
+import { MossInference } from '@moss-js/moss'
 
 const { MOSS_PROJECT_ID, MOSS_PROJECT_KEY } = process.env
 if (!MOSS_PROJECT_ID || !MOSS_PROJECT_KEY) {
@@ -6,10 +6,7 @@ if (!MOSS_PROJECT_ID || !MOSS_PROJECT_KEY) {
   process.exit(1)
 }
 
-const client = new OpenAI({
-  baseURL: 'https://inference.moss.dev/v1',
-  apiKey: `${MOSS_PROJECT_ID}:${MOSS_PROJECT_KEY}`,
-})
+const client = new MossInference(MOSS_PROJECT_ID, MOSS_PROJECT_KEY)
 
 try {
   const stream = await client.responses.create({
@@ -20,7 +17,6 @@ try {
   })
   for await (const event of stream) {
     if (event.type === 'response.output_text.delta') process.stdout.write(event.delta)
-    if (event.type === 'response.failed') throw new Error(event.response.error?.message)
   }
   console.log()
 } catch (error) {

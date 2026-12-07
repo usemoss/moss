@@ -3,7 +3,7 @@
 Builds a small FAQ index, asks a question only the index can answer, then changes a document and sees the answer change.
 
 - `seed.py` creates or updates the index `moss-inference-demo-faq` from [`../fixtures/faq.json`](../fixtures/faq.json) with the `moss` Python SDK. It is safe to run again and touches no other index.
-- `ask.py` and `ask.mjs` use the OpenAI SDK and name the index in the `X-Moss-Indexes` header. Without that header the gateway does not search.
+- `ask.py` and `ask.mjs` use the Moss SDK and name the index in `indexes`. Without it the gateway does not search.
 
 Needs `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` ([setup](../README.md#prerequisites)) and [uv](https://docs.astral.sh/uv/). Node 22+ only for `ask.mjs`.
 
@@ -38,7 +38,7 @@ From Node: `npm install`, then `node ask.mjs`.
 
 ## 3. Change a fact and ask again
 
-In `../fixtures/faq.json`, change the `shipping-canada` document from `5-7 business days` to `2-3 business days`, then seed and ask again. `--no-cache` sends `X-Moss-Cache: off`, so the answer is not a stored copy of the earlier one:
+In `../fixtures/faq.json`, change the `shipping-canada` document from `5-7 business days` to `2-3 business days`, then seed and ask again. `--no-cache` sets `cache` to false, so the answer is not a stored copy of the earlier one:
 
 ```bash
 uv run seed.py

@@ -45,34 +45,35 @@ The response, trimmed. The token counts differ when the reply comes from the rep
 {"id":"resp_6cfe...","object":"response","status":"completed","model":"moss/fastlane-1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ready"}]}],"usage":{"total_tokens":94,"input_tokens":92,"output_tokens":2}}
 ```
 
-The same request with the OpenAI SDK. Only the base URL and the key are specific to Moss.
+The same request with the Moss SDK.
 
-Python (`pip install openai`):
+Python (`pip install moss`):
 
 ```python
+import asyncio
 import os
-from openai import OpenAI
 
-client = OpenAI(
-    base_url="https://inference.moss.dev/v1",
-    api_key=f"{os.environ['MOSS_PROJECT_ID']}:{os.environ['MOSS_PROJECT_KEY']}",
-)
-response = client.responses.create(
-    model="moss/fastlane-1",
-    input="Reply with the word ready.",
-)
-print(response.output_text)
+from moss import MossInference
+
+
+async def main():
+    async with MossInference(os.environ["MOSS_PROJECT_ID"], os.environ["MOSS_PROJECT_KEY"]) as client:
+        response = await client.responses.create(
+            model="moss/fastlane-1",
+            input="Reply with the word ready.",
+        )
+        print(response.output_text)
+
+
+asyncio.run(main())
 ```
 
-Node (`npm install openai`):
+Node (`npm install @moss-js/moss`):
 
 ```js
-import OpenAI from 'openai'
+import { MossInference } from '@moss-js/moss'
 
-const client = new OpenAI({
-  baseURL: 'https://inference.moss.dev/v1',
-  apiKey: `${process.env.MOSS_PROJECT_ID}:${process.env.MOSS_PROJECT_KEY}`,
-})
+const client = new MossInference(process.env.MOSS_PROJECT_ID, process.env.MOSS_PROJECT_KEY)
 const response = await client.responses.create({
   model: 'moss/fastlane-1',
   input: 'Reply with the word ready.',
@@ -80,26 +81,26 @@ const response = await client.responses.create({
 console.log(response.output_text)
 ```
 
-Runnable versions, with streaming, are in [`examples/inference/quickstart/`](examples/inference/quickstart/).
+Runnable versions, with streaming, are in [`examples/inference/quickstart/`](examples/inference/quickstart/). Already using the OpenAI SDK? [Keep it and change the base URL and key](examples/inference/openai-migration/).
 
 ## Ground it in your data
 
-Name a Moss index in the `X-Moss-Indexes` header and the gateway searches it before the model answers. First create the demo index, a small shipping FAQ (needs [uv](https://docs.astral.sh/uv/)):
+Name a Moss index in `indexes` and the gateway searches it before the model answers. First create the demo index, a small shipping FAQ (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash
 cd examples/inference/grounded-answer
 uv run seed.py
 ```
 
-Then ask, with the same client as above:
+Then replace the request in the Python example above:
 
 ```python
-response = client.responses.create(
+response = await client.responses.create(
     model="moss/fastlane-1",
     instructions="You are the support agent for Acme. Answer only from the facts provided. "
     "If they do not contain the answer, say you don't have that information.",
     input="How long does delivery to Canada take?",
-    extra_headers={"X-Moss-Indexes": "moss-inference-demo-faq"},
+    indexes=["moss-inference-demo-faq"],
 )
 print(response.output_text)
 ```
