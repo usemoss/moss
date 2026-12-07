@@ -44,11 +44,11 @@ Keep the full websocket URL in the next step private: it contains the secret, an
 ## 3. Connect it in the Retell dashboard
 
 1. In the [Retell dashboard](https://dashboard.retellai.com), go to **Agents > Create an Agent > Voice Agent**.
-2. In the dialog, open **Other options** (top right), choose **Custom LLM** and create the agent.
+2. In the dialog, open **Other options** (top right) and choose **Custom LLM**. This creates the agent right away.
 
    <img src="custom-llm.png" width="600" alt="Retell Create agent dialog with the Other options menu open and Custom LLM highlighted">
 
-3. Paste `wss://<host>/<secret>/llm-websocket` into **Custom LLM URL**. Retell adds the call id to the end of the path.
+3. Replace the placeholder in **Custom LLM URL** with `wss://<host>/<secret>/llm-websocket`. It saves automatically, and Retell adds the call id to the end of the path.
 4. Open **Test > Audio**, press **Run test** and ask "How long does delivery to Canada take?".
 
 You should hear the greeting, then an answer of 5 to 7 business days. The server prints `Call connected: call_...` when Retell connects.
