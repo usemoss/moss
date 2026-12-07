@@ -1,0 +1,12 @@
+[
+  { "id": "shipping-us", "text": "How long does delivery take in the US? Standard delivery within the US takes 2-4 business days. Express delivery takes 1 business day." },
+  { "id": "shipping-canada", "text": "How long does delivery to Canada take? Standard delivery to Canada takes 5-7 business days." },
+  { "id": "shipping-cost", "text": "How much does shipping cost? Shipping is free on orders over $50. Orders under $50 ship for a flat $4.99." },
+  { "id": "shipping-international", "text": "Do you ship outside the US and Canada? No. Acme ships to the US and Canada only." },
+  { "id": "order-tracking", "text": "How do I track my order? A tracking link is emailed when the order ships. You can also find it under Orders in your Acme account." },
+  { "id": "order-changes", "text": "Can I change or cancel my order? You can change or cancel an order within 1 hour of placing it, from the Orders page." },
+  { "id": "returns-window", "text": "What is the return policy? Unused items can be returned within 30 days of delivery for a full refund." },
+  { "id": "returns-process", "text": "How do I return an item? Start a return from the Orders page to get a prepaid label. Refunds are issued within 5 business days after the item arrives." },
+  { "id": "returns-exceptions", "text": "Which items cannot be returned? Gift cards and clearance items are final sale and cannot be returned." },
+  { "id": "warranty", "text": "What warranty do Acme products have? Every Acme product has a 2-year warranty that covers manufacturing defects. It does not cover accidental damage." }
+]

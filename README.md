@@ -2,13 +2,13 @@
 
 <div align="center">
 
-<img src="https://github.com/user-attachments/assets/25f92357-a670-4564-881d-e336f668c252" alt="Moss — Real-time semantic search for AI agents. Sub-10 ms." width="1200" />
+<img src="assets/moss-banner.svg" alt="Moss: the infrastructure for agents that think, remember, and act." width="1200" />
 
 <br /><br />
 
 [![License](https://img.shields.io/badge/License-BSD_2--Clause_%2B_PolyForm_Shield-orange.svg)](#license)
 [![PyPI](https://img.shields.io/pypi/v/moss?color=deepgreen)](https://pypi.org/project/moss/)
-[![PyPI downloads](https://static.pepy.tech/personalized-badge/inferedge-moss-core?period=total&units=international_system&left_color=grey&right_color=blue&left_text=pypi+downloads)](https://pepy.tech/project/inferedge-moss-core)
+[![PyPI downloads](https://static.pepy.tech/personalized-badge/moss?period=total&units=international_system&left_color=grey&right_color=blue&left_text=pypi+downloads)](https://pepy.tech/project/moss)
 [![npm](https://img.shields.io/npm/v/@moss-js/moss?color=deepgreen)](https://www.npmjs.com/package/@moss-js/moss)
 [![npm downloads](https://img.shields.io/npm/dt/@moss-js/moss?label=npm+downloads&color=blue)](https://www.npmjs.com/package/@moss-js/moss)
 [![Discord](https://img.shields.io/discord/1433962929526542346?logo=discord&logoColor=white&label=Discord&color=7B2FBE)](https://moss.link/discord)
@@ -19,78 +19,194 @@
 
 ---
 
+# Moss Inference
+
+Low-latency LLM inference with built-in retrieval for real-time and long-running agents. Stream a response, then ground it in your own data through the same API.
+
+[Get project credentials](https://portal.usemoss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
+
+## First response
+
+[Sign up](https://portal.usemoss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys). Calls are billed against the project's credits; see [pricing](https://docs.moss.dev/docs/inference/pricing).
+
+```bash
+export MOSS_PROJECT_ID="your-project-id"
+export MOSS_PROJECT_KEY="your-project-key"
+
+curl --fail-with-body -sS https://inference.moss.dev/v1/responses \
+  -H "Authorization: Bearer ${MOSS_PROJECT_ID}:${MOSS_PROJECT_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"moss/fastlane-1","input":"Reply with the word ready."}'
+```
+
+The response, trimmed. The token counts differ when the reply comes from the reply cache:
+
+```json
+{"id":"resp_6cfe...","object":"response","status":"completed","model":"moss/fastlane-1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ready"}]}],"usage":{"total_tokens":94,"input_tokens":92,"output_tokens":2}}
+```
+
+The same request with the Moss SDK, which reads the two variables above.
+
+Python (`pip install moss`):
+
+```python
+import asyncio
+from moss import inference
+
+response = asyncio.run(inference.responses.create(
+    model="moss/fastlane-1",
+    input="Reply with the word ready.",
+))
+print(response.output_text)
+```
+
+Node (`npm install @moss-js/moss`):
+
+```js
+import { inference } from '@moss-js/moss'
+
+const response = await inference.responses.create({
+  model: 'moss/fastlane-1',
+  input: 'Reply with the word ready.',
+})
+console.log(response.output_text)
+```
+
+Runnable versions, with streaming, are in [`examples/inference/quickstart/`](examples/inference/quickstart/). Already using the OpenAI SDK? [Keep it and change the base URL and key](examples/inference/openai-migration/).
+
+## Ground it in your data
+
+Name a Moss index in `indexes` and the gateway searches it before the model answers. First create the demo index, a small shipping FAQ (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+cd examples/inference/grounded-answer
+uv run seed.py
+```
+
+Then ask:
+
+```python
+import asyncio
+from moss import inference
+
+response = asyncio.run(inference.responses.create(
+    model="moss/fastlane-1",
+    instructions="You are the support agent for Acme. Answer only from the facts provided. "
+    "If they do not contain the answer, say you don't have that information.",
+    input="How long does delivery to Canada take?",
+    indexes=["moss-inference-demo-faq"],
+))
+print(response.output_text)
+```
+
+```text
+Standard delivery to Canada takes 5–7 business days.
+```
+
+A question the FAQ does not cover, such as "Do you offer gift wrapping?", gets "I don’t have that information." The [grounded-answer](examples/inference/grounded-answer/) recipe runs both, then changes a fact in the index and shows the answer change.
+
+## Recipes
+
+The [recipe catalog](examples/inference/) has a run command and the expected output for each: OpenAI migration, Vercel AI SDK, LangChain, OpenAI Agents SDK, LiveKit, Pipecat, Vapi, ElevenLabs, Retell, browser tasks, and an eval of answer quality, latency and cost on your own questions.
+
+## Retrieval
+
+Moss retrieval is also available on its own: an on-device semantic search SDK that you embed in your application.
+
 Moss is a sub-10 ms semantic search runtime built for Conversational AI agents. Hybrid retrieval (semantic + Keyword Search), built-in embeddings, metadata filtering, and a WebAssembly build that runs in the browser - all from a single SDK that embeds in your application.
 
-No network hop on the hot path. No clusters to tune. Point the SDK at Moss Cloud, load your index, and query it in **under 10 ms**. Python, TypeScript, Elixir, and C.
+No network hop on the hot path. No clusters to tune. Point the SDK at Moss Cloud, load your index, and query it in **under 10 ms**. Python, TypeScript, Elixir, Go and Swift.
 
 ![Moss Python walkthrough](https://github.com/user-attachments/assets/d826023d-92d6-49ac-8e5e-81cf04d409c5)
 
-## Quickstart
+### Quickstart
 
-**Before you start:** sign up at [moss.dev](https://moss.dev) for `project_id` and `project_key` - free tier available.
+The SDK uses the same `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` as Inference. The snippets below need Python 3.10+ or Node.js 20+.
 
-The snippets below need Python 3.10+ or Node.js 20+.
-
-### Python
+#### Python
 
 ```bash
 pip install moss
 ```
 
+Save as `quickstart.py`:
+
 ```python
+import asyncio
+import os
+
 from moss import MossClient, QueryOptions
 
-client = MossClient("your_project_id", "your_project_key")
 
-# Create an index and add documents
-await client.create_index("support-docs", [
-    {"id": "1", "text": "Refunds are processed within 3-5 business days."},
-    {"id": "2", "text": "You can track your order on the dashboard."},
-    {"id": "3", "text": "We offer 24/7 live chat support."},
-])
+async def main():
+    client = MossClient(os.environ["MOSS_PROJECT_ID"], os.environ["MOSS_PROJECT_KEY"])
 
-# Load and query — results in <10 ms
-await client.load_index("support-docs")
-results = await client.query("support-docs", "how long do refunds take?", QueryOptions(top_k=3))
+    await client.create_index("support-docs", [
+        {"id": "1", "text": "Refunds are processed within 3-5 business days."},
+        {"id": "2", "text": "You can track your order on the dashboard."},
+        {"id": "3", "text": "We offer 24/7 live chat support."},
+    ])
 
-for doc in results.docs:
-    print(f"[{doc.score:.3f}] {doc.text}")  # Returned in {results.time_taken_ms}ms
+    await client.load_index("support-docs")
+    results = await client.query("support-docs", "how long do refunds take?", QueryOptions(top_k=3))
+
+    for doc in results.docs:
+        print(f"[{doc.score:.3f}] {doc.text}")
+    print(f"Returned in {results.time_taken_ms} ms")
+
+
+asyncio.run(main())
 ```
 
-### TypeScript
+```bash
+python quickstart.py
+```
+
+```text
+[1.000] Refunds are processed within 3-5 business days.
+```
+
+That is the first line of the output; the other two documents and the query time follow. A second run fails because `support-docs` already exists; delete the index or change the name.
+
+#### TypeScript
 
 ```bash
 npm install @moss-js/moss
 ```
 
-```typescript
+Save as `quickstart.mjs`:
+
+```javascript
 import { MossClient } from "@moss-js/moss";
 
-const client = new MossClient("your_project_id", "your_project_key");
+const client = new MossClient(process.env.MOSS_PROJECT_ID, process.env.MOSS_PROJECT_KEY);
 
-// Create an index and add documents
 await client.createIndex("support-docs", [
   { id: "1", text: "Refunds are processed within 3-5 business days." },
   { id: "2", text: "You can track your order on the dashboard." },
   { id: "3", text: "We offer 24/7 live chat support." },
 ]);
 
-// Load and query — results in <10 ms
 await client.loadIndex("support-docs");
 const results = await client.query("support-docs", "how long do refunds take?", { topK: 3 });
 
 results.docs.forEach((doc) => {
-  console.log(`[${doc.score.toFixed(3)}] ${doc.text}`); // Returned in ${results.timeTakenInMs}ms
+  console.log(`[${doc.score.toFixed(3)}] ${doc.text}`);
 });
+console.log(`Returned in ${results.timeTakenInMs} ms`);
 ```
 
-## Why Moss?
+```bash
+node quickstart.mjs
+```
+
+### Why Moss?
 
 **Most retrieval stacks call out to a remote vector database. The round trip alone runs 200–500 ms - enough to break a real-time conversation.**
 
 Moss runs search and embedding *inside* your process. There's no network hop on the hot path, so query latency lands in the single digits - fast enough that retrieval disappears from the latency budget. If you're building a voice bot, a copilot, or any agent that talks to humans, that's the difference between a tool that feels alive and one that feels laggy.
 
-### Benchmarks
+### Retrieval benchmarks
 
 End-to-end query latency (embedding + search) on 100,000 documents, 750 measured queries, top_k=5. Tested with Macbook pro (M4 Pro, 24GB).
 
@@ -107,77 +223,29 @@ Moss includes embedding in the measurement — competitors use an external embed
 
 Moss isn't a database! It's a **search runtime**. You don't manage clusters, tune HNSW parameters, or worry about sharding. You index documents, load them into the runtime, and query. That's it.
 
-## Features
+### Features
 
-- **Sub-10 ms semantic search** - single-digit-ms p99 in our [benchmarks](#benchmarks)
+- **Sub-10 ms semantic search** - single-digit-ms p99 in our [benchmarks](#retrieval-benchmarks)
 - **Hybrid search** - semantic + keyword in a single query
 - **Built-in embedding models** - no OpenAI key required (or bring your own)
 - **Metadata filtering** - `$eq`, `$and`, `$in`, `$near` operators
 - **Runs in the browser too** - separate WebAssembly SDK ([`@moss-dev/moss-web`](https://www.npmjs.com/package/@moss-dev/moss-web)) for client-side semantic search with no server
-- **Database connectors** - ingest directly from SQLite, MongoDB, MySQL, and Supabase ([`packages/moss-data-connector/`](packages/moss-data-connector/))
+- **Data connectors** - ingest directly from SQLite, MongoDB, MySQL, Supabase, DynamoDB, S3, Hugging Face datasets and ZeroEntropy ([`packages/moss-data-connector/`](packages/moss-data-connector/))
 - **CLI** - manage indexes and query from the terminal ([`moss-cli`](https://docs.moss.dev/docs/integrations/moss-cli))
-- **SDKs** - Python (3.10+), TypeScript / Node.js (20+), Elixir, and C ([`libmoss`](https://github.com/usemoss/moss/releases))
+- **SDKs** - Python (3.10+), TypeScript / Node.js (20+), Elixir, Go and Swift in [`sdks/`](sdks/), plus a C library ([`libmoss`](https://github.com/usemoss/moss/releases))
 - **Framework integrations** - LangChain, DSPy, LlamaIndex, Pipecat, LiveKit, Vapi, ElevenLabs, Strands Agents
 
-## Examples
+### Examples
 
-This repo contains working examples you can copy straight into your project:
+Working examples you can copy into your project:
 
-```text
-examples/
-├── python/                  # Python SDK samples
-│   ├── load_and_query_sample.py
-│   ├── comprehensive_sample.py
-│   ├── custom_embedding_sample.py
-│   └── metadata_filtering.py
-├── python-classification/   # Classification example
-├── javascript/              # TypeScript SDK samples
-│   ├── load_and_query_sample.ts
-│   ├── comprehensive_sample.ts
-│   └── custom_embedding_sample.ts
-├── javascript-web/          # Browser / WASM SDK samples
-├── c/                       # C SDK samples (libmoss)
-├── go/                      # Go SDK samples
-├── voice-agents/            # End-to-end voice agents (ambient + multi-agent)
-│   ├── airline-pnr/         # Ambient retrieval; per-PNR Moss indexes, swap mid-call
-│   └── mortgage-lending/    # Multi-agent flow with shared session state
-└── cookbook/                # Framework integrations
-    ├── langchain/           # LangChain retriever
-    ├── dspy/                # DSPy module
-    ├── crewai/              # CrewAI integration
-    ├── haystack/            # Haystack retriever
-    ├── autogen/             # AutoGen integration
-    ├── mastra/              # Mastra retriever
-    ├── langflow/            # Langflow drag-and-drop retriever
-    ├── pydantic-ai/         # Pydantic AI integration
-    ├── daytona/             # Daytona sandbox example
-     └── vercel-ai-sdk/       # Vercel AI SDK RAG agent example
+- SDK samples: [Python](examples/python/), [TypeScript](examples/javascript/), [browser / WASM](examples/javascript-web/), [C](examples/c/), [Go](examples/go/), [iOS](examples/ios/), [classification](examples/python-classification/)
+- Voice agents: [airline PNR lookup](examples/voice-agents/airline-pnr/) and [mortgage lending](examples/voice-agents/mortgage-lending/)
+- Framework integrations: [`examples/cookbook/`](examples/cookbook/), listed under [Integrations](#integrations)
+- Apps: [`apps/`](apps/) has the Next.js search UI, voice agents for Pipecat, Vapi, ElevenLabs, LiveKit, Agora and TEN, a LlamaIndex backend, and Bun and Docker examples
+- Experiments and community demos: [`moss-live-labs/`](moss-live-labs/)
 
-apps/
-├── next-js/                 # Next.js semantic search UI
-├── pipecat-moss/            # Pipecat voice agent with Moss retrieval
-├── vapi-moss/               # Vapi voice agent with Moss retrieval
-├── elevenlabs-moss/         # ElevenLabs voice agent with Moss retrieval
-├── livekit-moss-vercel/     # LiveKit voice agent on Vercel
-├── agora-moss/              # Agora Conversational AI MCP server with Moss retrieval
-├── agora-custom-llm-moss/   # Agora custom-llm middleware (ambient + in-process tool loop)
-├── ten-moss/                # TEN voice agent (ambient default + tool-call graph)
-├── moss-llamaindex/         # LlamaIndex RAG backend + frontend
-├── moss-bun/                # Bun runtime example
-└── docker/                  # Dockerized examples (ECS/K8s pattern)
-
-moss-live-labs/              # Experimental zone: prototypes and community demos
-├── python/                  # Minimal Python quickstart + advanced query example
-├── typescript/              # Minimal TypeScript quickstart + advanced query example
-├── examples/                # Larger experiments (image search, voice agents)
-│   ├── voice-agent/         # LiveKit + Moss voice assistant
-│   ├── advanced-voice-agent/ # Persona impersonator built on a PDF knowledge base
-│   └── image-search/        # FastAPI + React image search over COCO
-└── community-demos/         # Community-contributed projects
-    └── voice-agents/        # bharat-benefits, shoplabs-voice-agent
-```
-
-### Run the Python examples
+#### Run the Python examples
 
 ```bash
 cd examples/python
@@ -186,7 +254,7 @@ cp ../../.env.example .env   # Add your credentials
 python load_and_query_sample.py
 ```
 
-### Run the TypeScript examples
+#### Run the TypeScript examples
 
 ```bash
 cd examples/javascript
@@ -195,7 +263,9 @@ cp ../../.env.example .env   # Add your credentials
 npx tsx load_and_query_sample.ts
 ```
 
-### Run the Next.js app
+Both samples query the index named in `MOSS_INDEX_NAME`. [`.env.example`](.env.example) sets it to `support-docs`, the index the quickstart above creates.
+
+#### Run the Next.js app
 
 ```bash
 cd apps/next-js
@@ -204,7 +274,7 @@ cp ../../.env.example .env   # Add your credentials
 npm run dev                  # Open http://localhost:3000
 ```
 
-### Run the Pipecat voice agent
+#### Run the Pipecat voice agent
 
 Sub-10 ms retrieval plugged into [Pipecat's](https://github.com/pipecat-ai/pipecat) real-time voice pipeline — a customer support agent that actually keeps up with conversation.
 
@@ -213,7 +283,7 @@ cd apps/pipecat-moss/pipecat-quickstart
 # See README for setup and Pipecat Cloud deployment
 ```
 
-### Run the fully-local voice agent (Ollama + Moss + Pipecat)
+#### Run the fully-local voice agent (Ollama + Moss + Pipecat)
 
 A privacy-first voice AI stack: **Ollama** for LLM inference, **Moss** for retrieval, **Pipecat** for real-time audio - the LLM and retrieval both run on your machine.
 
@@ -224,7 +294,7 @@ docker compose up
 
 Full API reference: [docs.moss.dev](https://docs.moss.dev).
 
-## Integrations
+### Integrations
 
 | Framework | Status | Example |
 |-----------|--------|---------|
@@ -251,20 +321,20 @@ Full API reference: [docs.moss.dev](https://docs.moss.dev).
 
 ## Architecture
 
-![Moss runtime architecture](https://github.com/user-attachments/assets/7aebbedf-a467-48a4-be38-feddfa4f7d04)
+Moss Inference is a hosted API. This repo has the clients, examples and integrations, not the gateway or models.
 
-Three parts:
+![Your query goes to one platform, where Moss Inference runs a co-located LLM with retrieval, action tools, and embeddings or SLMs, and a response comes back](assets/moss-inference.svg)
 
-- **Moss Cloud** - handles ingestion, document embedding, storage, and distribution. Point the SDK at it with a project ID and key.
-- **Index** - your documents and their vectors, packaged as a single artifact that lives on Moss Cloud.
-- **Runtime** - embedded in your application. It pulls indexes over HTTPS, holds them in memory, and serves queries locally.
+1. **Send a request** with a Moss SDK or an OpenAI client.
+2. **Moss searches your indexes**, if you name any, and adds what it finds to the prompt.
+3. **The model answers** or calls your tools. `moss/fastlane-1` runs on the same machines as the search, which keeps latency low.
 
-Once an index is loaded, queries don't leave your process - that's where the sub-10 ms latency comes from. Document changes flow through Moss Cloud and the runtime stays in sync.
+### Moss SDK retrieval
 
-### Two ways to run the runtime
+You can also search the same indexes inside your app, without Inference. The SDK downloads an index and holds it in memory. After that, queries don't leave your process - that's where the sub-10 ms latency comes from. Load the index with `auto_refresh` (`autoRefresh` in JavaScript) to keep it in sync with Moss Cloud.
 
-- **Server-side** - `moss` (Python) and `@moss-js/moss` (Node.js 20+) embed the runtime in your backend. Use this when your agent runs on a server.
-- **Browser** - `@moss-dev/moss-web` is a WebAssembly build that downloads the index and runs queries entirely client-side, no server required. Use this for static sites, browser extensions, and offline-first apps. See [`examples/javascript-web/`](examples/javascript-web/).
+- **Server-side** - `moss` (Python) and `@moss-js/moss` (Node.js 20+) run in your backend.
+- **Browser** - `@moss-dev/moss-web` runs queries client-side in WebAssembly. See [`examples/javascript-web/`](examples/javascript-web/).
 
 The source and samples of each JavaScript, Python and Elixir SDK release are in [`sdks/`](sdks/).
 

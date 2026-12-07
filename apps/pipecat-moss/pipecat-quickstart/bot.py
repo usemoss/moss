@@ -28,12 +28,14 @@ import os
 from dotenv import load_dotenv
 from loguru import logger
 from pipecat.audio.vad.silero import SileroVADAnalyzer
-from pipecat.frames.frames import LLMRunFrame
+from pipecat.frames.frames import LLMMessagesAppendFrame
 from pipecat.pipeline.pipeline import Pipeline
-from pipecat.pipeline.runner import PipelineRunner
-from pipecat.pipeline.task import PipelineParams, PipelineTask
-from pipecat.processors.aggregators.openai_llm_context import OpenAILLMContext
-from pipecat.processors.frameworks.rtvi import RTVIConfig, RTVIObserver, RTVIProcessor
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
+from pipecat.processors.aggregators.llm_context import LLMContext
+from pipecat.processors.aggregators.llm_response_universal import (
+    LLMContextAggregatorPair,
+    LLMUserAggregatorParams,
+)
 from pipecat.runner.run import main as runner_main
 from pipecat.runner.types import RunnerArguments
 from pipecat.runner.utils import create_transport
@@ -42,6 +44,7 @@ from pipecat.services.deepgram.stt import DeepgramSTTService
 from pipecat.services.openai.llm import OpenAILLMService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
 from pipecat.transports.daily.transport import DailyParams
+from pipecat.workers.runner import WorkerRunner
 from pipecat_moss import MossRetrievalService
 
 # Load environment variables from .env file
@@ -66,11 +69,13 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
     stt = DeepgramSTTService(api_key=dg_api_key)
     tts = CartesiaTTSService(
         api_key=cartesia_api_key,
-        voice_id="71a7ad14-091c-4e8e-a314-022ece01c121",  # British Reading Lady
+        settings=CartesiaTTSService.Settings(
+            voice="71a7ad14-091c-4e8e-a314-022ece01c121",  # British Reading Lady
+        ),
     )
     llm = OpenAILLMService(
         api_key=openai_api_key,
-        model=os.getenv("OPENAI_MODEL", "gpt-4"),
+        settings=OpenAILLMService.Settings(model=os.getenv("OPENAI_MODEL", "gpt-4")),
     )
 
     # Configure Moss retrieval credentials and settings
@@ -119,15 +124,16 @@ use it to give accurate and detailed responses."""
         },
     ]
 
-    context = OpenAILLMContext(messages)  # type: ignore
-    context_aggregator = llm.create_context_aggregator(context)
-    rtvi = RTVIProcessor(config=RTVIConfig(config=[]))
+    context = LLMContext(messages)
+    context_aggregator = LLMContextAggregatorPair(
+        context,
+        user_params=LLMUserAggregatorParams(vad_analyzer=SileroVADAnalyzer()),
+    )
 
     # Build the processing pipeline with Moss information injection
     pipeline = Pipeline(
         [
             transport.input(),  # Transport user input
-            rtvi,  # RTVI processor
             stt,  # Speech-to-text
             context_aggregator.user(),  # User responses
             moss_service.query(index_name, top_k=top_k),  # Moss retrieval
@@ -138,15 +144,14 @@ use it to give accurate and detailed responses."""
         ]
     )
 
-    # Create and configure the pipeline task
-    task = PipelineTask(
+    # Create and configure the pipeline worker
+    worker = PipelineWorker(
         pipeline,
         params=PipelineParams(
             enable_metrics=True,
             enable_usage_metrics=True,
             report_only_initial_ttfb=True,
         ),
-        observers=[RTVIObserver(rtvi)],
     )
 
     # Define transport event handlers
@@ -158,17 +163,23 @@ use it to give accurate and detailed responses."""
             "A customer has just connected to customer support. Greet them warmly and ask how you "
             "can help them today."
         )
-        messages.append({"role": "system", "content": greeting})
-        await task.queue_frames([LLMRunFrame()])
+        await worker.queue_frames(
+            [
+                LLMMessagesAppendFrame(
+                    messages=[{"role": "system", "content": greeting}], run_llm=True
+                )
+            ]
+        )
 
     @transport.event_handler("on_client_disconnected")
     async def on_client_disconnected(transport, client):
         logger.debug("Customer disconnected from support")
-        await task.cancel()
+        await worker.cancel()
 
-    runner = PipelineRunner(handle_sigint=runner_args.handle_sigint)
+    runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
 
-    await runner.run(task)
+    await runner.add_workers(worker)
+    await runner.run()
 
 # Runner entry point
 async def bot(runner_args: RunnerArguments):
@@ -197,12 +208,10 @@ async def bot(runner_args: RunnerArguments):
         "daily": lambda: DailyParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
-            vad_analyzer=SileroVADAnalyzer(),
         ),
         "webrtc": lambda: TransportParams(
             audio_in_enabled=True,
             audio_out_enabled=True,
-            vad_analyzer=SileroVADAnalyzer(),
         ),
     }
 

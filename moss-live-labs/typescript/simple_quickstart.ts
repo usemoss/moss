@@ -1,4 +1,4 @@
-import { MossClient } from '@moss-dev/moss'
+import { MossClient } from '@moss-js/moss'
 
 import 'dotenv/config'
 const client = new MossClient(process.env.MOSS_PROJECT_ID!, process.env.MOSS_PROJECT_KEY!)

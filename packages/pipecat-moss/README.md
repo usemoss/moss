@@ -1,5 +1,7 @@
 # Pipecat Moss Integration
 
+To use Moss Inference as the LLM, see [`examples/inference/pipecat`](https://github.com/usemoss/moss/tree/main/examples/inference/pipecat).
+
 Moss delivers sub-10ms semantic retrieval, ensuring your Pipecat AI voice agents respond naturally without noticeable delays.
 
 ## Installation

@@ -7,7 +7,7 @@
     "start": "tsx main.ts"
   },
   "dependencies": {
-    "@moss-dev/moss": "^1.0.0",
+    "@moss-js/moss": "^1.26.0",
     "dotenv": "^17.2.3"
   },
   "devDependencies": {

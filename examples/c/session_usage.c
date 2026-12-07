@@ -94,7 +94,7 @@ int main(int argc, char *argv[]) {
     /* ── 4. Query ─────────────────────────────────────────────── */
 
     MossSearchResult *result = NULL;
-    check(moss_session_query(session, "billing refund", NULL, &result), "query");
+    check(moss_session_query(session, "billing refund", NULL, NULL, NULL, &result), "query");
 
     printf("Query: \"%s\" - %zu results in %llu ms\n",
            result->query, result->doc_count, (unsigned long long)result->time_taken_ms);
@@ -116,7 +116,7 @@ int main(int argc, char *argv[]) {
         .embedding_dim = 0,
     };
     MossSearchResult *filtered = NULL;
-    check(moss_session_query(session, "refund", &opts, &filtered), "query_filtered");
+    check(moss_session_query(session, "refund", &opts, NULL, NULL, &filtered), "query_filtered");
 
     printf("Filtered query: \"%s\" - %zu results\n", filtered->query, filtered->doc_count);
     for (size_t i = 0; i < filtered->doc_count; i++) {
@@ -130,7 +130,7 @@ int main(int argc, char *argv[]) {
 
     MossDocumentInfo *fetched = NULL;
     size_t fetched_count = 0;
-    check(moss_session_get_docs(session, NULL, 0, &fetched, &fetched_count), "get_docs");
+    check(moss_session_get_docs(session, NULL, 0, NULL, NULL, true, NULL, NULL, &fetched, &fetched_count), "get_docs");
 
     printf("All docs (%zu):\n", fetched_count);
     for (size_t i = 0; i < fetched_count; i++) {

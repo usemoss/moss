@@ -7,7 +7,7 @@ import type {
   QueryOptions,
   SearchResult,
   SessionIndex,
-} from "@moss-dev/moss";
+} from "@moss-js/moss";
 
 type Request = {
   id: number;
@@ -34,8 +34,8 @@ function send(
   process.send?.({ id, ...payload });
 }
 
-async function getMoss(): Promise<typeof import("@moss-dev/moss")> {
-  return import("@moss-dev/moss");
+async function getMoss(): Promise<typeof import("@moss-js/moss")> {
+  return import("@moss-js/moss");
 }
 
 function requireSession(): SessionIndex {

@@ -13,9 +13,10 @@ This repository contains the **multi-language SDKs**, **framework integrations**
 ```
 sdks/
   python/sdk/      — Python SDK (PyPI: moss), Python 3.10+
-  javascript/sdk/  — JS/TS SDK (npm: @moss-dev/moss), ESM-only
+  javascript/sdk/  — JS/TS SDK (npm: @moss-js/moss), ESM-only
   elixir/sdk/      — Elixir SDK (Hex: moss)
 examples/
+  inference/       — Moss Inference recipes (one subdirectory per recipe; see its README.md)
   python/          — Standalone Python usage examples
   javascript/      — Standalone TS usage examples
   javascript-web/  — Browser/Vite examples (no Node runtime)
@@ -88,6 +89,16 @@ ideas that may graduate into `sdks/`, `apps/`, `examples/`, or `packages/`, or
 that may be deleted. Do not depend on it from stable code paths. When adding
 new top-level features, prefer the main directories unless the user explicitly
 asks for an experimental landing spot.
+
+## Moss Inference
+
+Hosted OpenAI-compatible LLM API with opt-in retrieval. It is called over HTTPS; nothing about it runs locally, and the gateway is not in this repo.
+
+- **Base URL**: `https://inference.moss.dev/v1` (`POST /responses`, `POST /chat/completions`, `GET /models`, `POST /tasks`)
+- **Auth**: `Authorization: Bearer <MOSS_PROJECT_ID>:<MOSS_PROJECT_KEY>`; with an OpenAI SDK, set `api_key` to `"<project_id>:<project_key>"`
+- **Model id**: `moss/fastlane-1`
+- **Retrieval**: per request, header `X-Moss-Indexes: <index>[,<index>]`
+- **Examples**: `examples/inference/<recipe>/`, cataloged in [examples/inference/README.md](examples/inference/README.md). Python recipes are `uv run` scripts with PEP 723 inline dependencies; Node recipes are `.mjs` with a minimal `package.json`. Most use the index `moss-inference-demo-faq`, created by `grounded-answer/seed.py` from `fixtures/faq.json`.
 
 ## Integrations & Cookbooks
 
@@ -205,7 +216,7 @@ SDK layer (pure language, source available)
    ↓
 Native bindings (Rust, pre-compiled, published as separate package)
    └─ ManageClient / IndexManager — handles embedding, indexing, local search
-   └─ Imported as: moss-core (Python), @moss-dev/moss-core (JS), moss_core (Elixir)
+   └─ Imported as: moss-core (Python), @moss-js/moss-core (JS), moss_core (Elixir)
 ```
 
 The Python `MossClient` in [sdks/python/sdk/src/moss/client/moss_client.py](sdks/python/sdk/src/moss/client/moss_client.py) re-exports types from `moss_core` and wraps `ManageClient` + `IndexManager` from the native layer. The JS SDK follows the same pattern in [sdks/javascript/sdk/src/client/](sdks/javascript/sdk/src/client/).
@@ -226,7 +237,7 @@ Copy `.env.example` to `.env` in the relevant example/app directory.
 When adding examples or cookbook integrations, follow the existing patterns:
 
 - **Python examples**: Import `MossClient, DocumentInfo` from `moss`; use `async/await`; store credentials in env vars via `python-dotenv`
-- **JS examples**: Import from `@moss-dev/moss`; ESM only (`"type": "module"`); use `tsx` to run `.ts` files directly
+- **JS examples**: Import from `@moss-js/moss`; ESM only (`"type": "module"`); use `tsx` to run `.ts` files directly
 - **Framework cookbooks**: Each lives in `examples/cookbook/<name>/` with its own `pyproject.toml` or `package.json`, a `README.md`, and minimal dependencies on top of the core SDK
 
 ## Testing Notes
@@ -243,6 +254,8 @@ The `.github/workflows/ci.yml` pipeline runs on push to `main` and on PRs:
 - `javascript-lint` — eslint
 - `agora-ten-samples-smoke` — TEN graph contract + `bench/run.py --echo-grounding` + custom-llm mock/doctor (no Agora/LLM keys)
 - Separate release workflows publish to PyPI / npm on tagged releases
+
+`.github/workflows/inference-examples.yml` syntax-checks `examples/inference/` on PRs and runs the quickstart and grounded-answer recipes against the live API weekly.
 
 ## Maintaining this file
 

@@ -1,0 +1,15 @@
+{"question": "How long does delivery to Canada take?", "expected": ["5\\s*(?:[–—-]|to)\\s*7", "five to seven"]}
+{"question": "How fast is standard shipping inside the US?", "expected": ["2\\s*(?:[–—-]|to)\\s*4", "two to four"]}
+{"question": "How quickly does an express order arrive?", "expected": ["(?:1|one|next)[\\s-]*(?:business )?day"]}
+{"question": "What does shipping cost on a $30 order?", "expected": ["4\\.99"]}
+{"question": "How much do I need to spend to get free shipping?", "expected": ["\\$\\s?50", "50 dollars"]}
+{"question": "Do you deliver to Germany?", "expected": ["US and Canada only", "only (?:ships?|delivers?) to", "(?:do(?:es)? not|don[’']t|doesn[’']t|cannot|can[’']t) (?:ship|deliver)"]}
+{"question": "Where can I find the tracking link for my order?", "expected": ["email", "Orders"]}
+{"question": "I ordered ten minutes ago. Can I still cancel?", "expected": ["(?:1|one|an)[\\s-]*hour"]}
+{"question": "How many days do I have to return an unused item?", "expected": ["30|thirty"]}
+{"question": "After my return arrives, how long until I get the refund?", "expected": ["(?:5|five) business days"]}
+{"question": "Can I return a gift card?", "expected": ["final sale", "(?:cannot|can[’']t|can not|not) be returned", "non-?returnable"]}
+{"question": "How long is the warranty on Acme products?", "expected": ["(?:2|two)[\\s-]*years?"]}
+{"question": "Do you offer gift wrapping?", "expected_abstain": true}
+{"question": "What is the phone number for customer support?", "expected_abstain": true}
+{"question": "Do you price match other stores?", "expected_abstain": true}

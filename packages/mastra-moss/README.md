@@ -7,7 +7,7 @@ Wraps Moss into `createTool()` primitives that drop straight into any Mastra age
 ## Installation
 
 ```bash
-npm install @moss-tools/mastra @moss-dev/moss @mastra/core zod
+npm install @moss-tools/mastra @moss-js/moss @mastra/core zod
 ```
 
 ## Prerequisites
@@ -19,7 +19,7 @@ npm install @moss-tools/mastra @moss-dev/moss @mastra/core zod
 
 ```typescript
 import { Agent } from '@mastra/core/agent';
-import { MossClient } from '@moss-dev/moss';
+import { MossClient } from '@moss-js/moss';
 import { mossSearchTool } from '@moss-tools/mastra';
 
 const client = new MossClient(

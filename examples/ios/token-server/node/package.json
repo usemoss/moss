@@ -11,6 +11,6 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@moss-dev/moss": "^1.0.1"
+    "@moss-js/moss": "^1.26.0"
   }
 }

@@ -1,0 +1,11 @@
+{
+  "name": "moss-inference-vercel-ai-sdk",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.0",
+    "ai": "^7.0.0",
+    "zod": "^4.1.8"
+  }
+}

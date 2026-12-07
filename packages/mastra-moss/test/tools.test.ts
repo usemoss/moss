@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { MossClient } from '@moss-dev/moss';
+import type { MossClient } from '@moss-js/moss';
 
 import { mossAddDocsTool, mossSearchTool } from '../src/tools.js';
 

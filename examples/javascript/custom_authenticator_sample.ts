@@ -25,14 +25,14 @@
  * npx tsx custom_authenticator_sample.ts
  * ```
  *
- * @requires @moss-dev/moss ^1.0.1
+ * @requires @moss-js/moss ^1.0.1
  * @requires dotenv ^17.2.3
  * @requires node >=20.0.0
  */
 
 import http from 'http';
-import { MossClient } from '@moss-dev/moss';
-import type { IAuthenticator, AuthToken } from '@moss-dev/moss';
+import { MossClient } from '@moss-js/moss';
+import type { IAuthenticator, AuthToken } from '@moss-js/moss';
 import { config } from 'dotenv';
 
 config();

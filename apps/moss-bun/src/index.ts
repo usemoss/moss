@@ -6,7 +6,7 @@
  */
 
 import { Elysia } from "elysia";
-import { MossClient } from "@moss-dev/moss";
+import { MossClient } from "@moss-js/moss";
 import { config } from "dotenv";
 
 // Load environment variables

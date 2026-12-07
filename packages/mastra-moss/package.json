@@ -1,6 +1,6 @@
 {
   "name": "@moss-tools/mastra",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Moss semantic search tools for Mastra agents",
   "repository": {
     "type": "git",
@@ -37,7 +37,7 @@
   "license": "BSD-2-Clause",
   "peerDependencies": {
     "@mastra/core": ">=1.0.0",
-    "@moss-dev/moss": "^1.0.0",
+    "@moss-js/moss": "^1.16.0",
     "zod": "^3.0.0 || ^4.0.0"
   },
   "overrides": {
@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@mastra/core": "1.26.0",
-    "@moss-dev/moss": "1.0.0",
+    "@moss-js/moss": "1.26.0",
     "@types/node": "22.13.14",
     "tsup": "8.4.0",
     "typescript": "5.8.2",

@@ -11,7 +11,7 @@
  * - MOSS_INDEX_NAME: Name for the session index (created or resumed). Defaults to "session-demo".
  */
 
-import { MossClient, DocumentInfo } from "@moss-dev/moss";
+import { MossClient, DocumentInfo } from "@moss-js/moss";
 import { config } from "dotenv";
 
 // Load environment variables

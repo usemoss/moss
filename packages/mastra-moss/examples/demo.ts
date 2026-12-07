@@ -2,14 +2,14 @@
  * Demo: Moss semantic search with a Mastra agent.
  *
  * Setup:
- *   npm install @mastra/core @moss-dev/moss @moss-tools/mastra dotenv
+ *   npm install @mastra/core @moss-js/moss @moss-tools/mastra dotenv
  *
  * Run:
  *   npx tsx examples/demo.ts
  */
 
 import { Agent } from '@mastra/core/agent';
-import { MossClient } from '@moss-dev/moss';
+import { MossClient } from '@moss-js/moss';
 import { config } from 'dotenv';
 import { mossSearchTool } from '../src/index.js';
 

@@ -7,7 +7,7 @@ This is a living document. We update it as priorities shift based on community f
 ### SDKs & Runtimes
 
 - [x] Python SDK (`moss`) — async-first, type-safe
-- [x] TypeScript SDK (`@moss-dev/moss`) — full feature parity with Python
+- [x] TypeScript SDK (`@moss-js/moss`) — full feature parity with Python
 - [x] Elixir SDK (`moss`) — Hex package for Phoenix / LiveView apps
 - [x] Go SDK — bindings-backed manage + local query via `libmoss` (`sdks/go/`)
 - [x] C bindings — example usage, metadata filtering, session management

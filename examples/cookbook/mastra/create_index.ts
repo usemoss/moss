@@ -1,4 +1,4 @@
-import { MossClient } from '@moss-dev/moss';
+import { MossClient } from '@moss-js/moss';
 import { sampleDocs } from './seed_data';
 import { config } from 'dotenv';
 import * as path from 'path';
@@ -18,11 +18,10 @@ async function createIndex() {
 
   const client = new MossClient(projectId, projectKey);
 
-  const deleted = await client.deleteIndex(indexName);
-  if (deleted) {
-    console.log(`Deleted existing index "${indexName}".`);
-  } else {
-    console.log(`Index "${indexName}" did not exist, skipping delete.`);
+  const indexes = await client.listIndexes();
+  if (indexes.some((index) => index.name === indexName)) {
+    console.log(`Index "${indexName}" already exists, leaving it as is.`);
+    return;
   }
 
   console.log(`Creating index "${indexName}" with ${sampleDocs.length} documents...`);

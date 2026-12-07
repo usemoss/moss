@@ -9,7 +9,7 @@ import type {
   PushIndexResult,
   QueryOptions,
   SearchResult,
-} from "@moss-dev/moss";
+} from "@moss-js/moss";
 import type { MossCredentials } from "./config";
 import { workspaceSessionName } from "./config";
 

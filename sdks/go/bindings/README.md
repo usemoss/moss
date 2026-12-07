@@ -19,7 +19,7 @@ Without that tag, this package builds a stub that returns a clear
 
 Download the matching `libmoss` C SDK release archive for your platform from:
 
-- <https://github.com/usemoss/moss/releases/tag/c-sdk-v0.9.0>
+- <https://github.com/usemoss/moss/releases/tag/c-sdk-v0.33.0>
 
 For Linux `x86_64`, extract the archive somewhere local so you have:
 

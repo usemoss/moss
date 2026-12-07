@@ -1,0 +1,9 @@
+{
+  "name": "moss-inference-grounded-answer",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@moss-js/moss": "^1.28.0"
+  }
+}

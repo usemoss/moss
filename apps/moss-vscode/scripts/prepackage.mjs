@@ -7,21 +7,21 @@ const extensionRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), ".
 const lockPath = path.join(extensionRoot, "package-lock.json");
 const lock = JSON.parse(readFileSync(lockPath, "utf8"));
 const mossCoreVersion =
-  lock.packages?.["node_modules/@moss-dev/moss-core"]?.version ??
+  lock.packages?.["node_modules/@moss-js/moss-core"]?.version ??
   JSON.parse(readFileSync(path.join(extensionRoot, "package.json"), "utf8")).dependencies[
-    "@moss-dev/moss"
+    "@moss-js/moss"
   ]?.replace(/^\^/, "");
 
 if (!mossCoreVersion) {
-  throw new Error("Could not resolve @moss-dev/moss-core version for packaging");
+  throw new Error("Could not resolve @moss-js/moss-core version for packaging");
 }
 
 const platformPackages = [
-  "@moss-dev/moss-core-darwin-arm64",
-  "@moss-dev/moss-core-darwin-x64",
-  "@moss-dev/moss-core-linux-arm64-gnu",
-  "@moss-dev/moss-core-linux-x64-gnu",
-  "@moss-dev/moss-core-win32-x64-msvc",
+  "@moss-js/moss-core-darwin-arm64",
+  "@moss-js/moss-core-darwin-x64",
+  "@moss-js/moss-core-linux-arm64-gnu",
+  "@moss-js/moss-core-linux-x64-gnu",
+  "@moss-js/moss-core-win32-x64-msvc",
 ];
 
 const specs = platformPackages.map((pkg) => `${pkg}@${mossCoreVersion}`).join(" ");

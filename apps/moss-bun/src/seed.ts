@@ -4,7 +4,7 @@
  * Populates the index with sample data for demo/testing
  */
 
-import { MossClient } from "@moss-dev/moss";
+import { MossClient } from "@moss-js/moss";
 import { config } from "dotenv";
 
 config();

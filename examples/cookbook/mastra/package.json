@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@mastra/core": "^1.82.0",
-    "@moss-dev/moss": "latest",
+    "@moss-js/moss": "^1.26.0",
     "dotenv": "^16.4.5",
     "zod": "^4.6.7"
   },

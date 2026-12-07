@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from "bun:test";
-import { MossClient } from "@moss-dev/moss";
+import { MossClient } from "@moss-js/moss";
 import { config } from "dotenv";
 
 config();

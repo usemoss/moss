@@ -1,6 +1,6 @@
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
-import type { MossClient } from '@moss-dev/moss';
+import type { MossClient } from '@moss-js/moss';
 
 export interface MossSearchToolOptions {
   /** Moss client instance. */
@@ -40,7 +40,7 @@ const docSchema = z.object({
  * @example
  * ```ts
  * import { Agent } from '@mastra/core/agent';
- * import { MossClient } from '@moss-dev/moss';
+ * import { MossClient } from '@moss-js/moss';
  * import { mossSearchTool } from '@moss-tools/mastra';
  *
  * const client = new MossClient(process.env.MOSS_PROJECT_ID!, process.env.MOSS_PROJECT_KEY!);

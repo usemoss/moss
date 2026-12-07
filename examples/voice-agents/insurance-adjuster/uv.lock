@@ -807,25 +807,13 @@ wheels = [
 
 [[package]]
 name = "inferedge-moss-core"
-version = "0.17.0"
+version = "0.39.0"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/90/5c/38a297e683bf8deba12455a7141e22afa3848a9f58746d846b02955ab772/inferedge_moss_core-0.17.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:0feb36f8f2f0b110d202751bb32e05d2e6a8cb8aa98fcd7a9b42c1cc0b114d9b", size = 3850583, upload-time = "2026-06-02T23:13:33.939Z" },
-    { url = "https://files.pythonhosted.org/packages/81/0f/42d04be2b7100546037812b5cf17296aaf1575fb94927470b44957f98980/inferedge_moss_core-0.17.0-cp311-cp311-manylinux_2_38_x86_64.whl", hash = "sha256:7a56d2cf2ec8d01788c9e80367b2551ddb33941173b50b57c89a241ed6396de6", size = 4833339, upload-time = "2026-06-02T23:14:54.763Z" },
-    { url = "https://files.pythonhosted.org/packages/d1/0d/cee43a755fea85e15b69e3466b6718b363eb28b6029a042fe3bb4b7d9ac6/inferedge_moss_core-0.17.0-cp311-cp311-manylinux_2_39_aarch64.whl", hash = "sha256:fa8da89230d300c308abf12b48faf8d95b2d75f2a6701f4634980b6c9759dadd", size = 4731071, upload-time = "2026-06-02T23:15:45.089Z" },
-    { url = "https://files.pythonhosted.org/packages/f4/be/b77fb2147e808b029c0cb6959f2aee7946d4b074e74466a5324eab6c21db/inferedge_moss_core-0.17.0-cp311-cp311-win_amd64.whl", hash = "sha256:4d7b57f7f1e8ad59e9043e858b3f29ecd77378599879e424195af505a02f715c", size = 5235671, upload-time = "2026-06-02T23:20:13.974Z" },
-    { url = "https://files.pythonhosted.org/packages/a7/9f/f0b91a8399670f05a8b307ce9d24b9682eafb68332b166e1eb407945d0e9/inferedge_moss_core-0.17.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:d1cd828ea6c4872480ad98366f8613df74a7cefa4139ff107e2c9736a216f901", size = 3846573, upload-time = "2026-06-02T23:14:01.066Z" },
-    { url = "https://files.pythonhosted.org/packages/a0/07/a72d11bae8e29418348565026ae1e45aba7c28a84408baf39689e18d8645/inferedge_moss_core-0.17.0-cp312-cp312-manylinux_2_38_x86_64.whl", hash = "sha256:59d9c8bc5b791e7e73498f77e348679cdf39c1f72b9006bc07308b8b9fefc9ce", size = 4827838, upload-time = "2026-06-02T23:15:02.266Z" },
-    { url = "https://files.pythonhosted.org/packages/1c/3c/5f47024d3d4a8205415848303886b3d938ccbbbb00fa996cf5baf614d00a/inferedge_moss_core-0.17.0-cp312-cp312-manylinux_2_39_aarch64.whl", hash = "sha256:612eab01473483d895c256a15f5827e8e95a4f32b2b98ad3338d7015f365224c", size = 4724554, upload-time = "2026-06-02T23:15:30.052Z" },
-    { url = "https://files.pythonhosted.org/packages/76/f6/fe02eb80670961cdef3301b41102de2d4b6d67a8e94cede84459d654748e/inferedge_moss_core-0.17.0-cp312-cp312-win_amd64.whl", hash = "sha256:72607e691f24d682c4bd8cd1672a2654ba49ae915087fd4b7a5859c200fe4844", size = 5228857, upload-time = "2026-06-02T23:18:31.694Z" },
-    { url = "https://files.pythonhosted.org/packages/00/ac/7ed667b0d6712c4b34b562cfd979af6c2d30816c87df28a0ddf98349f43c/inferedge_moss_core-0.17.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:985d7ba6a0aeaa8c18af8cdf7c77cbac2cec30bdf995731bb8ee08a5b36efe34", size = 3846592, upload-time = "2026-06-02T23:13:38.278Z" },
-    { url = "https://files.pythonhosted.org/packages/f4/1e/0cacec848c60663b9a63d426350a9a5a34a82aae69d252dc4dc1d3bbca67/inferedge_moss_core-0.17.0-cp313-cp313-manylinux_2_38_x86_64.whl", hash = "sha256:476aa251847c820acbcf88edf836f24a533450c0051ddfc0c6ca3c0b5610e060", size = 4828282, upload-time = "2026-06-02T23:14:51.868Z" },
-    { url = "https://files.pythonhosted.org/packages/28/9e/96f12dc27b611bf31fc06f93b05ec9c3ccae30aa0803b9c28216451f4754/inferedge_moss_core-0.17.0-cp313-cp313-manylinux_2_39_aarch64.whl", hash = "sha256:0f9a5289fe9f35558f8ad46198b310451fbb91de21a13b51349fdb2b8fc7936f", size = 4727829, upload-time = "2026-06-02T23:15:20.605Z" },
-    { url = "https://files.pythonhosted.org/packages/e9/b4/5d77fc359f27b54dcbad7fcfb4137f607cb6268bb33dc2cda7a76bfefb58/inferedge_moss_core-0.17.0-cp313-cp313-win_amd64.whl", hash = "sha256:9ef0ef0489b3335980852db69da1fae8fd01fb8611bfe9160a9fb137608aa1d0", size = 5230371, upload-time = "2026-06-02T23:18:48.347Z" },
-    { url = "https://files.pythonhosted.org/packages/cd/da/80f752f5b588ca48895c05e087b6db42599b98e013978eeb599ddc1831c4/inferedge_moss_core-0.17.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:421959ce9eab64aec12d979910527f4ae1033ba7b2a8e9eacf843f56d3241f26", size = 3836820, upload-time = "2026-06-02T23:14:34.998Z" },
-    { url = "https://files.pythonhosted.org/packages/7b/2a/96380ae01ea7ac3762c72cb608014684f2e94374cba1120942107b1c49e4/inferedge_moss_core-0.17.0-cp314-cp314-manylinux_2_38_x86_64.whl", hash = "sha256:a44d5b6b024f82d1dfe93156a7f618f91258db307f112801e1127aea7af96109", size = 4815863, upload-time = "2026-06-02T23:15:01.394Z" },
-    { url = "https://files.pythonhosted.org/packages/11/34/a5d41caa9c6dac7b669b8b292a4844e905490252ef0f8c539504b839427f/inferedge_moss_core-0.17.0-cp314-cp314-manylinux_2_39_aarch64.whl", hash = "sha256:e785171da6858e4f7a457795f37919de67d90e7d328717a4a6f94db1652de630", size = 4714665, upload-time = "2026-06-02T23:15:26.124Z" },
-    { url = "https://files.pythonhosted.org/packages/2b/a2/d2677c8ff02b1710b4e422a07d1f402fd1b115fd8e69e72458bc568ba70f/inferedge_moss_core-0.17.0-cp314-cp314-win_amd64.whl", hash = "sha256:2fc690fd7bf3d3c92be12ac3517857fa2ead2d7ae0953dfddf65aef2b7ae29b3", size = 5217344, upload-time = "2026-06-02T23:18:48.079Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/fb/a7f98a51785537dee3beb788ff95b79bb1b058bdaf03bd97220ecf46975d/inferedge_moss_core-0.39.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:4b7afdfc19ccfc352f87dd2040cb74e2bb0219c50f2b8fce563436f5eb7e7a38", size = 4780443, upload-time = "2026-12-01T05:36:52.479Z" },
+    { url = "https://files.pythonhosted.org/packages/19/12/bc3ea7fb21756cd5f68168829f57b6d7ad11e40076bb52c5b48c23f7ffc3/inferedge_moss_core-0.39.0-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:3860e92cff45425a9817f24fc8c77c1928c2d65d952b55c473f3ea25f1b199fa", size = 5627657, upload-time = "2026-12-01T05:36:54.723Z" },
+    { url = "https://files.pythonhosted.org/packages/82/b7/d81059363aeb7902791abe39976231c0eb6376d66a8d907bbf68698682f0/inferedge_moss_core-0.39.0-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:f1f3a8cfac191ebd7106bc933260177b1d15e3a9d0083e22254dab3cebd0598f", size = 5832861, upload-time = "2026-12-01T05:36:56.87Z" },
+    { url = "https://files.pythonhosted.org/packages/04/a9/28bf819f05502f084538ca4147938e5566ae503095a8bf71fa6208bd1154/inferedge_moss_core-0.39.0-cp310-abi3-win_amd64.whl", hash = "sha256:e22018c4f0611345037a43a7cda29656a2793dafd22d08ca293ce62e09dd8405", size = 6320938, upload-time = "2026-12-01T05:36:58.8Z" },
 ]
 
 [[package]]
@@ -858,7 +846,7 @@ dev = [
 requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "livekit-agents", extras = ["openai", "deepgram", "silero", "turn-detector", "cartesia"], specifier = ">=1.8.11" },
-    { name = "moss", specifier = ">=1.1.1" },
+    { name = "moss", specifier = ">=1.9.0" },
     { name = "python-dotenv", specifier = ">=1.0.0" },
 ]
 
@@ -1343,16 +1331,18 @@ wheels = [
 
 [[package]]
 name = "moss"
-version = "1.4.1"
+version = "1.28.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "anyio" },
+    { name = "h11" },
     { name = "httpx" },
     { name = "inferedge-moss-core" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/14/b9/d58d9ad82f2282a20b4f0e98d969462b657bd19cc52d6f4ff4f7f7284a7b/moss-1.4.1.tar.gz", hash = "sha256:7056836f014bb7c246fca2299466d0dea5818bc17af78ecaecf8e814a2557607", size = 46850, upload-time = "2026-06-15T18:14:27.432Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/10/50/99facdc4edfaccb26d2cc9f4b50bc206c27fee61eb154aed37a361558cc4/moss-1.28.0.tar.gz", hash = "sha256:43d74f2bdee0300c14331db95461fd1c4114c33e470cbdb871d792c745c85ec1", size = 91709, upload-time = "2026-12-01T05:38:56.352Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e8/c1/592113bb545bb6b4c96ddf41242cbbcb8cc047d30492b183df3810f35284/moss-1.4.1-py3-none-any.whl", hash = "sha256:d9a47db4e10e9e72ec44c52a69af388eb3d4426d515aafc9c5c02176596a639f", size = 17174, upload-time = "2026-06-15T18:14:26.317Z" },
+    { url = "https://files.pythonhosted.org/packages/70/39/3886c7ca9178c63e92a306d52af62cf34c403b9717847b5a59b354562729/moss-1.28.0-py3-none-any.whl", hash = "sha256:b42f6b077087e6210b0116c8804a284d7fac41a66ab49e7b1dec298cfe44a3d0", size = 67872, upload-time = "2026-12-01T05:38:55.353Z" },
 ]
 
 [[package]]

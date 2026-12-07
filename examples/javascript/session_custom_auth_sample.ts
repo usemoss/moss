@@ -13,14 +13,14 @@
  * sample runnable, the demo authenticator calls the Moss identity service
  * directly — equivalent to what your backend would do server-side.
  *
- * Requires `@moss-dev/moss` >= 1.3.0.
+ * Requires `@moss-js/moss` >= 1.3.0.
  *
  * Required Environment Variables:
  * - MOSS_PROJECT_ID: Your Moss project ID
  * - MOSS_PROJECT_KEY: Your Moss project key
  */
 
-import { MossClient, IAuthenticator, AuthToken, DocumentInfo } from "@moss-dev/moss";
+import { MossClient, IAuthenticator, AuthToken, DocumentInfo } from "@moss-js/moss";
 import { config } from "dotenv";
 
 // Load environment variables

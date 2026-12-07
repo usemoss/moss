@@ -12,6 +12,7 @@ Required Environment Variables:
 
 import asyncio
 import os
+import sys
 from dotenv import load_dotenv
 from moss import MossClient, QueryOptions
 
@@ -55,6 +56,7 @@ async def load_and_query_sample():
     except Exception as error:
         print(f"Error: {error}")
         print("Check your credentials and index name in .env file")
+        sys.exit(1)
 
 
 # Export main function

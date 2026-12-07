@@ -67,7 +67,7 @@ Extension host owns UI and file scanning. Moss native runtime runs in a separate
 
 After **Create Index**, the session is written with Moss `saveToDisk` under the extension global storage (`indexes/{workspaceHash}/`), plus a `meta.json` map of file → chunk counts. Reopening that folder loads the cache with `loadFromDisk` so search works immediately. Use **Moss: Rebuild Index** to force a full reindex.
 
-Native modules (`@moss-dev/moss`, `@moss-dev/moss-core`) are bundled into the `.vsix` with all platform binaries. See [PUBLISHING.md](./PUBLISHING.md) to build and publish.
+Native modules (`@moss-js/moss`, `@moss-js/moss-core`) are bundled into the `.vsix` with all platform binaries. See [PUBLISHING.md](./PUBLISHING.md) to build and publish.
 
 ## Privacy
 
