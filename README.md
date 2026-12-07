@@ -45,36 +45,27 @@ The response, trimmed. The token counts differ when the reply comes from the rep
 {"id":"resp_6cfe...","object":"response","status":"completed","model":"moss/fastlane-1","output":[{"type":"message","role":"assistant","content":[{"type":"output_text","text":"ready"}]}],"usage":{"total_tokens":94,"input_tokens":92,"output_tokens":2}}
 ```
 
-The same request with the Moss SDK.
+The same request with the Moss SDK, which reads the two variables above.
 
 Python (`pip install moss`):
 
 ```python
 import asyncio
-import os
+from moss import inference
 
-from moss import MossInference
-
-
-async def main():
-    async with MossInference(os.environ["MOSS_PROJECT_ID"], os.environ["MOSS_PROJECT_KEY"]) as client:
-        response = await client.responses.create(
-            model="moss/fastlane-1",
-            input="Reply with the word ready.",
-        )
-        print(response.output_text)
-
-
-asyncio.run(main())
+response = asyncio.run(inference.responses.create(
+    model="moss/fastlane-1",
+    input="Reply with the word ready.",
+))
+print(response.output_text)
 ```
 
 Node (`npm install @moss-js/moss`):
 
 ```js
-import { MossInference } from '@moss-js/moss'
+import { inference } from '@moss-js/moss'
 
-const client = new MossInference(process.env.MOSS_PROJECT_ID, process.env.MOSS_PROJECT_KEY)
-const response = await client.responses.create({
+const response = await inference.responses.create({
   model: 'moss/fastlane-1',
   input: 'Reply with the word ready.',
 })
@@ -92,16 +83,19 @@ cd examples/inference/grounded-answer
 uv run seed.py
 ```
 
-Then replace the request in the Python example above:
+Then ask:
 
 ```python
-response = await client.responses.create(
+import asyncio
+from moss import inference
+
+response = asyncio.run(inference.responses.create(
     model="moss/fastlane-1",
     instructions="You are the support agent for Acme. Answer only from the facts provided. "
     "If they do not contain the answer, say you don't have that information.",
     input="How long does delivery to Canada take?",
     indexes=["moss-inference-demo-faq"],
-)
+))
 print(response.output_text)
 ```
 
