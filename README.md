@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="https://github.com/user-attachments/assets/25f92357-a670-4564-881d-e336f668c252" alt="Moss" width="1200" />
+<img src="assets/moss-banner.svg" alt="Moss: the infrastructure for agents that think, remember, and act." width="1200" />
 
 <br /><br />
 
