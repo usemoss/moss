@@ -323,7 +323,7 @@ Full API reference: [docs.moss.dev](https://docs.moss.dev).
 
 Moss Inference is a hosted API. This repo has the clients, examples and integrations, not the gateway or models.
 
-![Your query goes to one platform, where Moss Inference runs a co-located LLM with retrieval, action tools, and embeddings or SLMs, and a response comes back](assets/moss-inference.png)
+![Your query goes to one platform, where Moss Inference runs a co-located LLM with retrieval, action tools, and embeddings or SLMs, and a response comes back](assets/moss-inference.svg)
 
 1. **Send a request** with a Moss SDK or an OpenAI client.
 2. **Moss searches your indexes**, if you name any, and adds what it finds to the prompt.
