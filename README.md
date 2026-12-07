@@ -323,18 +323,15 @@ Full API reference: [docs.moss.dev](https://docs.moss.dev).
 
 Moss Inference is a hosted API. This repo has the clients, examples and integrations, not the gateway or models.
 
-![Moss architecture: your app calls the hosted Inference API, and Moss Cloud stores the indexes that Inference and the Moss SDK search](assets/moss-architecture.svg)
+![Your query goes to one platform, where Moss Inference runs a co-located LLM with retrieval, action tools, and embeddings or SLMs, and a response comes back](assets/moss-inference.png)
 
-- **Inference API** - Responses and Chat Completions, for a Moss SDK or an OpenAI client, and Tasks.
-- **Retrieval** (optional) - searches the indexes you name and adds what it finds to the prompt before the model answers.
-- **Models** - `moss/fastlane-1` and third-party models.
-- **Browser tasks** - an agent works toward your goal in a cloud browser, and your app polls for the result.
-- **Moss Cloud** - stores the indexes you create from your data.
-- **Moss SDK retrieval** - searches the same indexes inside your app.
+1. **Send a request** with a Moss SDK or an OpenAI client.
+2. **Moss searches your indexes**, if you name any, and adds what it finds to the prompt.
+3. **The model answers** or calls your tools. `moss/fastlane-1` runs on the same machines as the search, which keeps latency low.
 
 ### Moss SDK retrieval
 
-The SDK downloads an index and holds it in memory. After that, queries don't leave your process - that's where the sub-10 ms latency comes from. Load the index with `auto_refresh` (`autoRefresh` in JavaScript) to keep it in sync with Moss Cloud.
+You can also search the same indexes inside your app, without Inference. The SDK downloads an index and holds it in memory. After that, queries don't leave your process - that's where the sub-10 ms latency comes from. Load the index with `auto_refresh` (`autoRefresh` in JavaScript) to keep it in sync with Moss Cloud.
 
 - **Server-side** - `moss` (Python) and `@moss-js/moss` (Node.js 20+) run in your backend.
 - **Browser** - `@moss-dev/moss-web` runs queries client-side in WebAssembly. See [`examples/javascript-web/`](examples/javascript-web/).
