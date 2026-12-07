@@ -2,9 +2,34 @@
 
 This is a living document. We update it as priorities shift based on community feedback and production learnings. If something here excites you, open an issue or PR — we move fast on contributions.
 
-## Shipped
+## Moss Inference
 
-### SDKs & Runtimes
+A hosted, OpenAI-compatible LLM API with opt-in retrieval. The gateway and models are not in this repository; the clients and recipes are.
+
+### Shipped
+
+- [x] **OpenAI-compatible API** - `POST /v1/responses` and `POST /v1/chat/completions`, JSON or streaming, at `https://inference.moss.dev/v1`
+- [x] **`moss/fastlane-1`** - a model that runs on the same machines as the search
+- [x] **Grounding in your data** - name Moss indexes in a request (`indexes` in the Moss SDKs, the `X-Moss-Indexes` header from an OpenAI client) and the gateway searches them before the model answers
+- [x] **Function tool calls** - on both endpoints
+- [x] **Browser tasks** - `POST /v1/tasks` runs an agent in a cloud browser
+- [x] **Inference clients in the SDKs** - Python, JavaScript, Elixir and Swift
+- [x] **Recipes** - quickstart, grounded answers, OpenAI migration, Vercel AI SDK, LangChain, OpenAI Agents SDK, LiveKit, Pipecat, Vapi, ElevenLabs, Retell and browser tasks ([`examples/inference/`](examples/inference/))
+- [x] **Eval starter kit** - accuracy, latency and cost on a labelled question set ([`examples/inference/eval/`](examples/inference/eval/))
+
+### Next Up: Community Contributions Welcome
+
+- [ ] **More recipes** - a framework, voice platform or agent runtime that the catalog doesn't cover yet
+
+---
+
+## Search SDK
+
+The on-device retrieval SDK, its integrations and its connectors. Its guide is [docs/retrieval.md](docs/retrieval.md).
+
+### Shipped
+
+#### SDKs & Runtimes
 
 - [x] Python SDK (`moss`) — async-first, type-safe
 - [x] TypeScript SDK (`@moss-js/moss`) — full feature parity with Python
@@ -14,7 +39,7 @@ This is a living document. We update it as priorities shift based on community f
 - [x] Bun runtime support — native Bun example application
 - [x] WebAssembly runtime — client-side semantic search in the browser, no server required
 
-### Search & Indexing
+#### Search & Indexing
 
 - [x] Built-in embedding models (`moss-minilm`)
 - [x] Custom embedding support (bring your own OpenAI, Cohere, etc.)
@@ -24,7 +49,7 @@ This is a living document. We update it as priorities shift based on community f
 - [x] Text classification — zero-shot classification via Moss similarity (`python-classification`)
 - [x] **Benchmarks directory** — reproducible latency/throughput scripts comparing Moss vs Pinecone, Qdrant, and Chroma on standardized datasets
 
-### Framework Integrations
+#### Framework Integrations
 
 - [x] LangChain integration — `MossRetriever` (BaseRetriever) + `get_moss_tool()` factory; canonical Python integration pattern
 - [x] DSPy integration — notebook-based DSPy + Moss retrieval
@@ -40,7 +65,7 @@ This is a living document. We update it as priorities shift based on community f
 - [x] Langflow integration — drag-and-drop `MossRetrieverComponent` and `MossSearchComponent`
 - [x] n8n community node — create index, manage documents, and query from n8n workflows
 
-### Voice AI
+#### Voice AI
 
 - [x] Pipecat voice agent integration — `pipecat-moss` package + quickstart bot
 - [x] **Ollama + Moss + Pipecat reference architecture** — fully local LLM voice agent; single `docker compose up`
@@ -51,7 +76,7 @@ This is a living document. We update it as priorities shift based on community f
 - [x] VAPI integration — `vapi-moss` webhook adapter with HMAC verification; LLM-directed retrieval via Custom Tool
 - [x] TEN Framework integration — `MossSessionManager` + voice-assistant app with session-scoped grounding
 
-### Developer Tools & Packages
+#### Developer Tools & Packages
 
 - [x] **Moss CLI** — `moss index`, `moss query`, `moss documents` — manage indexes and run queries without writing code
 - [x] **MCP server** — expose Moss as a Model Context Protocol server so any MCP-compatible AI tool (Claude, Cursor, Windsurf) can do semantic search
@@ -60,21 +85,21 @@ This is a living document. We update it as priorities shift based on community f
 - [x] Markdown documentation indexer — `moss-md-indexer` parses and chunks Markdown docs for upload to Moss
 - [x] Zo computer skill — Moss semantic search skill for the Zo computer platform
 
-### Data Connectors
+#### Data Connectors
 
 - [x] MongoDB connector — sync MongoDB collections → Moss index
 - [x] MySQL / MariaDB connector — sync tables → Moss index via PyMySQL
 - [x] SQLite connector — sync SQLite tables → Moss index
 - [x] Supabase connector — sync Supabase tables → Moss index via PostgREST
 
-### Apps & Deployment
+#### Apps & Deployment
 
 - [x] Next.js example app — Next.js 16 browser-based semantic search UI (`@moss-dev/moss-web`)
 - [x] Docker deployment examples (ECS / Kubernetes patterns) — Python + JS SDK in containers
 
 ---
 
-## In Progress
+### In Progress
 
 - [ ] **Firecrawl cookbook** — crawl a URL with Firecrawl and index the content directly into Moss; turnkey web knowledge base for agents
 - [ ] **Unstructured cookbook** — ingest PDF, DOCX, and HTML files via Unstructured and load into Moss; doc-parsing connector example
@@ -83,60 +108,60 @@ This is a living document. We update it as priorities shift based on community f
 
 ---
 
-## Next Up — Community Contributions Welcome
+### Next Up — Community Contributions Welcome
 
 These are well-scoped and ready for contributors. Each one has (or will have) a corresponding GitHub issue with detailed instructions.
 
-### New SDK Bindings
+#### New SDK Bindings
 
 - [ ] **Swift bindings** — for iOS/macOS apps with on-device retrieval ([`good first issue`](https://github.com/usemoss/moss/labels/good%20first%20issue))
 - [ ] **Rust bindings** — for performance-critical pipelines ([`good first issue`](https://github.com/usemoss/moss/labels/good%20first%20issue))
 - [ ] **Kotlin bindings** — for Android apps and Spring Boot backend services ([`good first issue`](https://github.com/usemoss/moss/labels/good%20first%20issue))
 
-### Voice AI Ecosystem
+#### Voice AI Ecosystem
 
 - [ ] **Daily.co integration** — real-time audio pipeline with semantic context injection
 - [ ] **Twilio integration** — retrieval for phone-based AI agents (IVR, call center bots)
 
-### Developer Tools
+#### Developer Tools
 
 - [ ] **VS Code extension** — semantic search over your codebase directly from the editor sidebar
 
-### Search Quality
+#### Search Quality
 
 - [ ] **Reranking support** — plug in cross-encoder rerankers as a post-retrieval step
 - [ ] **Multi-vector retrieval** — support ColBERT-style late interaction models
 
-### Data Ingestion
+#### Data Ingestion
 
 - [ ] **Chunking strategies** — built-in text splitters (sentence, paragraph, recursive, semantic)
 
 ---
 
-## Future
+### Future
 
 These are bigger bets we're exploring. They're directional, not committed — community input will shape what gets built.
 
-### Local-First AI Stack
+#### Local-First AI Stack
 
 - [ ] **vLLM-based local inference + local search** — a fully local pipeline: your model, your embeddings, your search, your hardware. No API calls. This is a natural fit for the privacy-first voice AI use case and can meaningfully cut latency for on-premise deployments.
 
-### Evaluation & Quality
+#### Evaluation & Quality
 
 - [ ] **LLM-as-a-judge evaluation framework** — automated retrieval quality scoring using LLM judges. We want to lay the foundation and let the community decide the direction — what metrics matter, which judges to support, how to benchmark fairly.
 - [ ] **Retrieval quality dashboard** — visualize query performance, relevance scores, and failure modes over time
 
-### Browser & Edge
+#### Browser & Edge
 
 - [ ] **Edge runtime support** — run Moss in Cloudflare Workers, Deno Deploy, and Vercel Edge Functions
 
-### Advanced Retrieval
+#### Advanced Retrieval
 
 - [ ] **Query expansion** — LLM-powered query rewriting to improve recall on short or ambiguous queries
 - [ ] **Sparse-dense fusion (SPLADE)** — learned sparse retrieval to complement BM25 hybrid, improving precision on rare terms
 - [ ] **Contextual retrieval** — pre-chunking contextualization to make every chunk self-contained and more retrievable
 
-### More Data Connectors
+#### More Data Connectors
 
 Connect knowledge sources to Moss without writing custom ETL.
 

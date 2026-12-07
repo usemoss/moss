@@ -55,9 +55,11 @@ body:
   - type: dropdown
     id: sdk_language
     attributes:
-      label: SDK / language
-      description: Which SDK, language, or example is affected?
+      label: API / SDK / language
+      description: Which API, SDK, language, or example is affected?
       options:
+        - Moss Inference API
+        - Inference recipe (examples/inference)
         - TypeScript / JavaScript
         - Python
         - Next.js example app
