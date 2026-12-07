@@ -4,7 +4,7 @@
 
 <img src="assets/moss-banner.svg" alt="Moss: the infrastructure for agents that think, remember, and act." width="1200" />
 
-<br />
+<br /><br />
 
 [![License](https://img.shields.io/badge/License-BSD_2--Clause_%2B_PolyForm_Shield-orange.svg)](#license)
 [![PyPI](https://img.shields.io/pypi/v/moss?color=deepgreen)](https://pypi.org/project/moss/)
