@@ -107,7 +107,7 @@ A question the FAQ does not cover, such as "Do you offer gift wrapping?", gets "
 
 ## Recipes
 
-Each recipe in [`examples/inference/`](examples/inference/) has a run command and the expected output.
+Each recipe in [`examples/inference/`](examples/inference/) has its own instructions. The ones with code show the run command and the expected output.
 
 - **Start here:** [quickstart](examples/inference/quickstart/), [grounded-answer](examples/inference/grounded-answer/), [openai-migration](examples/inference/openai-migration/)
 - **Agent frameworks:** [Vercel AI SDK](examples/inference/vercel-ai-sdk/), [LangChain](examples/inference/langchain/), [OpenAI Agents SDK](examples/inference/openai-agents/)

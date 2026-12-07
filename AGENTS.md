@@ -18,7 +18,7 @@ Hosted OpenAI-compatible LLM API with opt-in retrieval. It is called over HTTPS;
 - **Auth**: `Authorization: Bearer <MOSS_PROJECT_ID>:<MOSS_PROJECT_KEY>`; with an OpenAI SDK, set `api_key` to `"<project_id>:<project_key>"`
 - **Model id**: `moss/fastlane-1`
 - **Retrieval**: per request, header `X-Moss-Indexes: <index>[,<index>]`
-- **Examples**: `examples/inference/<recipe>/`, cataloged in [examples/inference/README.md](examples/inference/README.md). Python recipes are `uv run` scripts with PEP 723 inline dependencies; Node recipes are `.mjs` with a minimal `package.json`. Most use the index `moss-inference-demo-faq`, created by `grounded-answer/seed.py` from `fixtures/faq.json`.
+- **Examples**: `examples/inference/<recipe>/`, cataloged in [examples/inference/README.md](examples/inference/README.md). Python recipes are `uv run` scripts with PEP 723 inline dependencies, except `livekit` and `pipecat`, which have a `pyproject.toml`; Node recipes are `.mjs` with a minimal `package.json`. Most use the index `moss-inference-demo-faq`, created by `grounded-answer/seed.py` from `fixtures/faq.json`.
 
 ## Repository Layout
 

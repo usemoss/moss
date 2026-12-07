@@ -28,7 +28,7 @@ We use GitHub issues to track public bugs. Report a bug by [opening a new issue]
 
 ## Inference recipes
 
-Recipes for Moss Inference live in `examples/inference/`, one folder per recipe. A recipe has a `README.md` with its run command and expected output, and a row in the [catalog](examples/inference/README.md). Python recipes are `uv run` scripts with inline dependencies. Node recipes are `.mjs` files with a minimal `package.json`.
+Recipes for Moss Inference live in `examples/inference/`, one folder per recipe. A recipe has a `README.md` with its run command and expected output, and a row in the [catalog](examples/inference/README.md). Python recipes run with `uv run`: single scripts with inline dependencies, or a `pyproject.toml` beside the scripts, as in `livekit` and `pipecat`. Node recipes are `.mjs` files with a minimal `package.json`.
 
 ## Documentation
 

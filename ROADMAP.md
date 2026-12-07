@@ -6,7 +6,7 @@ This is a living document. We update it as priorities shift based on community f
 
 A hosted, OpenAI-compatible LLM API with opt-in retrieval. The gateway and models are not in this repository; the clients and recipes are.
 
-### Shipped
+### Available Now
 
 - [x] **OpenAI-compatible API** - `POST /v1/responses` and `POST /v1/chat/completions`, JSON or streaming, at `https://inference.moss.dev/v1`
 - [x] **`moss/fastlane-1`** - a model that runs on the same machines as the search
@@ -17,7 +17,7 @@ A hosted, OpenAI-compatible LLM API with opt-in retrieval. The gateway and model
 - [x] **Recipes** - quickstart, grounded answers, OpenAI migration, Vercel AI SDK, LangChain, OpenAI Agents SDK, LiveKit, Pipecat, Vapi, ElevenLabs, Retell and browser tasks ([`examples/inference/`](examples/inference/))
 - [x] **Eval starter kit** - accuracy, latency and cost on a labelled question set ([`examples/inference/eval/`](examples/inference/eval/))
 
-### Next Up: Community Contributions Welcome
+### Contributions Welcome
 
 - [ ] **More recipes** - a framework, voice platform or agent runtime that the catalog doesn't cover yet
 

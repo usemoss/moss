@@ -10,7 +10,14 @@ No network hop on the hot path. No clusters to tune. Point the SDK at Moss Cloud
 
 ## Quickstart
 
-The SDK uses the same `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` as Inference. The snippets below need Python 3.10+ or Node.js 20+.
+[Sign up](https://portal.usemoss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys). The SDK uses the same credentials as Inference.
+
+```bash
+export MOSS_PROJECT_ID="your-project-id"
+export MOSS_PROJECT_KEY="your-project-key"
+```
+
+The snippets below need Python 3.10+ or Node.js 20+.
 
 ### Python
 
