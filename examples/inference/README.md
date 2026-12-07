@@ -23,7 +23,6 @@ Runnable examples for [Moss Inference](https://docs.moss.dev/docs/inference/over
 | --- | --- | --- | --- |
 | [quickstart](quickstart/) | First response, plain and streaming | curl, Python, Node | |
 | [grounded-answer](grounded-answer/) | Answers from your documents; edit a fact and see the answer change | Python, Node | |
-| [medicare-agent](medicare-agent/) | A chat agent that answers Medicare coverage questions from the official handbook, with page numbers | Python | |
 | [openai-migration](openai-migration/) | The diff that moves an OpenAI SDK app to Moss Inference, and what is not supported | Python (Node diff in README) | |
 | [vercel-ai-sdk](vercel-ai-sdk/) | `streamText` with retrieval and a function tool | Node | Demo index |
 | [langchain](langchain/) | `ChatOpenAI` with retrieval and a function tool | Python | Demo index |
