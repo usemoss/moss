@@ -191,9 +191,9 @@ directories. Examples here may move, change shape, or be removed.
 | --------- | -------------------- |
 | `python/` | Minimal `uv`-based Python quickstart + advanced query example |
 | `typescript/` | Minimal Node/TypeScript quickstart + advanced query example |
-| `retrieval/examples/voice-agent/` | LiveKit voice assistant over a Moss knowledge base |
-| `retrieval/examples/advanced-voice-agent/` | Persona impersonator (e.g. Harry Potter) built on a PDF index |
-| `retrieval/examples/image-search/` | FastAPI backend + React frontend doing image search over COCO |
+| `examples/voice-agent/` | LiveKit voice assistant over a Moss knowledge base |
+| `examples/advanced-voice-agent/` | Persona impersonator (e.g. Harry Potter) built on a PDF index |
+| `examples/image-search/` | FastAPI backend + React frontend doing image search over COCO |
 | `community-demos/voice-agents/bharat-benefits/` | Voice RAG over Indian public-benefit schemes using Sarvam AI |
 | `community-demos/voice-agents/shoplabs-voice-agent/` | Pipecat WebRTC ecommerce support agent |
 

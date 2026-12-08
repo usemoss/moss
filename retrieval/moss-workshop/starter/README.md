@@ -8,7 +8,7 @@ your own build. For **Agents Hack Day at Bright Data** (July 18, 2026).
 ```bash
 # 1. Clone the Moss repo and enter the starter
 git clone https://github.com/usemoss/moss
-cd moss/moss-workshop/starter
+cd moss/retrieval/moss-workshop/starter
 
 # 2. Install (Python 3.10+)
 python3 -m venv .venv && source .venv/bin/activate

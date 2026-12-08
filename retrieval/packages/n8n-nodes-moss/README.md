@@ -39,7 +39,7 @@ npm test
 Then point n8n at the package:
 
 ```bash
-export N8N_CUSTOM_EXTENSIONS=/absolute/path/to/packages/n8n-nodes-moss
+export N8N_CUSTOM_EXTENSIONS=/absolute/path/to/retrieval/packages/n8n-nodes-moss
 n8n start
 ```
 

@@ -74,7 +74,7 @@ This example ships the TEN app plus a small index builder; the run harness (play
    cd ten-framework/ai_agents/agents/examples
    cp -r voice-assistant voice-assistant-with-moss        # reuse its Taskfile, scripts/, Dockerfile
    rm -rf voice-assistant-with-moss/tenapp
-   cp -r /path/to/moss/apps/ten-moss/tenapp voice-assistant-with-moss/tenapp
+   cp -r /path/to/moss/retrieval/apps/ten-moss/tenapp voice-assistant-with-moss/tenapp
    ```
 
    `main_python` depends on [`ten-moss`](https://pypi.org/project/ten-moss/) (listed in `main_python/requirements.txt`), so `task install` pulls it from PyPI automatically. `task install` also pre-downloads the `moss-minilm` embedding model (when the `MOSS_*` env vars are set) so the first agent session does not have to.

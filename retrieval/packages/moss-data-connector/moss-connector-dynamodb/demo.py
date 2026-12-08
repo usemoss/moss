@@ -42,8 +42,8 @@ try:
     _here = Path(__file__).resolve()
     for _candidate in (
         _here.parent / ".env",  # package dir
-        _here.parents[4] / ".env",  # moss-data-connector/
-        _here.parents[5] / ".env",  # repo root
+        _here.parents[1] / ".env",  # moss-data-connector/
+        _here.parents[4] / ".env",  # repo root
     ):
         if _candidate.exists():
             load_dotenv(_candidate, override=False)
