@@ -1,4 +1,4 @@
-# Contributing to Moss Samples
+# Contributing to Moss
 
 We love your input! We want to make contributing to this project as easy and transparent as possible, whether it's:
 
@@ -25,6 +25,14 @@ In short, when you submit code changes, your submissions are understood to be un
 ## Report bugs using GitHub's [issues](https://github.com/usemoss/moss/issues)
 
 We use GitHub issues to track public bugs. Report a bug by [opening a new issue](https://github.com/usemoss/moss/issues/new); it's that easy!
+
+## Inference recipes
+
+Recipes for Moss Inference live in `examples/inference/`, one folder per recipe. A recipe has a `README.md` with its instructions and a row in the [catalog](examples/inference/README.md). Recipes with code show the run command and the expected output. Python recipes run with `uv run`: single scripts with inline dependencies, or a `pyproject.toml` beside the scripts, as in `livekit` and `pipecat`. Node recipes are `.mjs` files with a minimal `package.json`.
+
+## Documentation
+
+`README.md` covers Moss Inference. Documentation for the search SDK goes in [docs/retrieval.md](docs/retrieval.md).
 
 ## SDKs
 

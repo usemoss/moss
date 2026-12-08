@@ -4,13 +4,27 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## What This Repo Is
 
-Moss is a real-time semantic search runtime for AI agents targeting sub-10ms query latency. The runtime runs on-device using bundled embedding models (`moss-minilm`) no external embedding API calls are needed. The cloud layer handles project management and index distribution; the local layer handles querying.
+This repository leads with **Moss Inference**, a hosted OpenAI-compatible LLM API with opt-in retrieval, described in the next section. It contains the **Inference recipes**, the **multi-language SDKs**, **framework integrations** (cookbooks), and **application examples**.
 
-This repository contains the **multi-language SDKs**, **framework integrations** (cookbooks), and **application examples**.
+The SDKs also contain the Moss search runtime: real-time semantic search for AI agents targeting sub-10ms query latency. The runtime runs on-device using bundled embedding models (`moss-minilm`), so no external embedding API calls are needed. The cloud layer handles project management and index distribution; the local layer handles querying. Most of `apps/`, `packages/`, `examples/cookbook/` and `benchmarks/` is about the search runtime.
+
+`README.md` covers Moss Inference only. Search runtime documentation goes in [docs/retrieval.md](docs/retrieval.md), not in the README.
+
+## Moss Inference
+
+Hosted OpenAI-compatible LLM API with opt-in retrieval. It is called over HTTPS; nothing about it runs locally, and the gateway is not in this repo.
+
+- **Base URL**: `https://inference.moss.dev/v1` (`POST /responses`, `POST /chat/completions`, `GET /models`, `POST /tasks`)
+- **Auth**: `Authorization: Bearer <MOSS_PROJECT_ID>:<MOSS_PROJECT_KEY>`; with an OpenAI SDK, set `api_key` to `"<project_id>:<project_key>"`
+- **Model id**: `moss/fastlane-1`
+- **Retrieval**: per request, header `X-Moss-Indexes: <index>[,<index>]`
+- **Examples**: `examples/inference/<recipe>/`, cataloged in [examples/inference/README.md](examples/inference/README.md). Python recipes are `uv run` scripts with PEP 723 inline dependencies, except `livekit` and `pipecat`, which have a `pyproject.toml`; Node recipes are `.mjs` with a minimal `package.json`. Most use the index `moss-inference-demo-faq`, created by `grounded-answer/seed.py` from `fixtures/faq.json`.
 
 ## Repository Layout
 
 ```
+docs/
+  retrieval.md    - Guide to the search runtime: quickstart, benchmarks, integrations
 sdks/
   python/sdk/      — Python SDK (PyPI: moss), Python 3.10+
   javascript/sdk/  — JS/TS SDK (npm: @moss-js/moss), ESM-only
@@ -89,16 +103,6 @@ ideas that may graduate into `sdks/`, `apps/`, `examples/`, or `packages/`, or
 that may be deleted. Do not depend on it from stable code paths. When adding
 new top-level features, prefer the main directories unless the user explicitly
 asks for an experimental landing spot.
-
-## Moss Inference
-
-Hosted OpenAI-compatible LLM API with opt-in retrieval. It is called over HTTPS; nothing about it runs locally, and the gateway is not in this repo.
-
-- **Base URL**: `https://inference.moss.dev/v1` (`POST /responses`, `POST /chat/completions`, `GET /models`, `POST /tasks`)
-- **Auth**: `Authorization: Bearer <MOSS_PROJECT_ID>:<MOSS_PROJECT_KEY>`; with an OpenAI SDK, set `api_key` to `"<project_id>:<project_key>"`
-- **Model id**: `moss/fastlane-1`
-- **Retrieval**: per request, header `X-Moss-Indexes: <index>[,<index>]`
-- **Examples**: `examples/inference/<recipe>/`, cataloged in [examples/inference/README.md](examples/inference/README.md). Python recipes are `uv run` scripts with PEP 723 inline dependencies; Node recipes are `.mjs` with a minimal `package.json`. Most use the index `moss-inference-demo-faq`, created by `grounded-answer/seed.py` from `fixtures/faq.json`.
 
 ## Integrations & Cookbooks
 
@@ -203,9 +207,9 @@ npm run type-check  # TS type check across examples/javascript and apps/next-js
 npm run lint        # eslint across examples/javascript and apps/next-js
 ```
 
-## Architecture: Two-Layer Design
+## Search Runtime Architecture: Two-Layer Design
 
-Every SDK has the same two-layer structure:
+For search, every SDK has the same two-layer structure:
 
 ```
 Your Code
