@@ -1,6 +1,6 @@
 # VAPI + Moss: Custom Tool Webhook Server
 
-To use Moss Inference as the LLM, see [`examples/inference/vapi`](../../examples/inference/vapi/).
+To use Moss Inference as the LLM, see [`examples/inference/vapi`](../../../examples/inference/vapi/).
 
 A webhook server that connects [VAPI](https://vapi.ai/) voice agents to [Moss](https://www.moss.dev/) semantic search via a Custom Tool. The LLM decides when to search and refines the query before sending it, resulting in better retrieval quality.
 

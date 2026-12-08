@@ -1,6 +1,6 @@
 /**
  * Generate SFX + ambient music for the Picklight promo via ElevenLabs.
- * Reads ELEVENLABS_API_KEY from promo/.env, then examples/moss-pikachu/.env.
+ * Reads ELEVENLABS_API_KEY from promo/.env, then retrieval/examples/moss-pikachu/.env.
  *
  * Usage: npm run generate-audio
  */

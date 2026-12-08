@@ -9,9 +9,9 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/usemoss/moss.git",
-    "directory": "apps/moss-vscode"
+    "directory": "retrieval/apps/moss-vscode"
   },
-  "homepage": "https://github.com/usemoss/moss/tree/main/apps/moss-vscode",
+  "homepage": "https://github.com/usemoss/moss/tree/main/retrieval/apps/moss-vscode",
   "bugs": {
     "url": "https://github.com/usemoss/moss/issues"
   },

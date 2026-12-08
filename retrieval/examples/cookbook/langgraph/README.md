@@ -16,7 +16,7 @@ The key detail is that the Moss index is loaded locally with `load_index()` befo
 ## Installation
 
 ```bash
-cd examples/cookbook/langgraph
+cd retrieval/examples/cookbook/langgraph
 uv sync
 ```
 

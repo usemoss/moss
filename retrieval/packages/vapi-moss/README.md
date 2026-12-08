@@ -39,4 +39,4 @@ is_valid = verify_vapi_signature(
 )
 ```
 
-See [apps/vapi-moss](../../apps/vapi-moss/) for a complete FastAPI server example.
+See [retrieval/apps/vapi-moss](../../apps/vapi-moss/) for a complete FastAPI server example.

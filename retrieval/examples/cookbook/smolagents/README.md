@@ -11,7 +11,7 @@ Traditional vector databases add 200–500 ms per retrieval hop. Moss loads inde
 Requires Python 3.11+. We recommend [uv](https://docs.astral.sh/uv/) for dependency management.
 
 ~~~bash
-cd examples/cookbook/smolagents
+cd retrieval/examples/cookbook/smolagents
 uv sync
 ~~~
 

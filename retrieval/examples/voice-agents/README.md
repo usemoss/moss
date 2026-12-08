@@ -1,6 +1,6 @@
 # Voice Agents
 
-To use Moss Inference as the LLM, see [`examples/inference/livekit`](../inference/livekit/) and [`examples/inference/pipecat`](../inference/pipecat/).
+To use Moss Inference as the LLM, see [`examples/inference/livekit`](../../../examples/inference/livekit/) and [`examples/inference/pipecat`](../../../examples/inference/pipecat/).
 
 End-to-end voice agent examples that use [Moss](https://moss.dev) for
 sub-10ms retrieval inside the speech loop.
@@ -25,7 +25,7 @@ LLM gets grounded context before it speaks.
 
 ## Related examples elsewhere in this repo
 
-- [`apps/livekit-moss-vercel/`](../../apps/livekit-moss-vercel/) - single-agent LiveKit voice agent on Vercel.
-- [`apps/pipecat-moss/`](../../apps/pipecat-moss/) - Pipecat voice agent with Moss retrieval.
-- [`apps/vapi-moss/`](../../apps/vapi-moss/) - Vapi voice agent with Moss retrieval.
-- [`apps/elevenlabs-moss/`](../../apps/elevenlabs-moss/) - ElevenLabs voice agent with Moss retrieval.
+- [`retrieval/apps/livekit-moss-vercel/`](../../apps/livekit-moss-vercel/) - single-agent LiveKit voice agent on Vercel.
+- [`retrieval/apps/pipecat-moss/`](../../apps/pipecat-moss/) - Pipecat voice agent with Moss retrieval.
+- [`retrieval/apps/vapi-moss/`](../../apps/vapi-moss/) - Vapi voice agent with Moss retrieval.
+- [`retrieval/apps/elevenlabs-moss/`](../../apps/elevenlabs-moss/) - ElevenLabs voice agent with Moss retrieval.

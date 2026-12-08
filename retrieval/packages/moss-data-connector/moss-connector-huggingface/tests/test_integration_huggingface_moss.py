@@ -31,7 +31,7 @@ try:
     for _candidate in (
         _here.parents[1] / ".env",
         _here.parents[2] / ".env",
-        _here.parents[4] / ".env",
+        _here.parents[5] / ".env",
     ):
         if _candidate.exists():
             load_dotenv(_candidate, override=False)

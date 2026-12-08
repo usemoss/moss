@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-cd packages/ten-moss
+cd retrieval/packages/ten-moss
 uv sync
 ```
 

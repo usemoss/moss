@@ -19,7 +19,7 @@ Semantic search over your open workspace, powered by [Moss](https://moss.dev) â€
 ## Setup
 
 ```bash
-cd apps/moss-vscode
+cd retrieval/apps/moss-vscode
 cp .env.example .env   # fill in MOSS_PROJECT_ID / MOSS_PROJECT_KEY
 npm install
 npm run build

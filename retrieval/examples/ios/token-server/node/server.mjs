@@ -7,7 +7,7 @@
  * caches on-device (see BackendTokenAuthenticator.swift).
  *
  * Run it:
- *   cd examples/ios/token-server/node
+ *   cd retrieval/examples/ios/token-server/node
  *   npm install
  *   MOSS_PROJECT_ID=... MOSS_PROJECT_KEY=... npm start
  *

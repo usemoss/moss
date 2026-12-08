@@ -115,7 +115,7 @@ End-to-end query latency (embedding + search) on 100,000 documents, 750 measured
 
 Moss includes embedding in the measurement — competitors use an external embedding service ([modal](https://modal.com/docs/examples/text_embeddings_inference)). Pinecone and Qdrant use cloud search.
 
-> [Reproduce these benchmarks →](../benchmarks/)
+> [Reproduce these benchmarks →](benchmarks/)
 
 Moss isn't a database! It's a **search runtime**. You don't manage clusters, tune HNSW parameters, or worry about sharding. You index documents, load them into the runtime, and query. That's it.
 
@@ -126,7 +126,7 @@ Moss isn't a database! It's a **search runtime**. You don't manage clusters, tun
 - **Built-in embedding models** - no OpenAI key required (or bring your own)
 - **Metadata filtering** - `$eq`, `$and`, `$in`, `$near` operators
 - **Runs in the browser too** - separate WebAssembly SDK ([`@moss-dev/moss-web`](https://www.npmjs.com/package/@moss-dev/moss-web)) for client-side semantic search with no server
-- **Data connectors** - ingest directly from SQLite, MongoDB, MySQL, Supabase, DynamoDB, S3, Hugging Face datasets and ZeroEntropy ([`packages/moss-data-connector/`](../packages/moss-data-connector/))
+- **Data connectors** - ingest directly from SQLite, MongoDB, MySQL, Supabase, DynamoDB, S3, Hugging Face datasets and ZeroEntropy ([`packages/moss-data-connector/`](packages/moss-data-connector/))
 - **CLI** - manage indexes and query from the terminal ([`moss-cli`](https://docs.moss.dev/docs/integrations/moss-cli))
 - **SDKs** - Python (3.10+), TypeScript / Node.js (20.4+), Elixir, Go and Swift in [`sdks/`](../sdks/), plus a C library ([`libmoss`](https://github.com/usemoss/moss/releases))
 - **Framework integrations** - LangChain, DSPy, LlamaIndex, Pipecat, LiveKit, Vapi, ElevenLabs, Strands Agents
@@ -135,18 +135,18 @@ Moss isn't a database! It's a **search runtime**. You don't manage clusters, tun
 
 Working examples you can copy into your project:
 
-- SDK samples: [Python](../examples/python/), [TypeScript](../examples/javascript/), [browser / WASM](../examples/javascript-web/), [C](../examples/c/), [Go](../examples/go/), [iOS](../examples/ios/), [classification](../examples/python-classification/)
-- Voice agents: [airline PNR lookup](../examples/voice-agents/airline-pnr/) and [mortgage lending](../examples/voice-agents/mortgage-lending/)
-- Framework integrations: [`examples/cookbook/`](../examples/cookbook/), listed under [Integrations](#integrations)
-- Apps: [`apps/`](../apps/) has the Next.js search UI, voice agents for Pipecat, Vapi, ElevenLabs, LiveKit, Agora and TEN, a LlamaIndex backend, and Bun and Docker examples
-- Experiments and community demos: [`moss-live-labs/`](../moss-live-labs/)
+- SDK samples: [Python](examples/python/), [TypeScript](examples/javascript/), [browser / WASM](examples/javascript-web/), [C](examples/c/), [Go](examples/go/), [iOS](examples/ios/), [classification](examples/python-classification/)
+- Voice agents: [airline PNR lookup](examples/voice-agents/airline-pnr/) and [mortgage lending](examples/voice-agents/mortgage-lending/)
+- Framework integrations: [`examples/cookbook/`](examples/cookbook/), listed under [Integrations](#integrations)
+- Apps: [`apps/`](apps/) has the Next.js search UI, voice agents for Pipecat, Vapi, ElevenLabs, LiveKit, Agora and TEN, a LlamaIndex backend, and Bun and Docker examples
+- Experiments and community demos: [`moss-live-labs/`](moss-live-labs/)
 
 The commands below start from the repository root.
 
 ### Run the Python examples
 
 ```bash
-cd examples/python
+cd retrieval/examples/python
 pip install -r requirements.txt
 cp ../../.env.example .env   # Add your credentials
 python load_and_query_sample.py
@@ -155,7 +155,7 @@ python load_and_query_sample.py
 ### Run the TypeScript examples
 
 ```bash
-cd examples/javascript
+cd retrieval/examples/javascript
 npm install
 cp ../../.env.example .env   # Add your credentials
 npx tsx load_and_query_sample.ts
@@ -166,7 +166,7 @@ Both samples query the index named in `MOSS_INDEX_NAME`. [`.env.example`](../.en
 ### Run the Next.js app
 
 ```bash
-cd apps/next-js
+cd retrieval/apps/next-js
 npm install
 cp ../../.env.example .env   # Add your credentials
 npm run dev                  # Open http://localhost:3000
@@ -177,7 +177,7 @@ npm run dev                  # Open http://localhost:3000
 Sub-10 ms retrieval plugged into [Pipecat's](https://github.com/pipecat-ai/pipecat) real-time voice pipeline — a customer support agent that actually keeps up with conversation.
 
 ```bash
-cd apps/pipecat-moss/pipecat-quickstart
+cd retrieval/apps/pipecat-moss/pipecat-quickstart
 # See README for setup and Pipecat Cloud deployment
 ```
 
@@ -186,7 +186,7 @@ cd apps/pipecat-moss/pipecat-quickstart
 A privacy-first voice AI stack: **Ollama** for LLM inference, **Moss** for retrieval, **Pipecat** for real-time audio - the LLM and retrieval both run on your machine.
 
 ```bash
-cd apps/pipecat-moss/ollama-local
+cd retrieval/apps/pipecat-moss/ollama-local
 docker compose up
 ```
 
@@ -196,33 +196,33 @@ Full API reference: [docs.moss.dev](https://docs.moss.dev).
 
 | Framework | Status | Example |
 |-----------|--------|---------|
-| [LangChain](https://github.com/langchain-ai/langchain) | Available | [`examples/cookbook/langchain/`](../examples/cookbook/langchain/) |
-| [DSPy](https://github.com/stanfordnlp/dspy) | Available | [`examples/cookbook/dspy/`](../examples/cookbook/dspy/) |
-| [LlamaIndex](https://github.com/run-llama/llama_index) | Available | [`apps/moss-llamaindex/`](../apps/moss-llamaindex/) |
-| [CrewAI](https://github.com/crewAIInc/crewAI) | Available | [`examples/cookbook/crewai/`](../examples/cookbook/crewai/) |
-| [AutoGen](https://github.com/microsoft/autogen) | Available | [`examples/cookbook/autogen/`](../examples/cookbook/autogen/) |
-| [Haystack](https://github.com/deepset-ai/haystack) | Available | [`examples/cookbook/haystack/`](../examples/cookbook/haystack/) |
-| [Mastra](https://mastra.ai) | Available | [`examples/cookbook/mastra/`](../examples/cookbook/mastra/) |
-| [Pydantic AI](https://ai.pydantic.dev) | Available | [`examples/cookbook/pydantic-ai/`](../examples/cookbook/pydantic-ai/) |
-| [Pipecat](https://github.com/pipecat-ai/pipecat) | Available | [`apps/pipecat-moss/`](../apps/pipecat-moss/) |
-| [LiveKit](https://github.com/livekit/livekit) | Available | [`apps/livekit-moss-vercel/`](../apps/livekit-moss-vercel/) |
-| [Vapi](https://vapi.ai) | Available | [`apps/vapi-moss/`](../apps/vapi-moss/) |
-| [ElevenLabs](https://elevenlabs.io) | Available | [`apps/elevenlabs-moss/`](../apps/elevenlabs-moss/) |
-| [Agora](https://www.agora.io/) | Available | [`apps/agora-moss/`](../apps/agora-moss/) (MCP) and [`apps/agora-custom-llm-moss/`](../apps/agora-custom-llm-moss/) (custom-llm: ambient + tool-call) |
-| [TEN Framework](https://github.com/ten-framework/ten-framework) | Available | [`apps/ten-moss/`](../apps/ten-moss/) (ambient + tool-call) |
-| [Strands Agents](https://github.com/strands-agents/sdk-python) | Available | [`packages/strands-agents-moss/`](../packages/strands-agents-moss/) |
-| [Langflow](https://github.com/langflow-ai/langflow) | Available | [`examples/cookbook/langflow/`](../examples/cookbook/langflow/) |
-| [Next.js](https://nextjs.org) | Available | [`apps/next-js/`](../apps/next-js/) |
-| [VitePress](https://vitepress.dev) | Available | [`packages/vitepress-plugin-moss/`](../packages/vitepress-plugin-moss/) |
-| [Vercel AI SDK](https://sdk.vercel.ai) | Available | [`examples/cookbook/vercel-ai-sdk/`](../examples/cookbook/vercel-ai-sdk/) |
-| [n8n](https://n8n.io) | Available | [`packages/n8n-nodes-moss/`](../packages/n8n-nodes-moss/) |
+| [LangChain](https://github.com/langchain-ai/langchain) | Available | [`examples/cookbook/langchain/`](examples/cookbook/langchain/) |
+| [DSPy](https://github.com/stanfordnlp/dspy) | Available | [`examples/cookbook/dspy/`](examples/cookbook/dspy/) |
+| [LlamaIndex](https://github.com/run-llama/llama_index) | Available | [`apps/moss-llamaindex/`](apps/moss-llamaindex/) |
+| [CrewAI](https://github.com/crewAIInc/crewAI) | Available | [`examples/cookbook/crewai/`](examples/cookbook/crewai/) |
+| [AutoGen](https://github.com/microsoft/autogen) | Available | [`examples/cookbook/autogen/`](examples/cookbook/autogen/) |
+| [Haystack](https://github.com/deepset-ai/haystack) | Available | [`examples/cookbook/haystack/`](examples/cookbook/haystack/) |
+| [Mastra](https://mastra.ai) | Available | [`examples/cookbook/mastra/`](examples/cookbook/mastra/) |
+| [Pydantic AI](https://ai.pydantic.dev) | Available | [`examples/cookbook/pydantic-ai/`](examples/cookbook/pydantic-ai/) |
+| [Pipecat](https://github.com/pipecat-ai/pipecat) | Available | [`apps/pipecat-moss/`](apps/pipecat-moss/) |
+| [LiveKit](https://github.com/livekit/livekit) | Available | [`apps/livekit-moss-vercel/`](apps/livekit-moss-vercel/) |
+| [Vapi](https://vapi.ai) | Available | [`apps/vapi-moss/`](apps/vapi-moss/) |
+| [ElevenLabs](https://elevenlabs.io) | Available | [`apps/elevenlabs-moss/`](apps/elevenlabs-moss/) |
+| [Agora](https://www.agora.io/) | Available | [`apps/agora-moss/`](apps/agora-moss/) (MCP) and [`apps/agora-custom-llm-moss/`](apps/agora-custom-llm-moss/) (custom-llm: ambient + tool-call) |
+| [TEN Framework](https://github.com/ten-framework/ten-framework) | Available | [`apps/ten-moss/`](apps/ten-moss/) (ambient + tool-call) |
+| [Strands Agents](https://github.com/strands-agents/sdk-python) | Available | [`packages/strands-agents-moss/`](packages/strands-agents-moss/) |
+| [Langflow](https://github.com/langflow-ai/langflow) | Available | [`examples/cookbook/langflow/`](examples/cookbook/langflow/) |
+| [Next.js](https://nextjs.org) | Available | [`apps/next-js/`](apps/next-js/) |
+| [VitePress](https://vitepress.dev) | Available | [`packages/vitepress-plugin-moss/`](packages/vitepress-plugin-moss/) |
+| [Vercel AI SDK](https://sdk.vercel.ai) | Available | [`examples/cookbook/vercel-ai-sdk/`](examples/cookbook/vercel-ai-sdk/) |
+| [n8n](https://n8n.io) | Available | [`packages/n8n-nodes-moss/`](packages/n8n-nodes-moss/) |
 
 ## Architecture
 
 The SDK searches the same indexes as Moss Inference, inside your app. It downloads an index and holds it in memory. After that, queries don't leave your process - that's where the sub-10 ms latency comes from. Load the index with `auto_refresh` (`autoRefresh` in JavaScript) to keep it in sync with Moss Cloud.
 
 - **Server-side** - `moss` (Python) and `@moss-js/moss` (Node.js 20.4+) run in your backend.
-- **Browser** - `@moss-dev/moss-web` runs queries client-side in WebAssembly. See [`examples/javascript-web/`](../examples/javascript-web/).
+- **Browser** - `@moss-dev/moss-web` runs queries client-side in WebAssembly. See [`examples/javascript-web/`](examples/javascript-web/).
 
 The source and samples of each JavaScript, Python and Elixir SDK release are in [`sdks/`](../sdks/).
 

@@ -1,6 +1,6 @@
 """Template connector package.
 
-Copy this directory to `packages/moss-data-connector/moss-connector-<source>/`,
+Copy this directory to `retrieval/packages/moss-data-connector/moss-connector-<source>/`,
 then rename `TemplateConnector` in `connector.py` to `<Source>Connector`.
 """
 

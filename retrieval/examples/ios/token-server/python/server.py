@@ -10,7 +10,7 @@ It exchanges your projectId + projectKey for a short-lived token via Moss's
 auth endpoint.
 
 Run it:
-    cd examples/ios/token-server/python
+    cd retrieval/examples/ios/token-server/python
     pip install -r requirements.txt
     MOSS_PROJECT_ID=... MOSS_PROJECT_KEY=... uvicorn server:app --port 3456
 

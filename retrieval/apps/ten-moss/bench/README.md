@@ -13,7 +13,7 @@ Three arms per query:
 `faithful` means the gold phrase is in the answer. `hit` means it is in the retrieved block.
 
 ```bash
-# from apps/ten-moss
+# from retrieval/apps/ten-moss
 # run.py loads ../.env before reading MOSS_*
 python create_index.py
 python bench/run.py --echo-grounding

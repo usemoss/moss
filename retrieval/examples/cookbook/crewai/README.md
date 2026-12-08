@@ -86,7 +86,7 @@ User Question (e.g. "Plan a 2-day trip to Tokyo on a budget")
 ### Run the demo
 
 ```bash
-cd examples/cookbook/crewai
+cd retrieval/examples/cookbook/crewai
 python example_usage.py
 ```
 

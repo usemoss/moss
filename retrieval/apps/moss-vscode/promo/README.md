@@ -23,4 +23,4 @@ npm run render   # → out/moss-vscode-promo.mp4
 
 - 1920×1080, 30fps, ~50 seconds (1496 frames)
 - Music + SFX only (no voiceover)
-- Self-contained under `apps/moss-vscode/promo/`
+- Self-contained under `retrieval/apps/moss-vscode/promo/`

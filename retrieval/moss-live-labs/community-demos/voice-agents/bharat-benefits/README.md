@@ -112,7 +112,7 @@ The combination handles queries in multiple Indian languages out of the box.
 ### 1. Navigate to the demo folder
 
 ```bash
-cd moss-live-labs/community-demos/voice-agents/bharat-benefits/
+cd retrieval/moss-live-labs/community-demos/voice-agents/bharat-benefits/
 ```
 
 ### 2. Create a virtual environment

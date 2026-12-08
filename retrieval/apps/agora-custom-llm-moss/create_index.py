@@ -1,8 +1,8 @@
 """Build the demo Moss index for the Agora custom-llm sample.
 
-Same 10 FAQs as apps/ten-moss/data/knowledge.jsonl so the bench is shared.
+Same 10 FAQs as retrieval/apps/ten-moss/data/knowledge.jsonl so the bench is shared.
 
-Usage (from apps/agora-custom-llm-moss/):
+Usage (from retrieval/apps/agora-custom-llm-moss/):
     cp server/.env.example server/.env
     python create_index.py
 """

@@ -5,7 +5,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/usemoss/moss.git",
-    "directory": "packages/vercel-sdk"
+    "directory": "retrieval/packages/vercel-sdk"
   },
   "type": "module",
   "sideEffects": false,

@@ -24,7 +24,7 @@ sim.ai workflow
 ### 1. Install dependencies
 
 ```bash
-cd examples/cookbook/sim
+cd retrieval/examples/cookbook/sim
 uv sync
 ```
 

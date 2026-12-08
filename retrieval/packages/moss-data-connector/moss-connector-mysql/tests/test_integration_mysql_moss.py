@@ -9,7 +9,7 @@ MYSQL_URL should be a connection string like:
     mysql://user:password@host:port/database
 
 Run it with:
-    cd packages/moss-data-connector/moss-connector-mysql
+    cd retrieval/packages/moss-data-connector/moss-connector-mysql
     pytest tests/test_integration_mysql_moss.py -v -s
 """
 
@@ -30,7 +30,7 @@ try:
     for candidate in (
         _here.parents[1] / ".env",                   # this package's own .env
         _here.parents[2] / ".env",                   # moss-data-connector/.env
-        _here.parents[4] / ".env",                   # <repo>/.env
+        _here.parents[5] / ".env",                   # <repo>/.env
     ):
         if candidate.exists():
             load_dotenv(candidate, override=False)

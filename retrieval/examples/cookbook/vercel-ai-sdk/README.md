@@ -1,6 +1,6 @@
 # Moss + Vercel AI SDK Cookbook
 
-To use Moss Inference as the LLM, see [`examples/inference/vercel-ai-sdk`](../../inference/vercel-ai-sdk/).
+To use Moss Inference as the LLM, see [`examples/inference/vercel-ai-sdk`](../../../../examples/inference/vercel-ai-sdk/).
 
 A minimal example showing how to plug Moss semantic search into an agent
 built with the Vercel AI SDK, using the official `@moss-tools/vercel-sdk`
@@ -21,7 +21,7 @@ tool wrappers.
 
 ## Install
 
-    cd examples/cookbook/vercel-ai-sdk
+    cd retrieval/examples/cookbook/vercel-ai-sdk
     npm --prefix ../../../packages/vercel-sdk ci
     npm --prefix ../../../packages/vercel-sdk run build
     npm install

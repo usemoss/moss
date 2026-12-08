@@ -17,7 +17,7 @@ It uses Moss retrieval to ground the voice assistant in a small ecommerce knowle
 1. Install dependencies:
 
 ```bash
-cd moss-live-labs/community-demos/voice-agents/shoplabs-voice-agent
+cd retrieval/moss-live-labs/community-demos/voice-agents/shoplabs-voice-agent
 uv sync
 ```
 

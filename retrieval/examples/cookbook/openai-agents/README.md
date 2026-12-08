@@ -1,6 +1,6 @@
 # OpenAI Agents + Moss Cookbook
 
-To use Moss Inference as the LLM, see [`examples/inference/openai-agents`](../../inference/openai-agents/).
+To use Moss Inference as the LLM, see [`examples/inference/openai-agents`](../../../../examples/inference/openai-agents/).
 
 This cookbook shows how to use [Moss](https://docs.moss.dev) semantic search as
 a local function tool inside the

@@ -76,7 +76,7 @@ moss-llamaindex/
 
 1. **Install Python dependencies**:
    ```bash
-   cd apps/moss-llamaindex/backend
+   cd retrieval/apps/moss-llamaindex/backend
    pip install -r requirements.txt
    python -c "import nltk; nltk.download('punkt_tab')"
    ```
@@ -92,7 +92,7 @@ moss-llamaindex/
 
 3. **Run the backend**:
    ```bash
-   cd apps/moss-llamaindex/backend
+   cd retrieval/apps/moss-llamaindex/backend
    python main.py
    # Server runs on http://localhost:8000
    ```
@@ -101,7 +101,7 @@ moss-llamaindex/
 
 1. **Install Node.js dependencies**:
    ```bash
-   cd apps/moss-llamaindex/frontend
+   cd retrieval/apps/moss-llamaindex/frontend
    npm install
    ```
 
@@ -121,7 +121,7 @@ moss-llamaindex/
 
 1. **Build the Docker image**:
    ```bash
-   cd apps/moss-llamaindex/backend
+   cd retrieval/apps/moss-llamaindex/backend
    docker build -t moss-llamaindex .
    ```
 

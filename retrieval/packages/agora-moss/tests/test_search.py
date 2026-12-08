@@ -268,7 +268,7 @@ class TestMcpRoundtrip:
         """Spin up the FastMCP streamable-HTTP app and call search_knowledge_base.
 
         Assumes the index named ``MOSS_INDEX_NAME`` already exists and contains
-        at least one document. Use ``apps/agora-moss/create_index.py`` to seed.
+        at least one document. Use ``retrieval/apps/agora-moss/create_index.py`` to seed.
         """
         import asyncio
         import socket

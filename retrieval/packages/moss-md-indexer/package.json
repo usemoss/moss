@@ -4,7 +4,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/usemoss/moss.git",
-    "directory": "packages/moss-md-indexer"
+    "directory": "retrieval/packages/moss-md-indexer"
   },
   "type": "module",
   "main": "dist/index.js",

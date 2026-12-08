@@ -75,7 +75,7 @@ skip retrieval entirely on small talk.
 ## Installation
 
 ```bash
-cd examples/cookbook/agentphone
+cd retrieval/examples/cookbook/agentphone
 uv sync
 ```
 
@@ -166,7 +166,7 @@ for Railway to query it.
 2. Go to https://railway.app -> "New Project" -> "Deploy from GitHub
    repo" -> pick your fork of the Moss repo.
 3. In the Railway service's **Settings** tab:
-   - **Root Directory**: `examples/cookbook/agentphone`
+   - **Root Directory**: `retrieval/examples/cookbook/agentphone`
    - Railway will pick up `railway.json` from that directory and use
      the start command and healthcheck path configured there. Railway
      auto-detects the Python builder from `pyproject.toml`.

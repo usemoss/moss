@@ -20,7 +20,7 @@ A runnable end-to-end example of Moss semantic search inside an Agora Conversati
 ## Setup
 
 ```bash
-cd apps/agora-moss
+cd retrieval/apps/agora-moss
 cp env.example .env
 # edit .env and fill in credentials
 uv sync --dev
@@ -63,8 +63,8 @@ This prints the started agent's ID on success. Use Agora's web demo (or your own
 
 ```bash
 # from repo root
-docker build -t agora-moss:local -f apps/agora-moss/Dockerfile .
-docker run --rm -p 8080:8080 --env-file apps/agora-moss/.env agora-moss:local
+docker build -t agora-moss:local -f retrieval/apps/agora-moss/Dockerfile .
+docker run --rm -p 8080:8080 --env-file retrieval/apps/agora-moss/.env agora-moss:local
 ```
 
 The published image is `ghcr.io/usemoss/agora-moss`.

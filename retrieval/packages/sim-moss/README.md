@@ -42,7 +42,7 @@ POST /search
 Body: {"query": "{{user_message}}"}
 ```
 
-The response shape — `{"results": [...], "time_taken_ms": 4}` — maps directly to sim.ai's tool output. See [examples/cookbook/sim](../../examples/cookbook/sim/) for a complete FastAPI server and setup guide.
+The response shape — `{"results": [...], "time_taken_ms": 4}` — maps directly to sim.ai's tool output. See [retrieval/examples/cookbook/sim](../../examples/cookbook/sim/) for a complete FastAPI server and setup guide.
 
 ## Configuration
 

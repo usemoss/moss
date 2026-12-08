@@ -6,9 +6,9 @@ This file provides guidance to AI agents when working with code in this reposito
 
 This repository leads with **Moss Inference**, a hosted OpenAI-compatible LLM API with opt-in retrieval, described in the next section. It contains the **Inference recipes**, the **multi-language SDKs**, **framework integrations** (cookbooks), and **application examples**.
 
-The SDKs also contain the Moss search runtime: real-time semantic search for AI agents targeting sub-10ms query latency. The runtime runs on-device using bundled embedding models (`moss-minilm`), so no external embedding API calls are needed. The cloud layer handles project management and index distribution; the local layer handles querying. Most of `apps/`, `packages/`, `examples/cookbook/` and `benchmarks/` is about the search runtime.
+The SDKs also contain the Moss search runtime: real-time semantic search for AI agents targeting sub-10ms query latency. The runtime runs on-device using bundled embedding models (`moss-minilm`), so no external embedding API calls are needed. The cloud layer handles project management and index distribution; the local layer handles querying. Most of `retrieval/apps/`, `retrieval/packages/`, `retrieval/examples/cookbook/` and `retrieval/benchmarks/` is about the search runtime.
 
-`README.md` covers Moss Inference only. Search runtime documentation goes in [docs/retrieval.md](docs/retrieval.md), not in the README.
+`README.md` covers Moss Inference only. Everything for the search runtime on its own lives under [`retrieval/`](retrieval/): its guide is [retrieval/README.md](retrieval/README.md), next to its examples, apps, packages and benchmarks. New search runtime code and documentation go there, not at the repository root.
 
 ## Moss Inference
 
@@ -23,90 +23,93 @@ Hosted OpenAI-compatible LLM API with opt-in retrieval. It is called over HTTPS;
 ## Repository Layout
 
 ```
-docs/
-  retrieval.md    - Guide to the search runtime: quickstart, benchmarks, integrations
 sdks/
   python/sdk/      — Python SDK (PyPI: moss), Python 3.10+
   javascript/sdk/  — JS/TS SDK (npm: @moss-js/moss), ESM-only
   elixir/sdk/      — Elixir SDK (Hex: moss)
 examples/
   inference/       — Moss Inference recipes (one subdirectory per recipe; see its README.md)
-  python/          — Standalone Python usage examples
-  javascript/      — Standalone TS usage examples
-  javascript-web/  — Browser/Vite examples (no Node runtime)
-  c/               — C binding examples
-  go/              — Standalone Go SDK usage examples
-  bun/             — Bun runtime example
-  python-classification/ — Text classification with Moss
-  voice-agents/    - End-to-end voice agents (LiveKit-based)
-    airline-pnr/         - Ambient retrieval; per-caller Moss index, swap mid-call
-    mortgage-lending/    - Multi-agent flow with shared session state
-  cookbook/        — Framework integrations (one subdirectory per framework)
-    autogen/       — AutoGen multi-agent e-commerce support
-    crewai/        — CrewAI retrieval tool
-    daytona/       — Log Ingestion Q&A Agent on Daytona sandboxes
-    dspy/          — DSPy notebook
-    haystack/      — Haystack RAG pipeline integration
-    langchain/     — LangChain retriever + tool integration
-    langflow/      — Langflow drag-and-drop retriever + search components
-    langgraph/     - LangGraph stateful retrieval node
-    mastra/        — Mastra agent createTool() integration
-    pydantic-ai/   - Pydantic AI integration
-    moss-cognee-daytona/ — Claude Code + Cognee + Moss on Daytona (shared memory)
-apps/
-  agora-moss/      — Agora Conversational AI voice agent (MCP server demo)
-  agora-custom-llm-moss/ — Agora custom-llm middleware: ambient prepend + in-process tool loop
-  docker/          — Dockerized Python + JS SDK examples (ECS/K8s pattern)
-  elevenlabs-moss/ — ElevenLabs voice agent with Moss knowledge base
-  livekit-moss-vercel/ — LiveKit voice agent + React frontend on Vercel
-  moss-bun/        — Production Bun semantic search application
-  moss-llamaindex/ — LlamaIndex + Liteparse full-stack PDF search demo
-  next-js/         — Next.js 16 browser-based semantic search UI (@moss-dev/moss-web)
-  pipecat-moss/    — Pipecat voice agent (three variants below)
-    pipecat-quickstart/  — Cloud-deployable quickstart bot
-    ollama-local/        — Local LLM + Moss + Pipecat via docker compose
-    hume-ollama-local/   — Local LLM + Hume AI TTS + Moss + Pipecat
-  ten-moss/        — TEN Framework voice agent with Moss session-scoped grounding
-  vapi-moss/       — VAPI Custom Tool webhook server
-packages/
-  agora-moss/            — Agora Conversational AI MCP server package
-  elevenlabs-moss/       — ElevenLabs integration package
-  moss-data-connector/   — Database source connectors
-    moss-connector-mongodb/  — MongoDB connector
-    moss-connector-mysql/    — MySQL / MariaDB connector
-    moss-connector-sqlite/   — SQLite connector
-    moss-connector-supabase/ — Supabase (PostgREST) connector
-  moss-md-indexer/       — Markdown docs → Moss index builder
-  pipecat-moss/          — Pipecat Python integration package
-  strands-agents-moss/   — AWS Strands Agents integration package
-  ten-moss/              — TEN Framework Moss session manager (MossSessionManager)
-  vapi-moss/             — VAPI Custom Knowledge Base webhook adapter
-  n8n-nodes-moss/        — n8n community node for Moss index + query
-  vercel-sdk/            — Vercel AI SDK tool wrappers (@moss-tools/vercel-sdk)
-  vitepress-plugin-moss/ — VitePress search plugin (on-device fallback after cloud)
-  zo-computer/           — Zo computer skill for Moss search
-moss-live-labs/          - Experimental zone: prototypes and community demos (APIs can change)
-  python/                - Minimal Python quickstart + advanced query example
-  typescript/            - Minimal TypeScript quickstart + advanced query example
+retrieval/         - The search runtime used on its own, without Inference
+  README.md        - Guide to the search runtime: quickstart, benchmarks, integrations
   examples/
-    voice-agent/         - LiveKit + Moss voice assistant
-    advanced-voice-agent/ - Persona impersonator built on a PDF knowledge base
-    image-search/        - FastAPI + React image search over COCO data
-  community-demos/
-    voice-agents/
-      bharat-benefits/      - Voice RAG over Indian public-benefit schemes (Sarvam STT/TTS)
-      shoplabs-voice-agent/ - Pipecat WebRTC ecommerce support agent
+    python/          — Standalone Python usage examples
+    javascript/      — Standalone TS usage examples
+    javascript-web/  — Browser/Vite examples (no Node runtime)
+    c/               — C binding examples
+    go/              — Standalone Go SDK usage examples
+    bun/             — Bun runtime example
+    python-classification/ — Text classification with Moss
+    voice-agents/    - End-to-end voice agents (LiveKit-based)
+      airline-pnr/         - Ambient retrieval; per-caller Moss index, swap mid-call
+      mortgage-lending/    - Multi-agent flow with shared session state
+    cookbook/        — Framework integrations (one subdirectory per framework)
+      autogen/       — AutoGen multi-agent e-commerce support
+      crewai/        — CrewAI retrieval tool
+      daytona/       — Log Ingestion Q&A Agent on Daytona sandboxes
+      dspy/          — DSPy notebook
+      haystack/      — Haystack RAG pipeline integration
+      langchain/     — LangChain retriever + tool integration
+      langflow/      — Langflow drag-and-drop retriever + search components
+      langgraph/     - LangGraph stateful retrieval node
+      mastra/        — Mastra agent createTool() integration
+      pydantic-ai/   - Pydantic AI integration
+      moss-cognee-daytona/ — Claude Code + Cognee + Moss on Daytona (shared memory)
+  apps/
+    agora-moss/      — Agora Conversational AI voice agent (MCP server demo)
+    agora-custom-llm-moss/ — Agora custom-llm middleware: ambient prepend + in-process tool loop
+    docker/          — Dockerized Python + JS SDK examples (ECS/K8s pattern)
+    elevenlabs-moss/ — ElevenLabs voice agent with Moss knowledge base
+    livekit-moss-vercel/ — LiveKit voice agent + React frontend on Vercel
+    moss-bun/        — Production Bun semantic search application
+    moss-llamaindex/ — LlamaIndex + Liteparse full-stack PDF search demo
+    next-js/         — Next.js 16 browser-based semantic search UI (@moss-dev/moss-web)
+    pipecat-moss/    — Pipecat voice agent (three variants below)
+      pipecat-quickstart/  — Cloud-deployable quickstart bot
+      ollama-local/        — Local LLM + Moss + Pipecat via docker compose
+      hume-ollama-local/   — Local LLM + Hume AI TTS + Moss + Pipecat
+    ten-moss/        — TEN Framework voice agent with Moss session-scoped grounding
+    vapi-moss/       — VAPI Custom Tool webhook server
+  packages/
+    agora-moss/            — Agora Conversational AI MCP server package
+    elevenlabs-moss/       — ElevenLabs integration package
+    moss-data-connector/   — Database source connectors
+      moss-connector-mongodb/  — MongoDB connector
+      moss-connector-mysql/    — MySQL / MariaDB connector
+      moss-connector-sqlite/   — SQLite connector
+      moss-connector-supabase/ — Supabase (PostgREST) connector
+    moss-md-indexer/       — Markdown docs → Moss index builder
+    pipecat-moss/          — Pipecat Python integration package
+    strands-agents-moss/   — AWS Strands Agents integration package
+    ten-moss/              — TEN Framework Moss session manager (MossSessionManager)
+    vapi-moss/             — VAPI Custom Knowledge Base webhook adapter
+    n8n-nodes-moss/        — n8n community node for Moss index + query
+    vercel-sdk/            — Vercel AI SDK tool wrappers (@moss-tools/vercel-sdk)
+    vitepress-plugin-moss/ — VitePress search plugin (on-device fallback after cloud)
+    zo-computer/           — Zo computer skill for Moss search
+  benchmarks/      - Latency benchmarks against Pinecone, Qdrant and Chroma
+  moss-workshop/   - Hackathon starter: a voice agent grounded in a Moss index
+  moss-live-labs/  - Experimental zone: prototypes and community demos (APIs can change)
+    python/                - Minimal Python quickstart + advanced query example
+    typescript/            - Minimal TypeScript quickstart + advanced query example
+    examples/
+      voice-agent/         - LiveKit + Moss voice assistant
+      advanced-voice-agent/ - Persona impersonator built on a PDF knowledge base
+      image-search/        - FastAPI + React image search over COCO data
+    community-demos/
+      voice-agents/
+        bharat-benefits/      - Voice RAG over Indian public-benefit schemes (Sarvam STT/TTS)
+        shoplabs-voice-agent/ - Pipecat WebRTC ecommerce support agent
 ```
 
-**`moss-live-labs/` policy:** experimental code. Treat it as staging area for
-ideas that may graduate into `sdks/`, `apps/`, `examples/`, or `packages/`, or
+**`retrieval/moss-live-labs/` policy:** experimental code. Treat it as staging area for
+ideas that may graduate into `sdks/`, `retrieval/apps/`, `retrieval/examples/`, or `retrieval/packages/`, or
 that may be deleted. Do not depend on it from stable code paths. When adding
 new top-level features, prefer the main directories unless the user explicitly
 asks for an experimental landing spot.
 
 ## Integrations & Cookbooks
 
-### Framework Cookbooks (`examples/cookbook/`)
+### Framework Cookbooks (`retrieval/examples/cookbook/`)
 
 | Directory | Framework | What it demonstrates |
 | --------- | --------- | -------------------- |
@@ -121,7 +124,7 @@ asks for an experimental landing spot.
 | `sim/` | sim.ai | FastAPI webhook server exposing Moss as an external HTTP tool for sim.ai workflows |
 | `moss-cognee-daytona/` | Claude Code + Cognee + Daytona | Three Claude Code agents share a persistent Cognee memory graph backed by Moss, each running in an isolated Daytona sandbox |
 
-### Voice Agent Apps (`apps/`)
+### Voice Agent Apps (`retrieval/apps/`)
 
 | Directory | Integration | What it demonstrates |
 | --------- | ----------- | -------------------- |
@@ -139,12 +142,12 @@ asks for an experimental landing spot.
 
 | Directory | What it demonstrates |
 | --------- | -------------------- |
-| `apps/docker/` | Python + JS SDK usage inside Docker containers (ECS / Kubernetes pattern) |
-| `apps/moss-bun/` | Production Bun + Moss application |
-| `apps/moss-llamaindex/` | Full-stack PDF → LlamaIndex + Liteparse + Moss semantic search demo |
-| `apps/next-js/` | Next.js 16 browser-based semantic search UI using `@moss-dev/moss-web`; reference UI for semantic search |
+| `retrieval/apps/docker/` | Python + JS SDK usage inside Docker containers (ECS / Kubernetes pattern) |
+| `retrieval/apps/moss-bun/` | Production Bun + Moss application |
+| `retrieval/apps/moss-llamaindex/` | Full-stack PDF → LlamaIndex + Liteparse + Moss semantic search demo |
+| `retrieval/apps/next-js/` | Next.js 16 browser-based semantic search UI using `@moss-dev/moss-web`; reference UI for semantic search |
 
-### Reusable Packages (`packages/`)
+### Reusable Packages (`retrieval/packages/`)
 
 | Package | PyPI / npm | What it provides |
 | ------- | ---------- | ---------------- |
@@ -165,7 +168,7 @@ asks for an experimental landing spot.
 | `vitepress-plugin-moss/` | `vitepress-plugin-moss` | VitePress plugin: cloud search on first keystroke, on-device after index download |
 | `zo-computer/` | (internal) | Zo computer skill backed by Moss search |
 
-### Standalone Language Examples (`examples/`)
+### Standalone Language Examples (`retrieval/examples/`)
 
 | Directory | Language / Runtime | Key files |
 | --------- | ------------------ | --------- |
@@ -179,7 +182,7 @@ asks for an experimental landing spot.
 | `voice-agents/airline-pnr/` | Python (LiveKit) | Ambient retrieval: every user turn auto-queries a per-PNR Moss index before the LLM speaks |
 | `voice-agents/mortgage-lending/` | Python (LiveKit) | Multi-agent handoff (retrieval-heavy Q&A -> payment flow) with shared session state |
 
-### Moss Live Labs (`moss-live-labs/`)
+### Moss Live Labs (`retrieval/moss-live-labs/`)
 
 Experimental staging area. Use it to prototype before promoting into the main
 directories. Examples here may move, change shape, or be removed.
@@ -188,9 +191,9 @@ directories. Examples here may move, change shape, or be removed.
 | --------- | -------------------- |
 | `python/` | Minimal `uv`-based Python quickstart + advanced query example |
 | `typescript/` | Minimal Node/TypeScript quickstart + advanced query example |
-| `examples/voice-agent/` | LiveKit voice assistant over a Moss knowledge base |
-| `examples/advanced-voice-agent/` | Persona impersonator (e.g. Harry Potter) built on a PDF index |
-| `examples/image-search/` | FastAPI backend + React frontend doing image search over COCO |
+| `retrieval/examples/voice-agent/` | LiveKit voice assistant over a Moss knowledge base |
+| `retrieval/examples/advanced-voice-agent/` | Persona impersonator (e.g. Harry Potter) built on a PDF index |
+| `retrieval/examples/image-search/` | FastAPI backend + React frontend doing image search over COCO |
 | `community-demos/voice-agents/bharat-benefits/` | Voice RAG over Indian public-benefit schemes using Sarvam AI |
 | `community-demos/voice-agents/shoplabs-voice-agent/` | Pipecat WebRTC ecommerce support agent |
 
@@ -203,8 +206,8 @@ These hold the source and samples of each SDK release, for reading, with no buil
 ### Root (examples only — not the SDK)
 
 ```bash
-npm run type-check  # TS type check across examples/javascript and apps/next-js
-npm run lint        # eslint across examples/javascript and apps/next-js
+npm run type-check  # TS type check across retrieval/examples/javascript and retrieval/apps/next-js
+npm run lint        # eslint across retrieval/examples/javascript and retrieval/apps/next-js
 ```
 
 ## Search Runtime Architecture: Two-Layer Design
@@ -242,7 +245,7 @@ When adding examples or cookbook integrations, follow the existing patterns:
 
 - **Python examples**: Import `MossClient, DocumentInfo` from `moss`; use `async/await`; store credentials in env vars via `python-dotenv`
 - **JS examples**: Import from `@moss-js/moss`; ESM only (`"type": "module"`); use `tsx` to run `.ts` files directly
-- **Framework cookbooks**: Each lives in `examples/cookbook/<name>/` with its own `pyproject.toml` or `package.json`, a `README.md`, and minimal dependencies on top of the core SDK
+- **Framework cookbooks**: Each lives in `retrieval/examples/cookbook/<name>/` with its own `pyproject.toml` or `package.json`, a `README.md`, and minimal dependencies on top of the core SDK
 
 ## Testing Notes
 

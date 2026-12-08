@@ -23,7 +23,7 @@ if [[ -z "$FFMPEG" || -z "$FFPROBE" ]]; then
 fi
 
 if [[ -z "$VOICEOVER_MOV" || ! -f "$VOICEOVER_MOV" ]]; then
-  echo "error: voiceover MOV not found (set VOICEOVER_MOV or add Movie on 7-6-26*.mov to examples/moss-pikachu/)" >&2
+  echo "error: voiceover MOV not found (set VOICEOVER_MOV or add Movie on 7-6-26*.mov to retrieval/examples/moss-pikachu/)" >&2
   exit 1
 fi
 

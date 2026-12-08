@@ -51,7 +51,7 @@ async def main():
 asyncio.run(main())
 ```
 
-For a complete voice agent demo, see [`apps/elevenlabs-moss/`](../../apps/elevenlabs-moss/).
+For a complete voice agent demo, see [`retrieval/apps/elevenlabs-moss/`](../../apps/elevenlabs-moss/).
 
 ## ElevenLabs Dashboard Setup
 

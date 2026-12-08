@@ -2,9 +2,9 @@
 
 Agora cloud owns STT and TTS. This process owns `/chat/completions` and runs Moss next to the LLM.
 
-This is not `apps/agora-moss`. That demo is MCP (Agora calls `search_knowledge_base`). Here Agora only sees an OpenAI-compatible URL.
+This is not `retrieval/apps/agora-moss`. That demo is MCP (Agora calls `search_knowledge_base`). Here Agora only sees an OpenAI-compatible URL.
 
-Same 10 FAQs as `apps/ten-moss/data/knowledge.jsonl`.
+Same 10 FAQs as `retrieval/apps/ten-moss/data/knowledge.jsonl`.
 
 ## Copy these
 
@@ -26,7 +26,7 @@ Same 10 FAQs as `apps/ten-moss/data/knowledge.jsonl`.
 ## Run with no LLM keys
 
 ```bash
-cd apps/agora-custom-llm-moss
+cd retrieval/apps/agora-custom-llm-moss
 python -m pip install -r server/requirements.txt
 python server/src/llm.py --mock --doctor
 ```
@@ -51,6 +51,6 @@ ngrok http 8000
 
 Set `CUSTOM_LLM_API_KEY` to a unique value before exposing the URL. If it is empty, every request is rejected, including any Bearer token. Send `Authorization: Bearer $CUSTOM_LLM_API_KEY`. If Moss is unset or errors, the handler returns empty context and still streams.
 
-Offline table: `python apps/ten-moss/bench/run.py --echo-grounding`
+Offline table: `python retrieval/apps/ten-moss/bench/run.py --echo-grounding`
 
 `llm.py` keeps the Agora recipe SSE contract (MIT). The rest of this directory is BSD-2-Clause.

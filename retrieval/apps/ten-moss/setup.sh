@@ -36,7 +36,7 @@ fi
 if [[ -f "$HERE/.env" ]]; then
   {
     echo
-    echo "# --- appended by apps/ten-moss/setup.sh ---"
+    echo "# --- appended by retrieval/apps/ten-moss/setup.sh ---"
     cat "$HERE/.env"
   } >>"$ENV_FILE"
   echo "Appended $HERE/.env to $ENV_FILE"

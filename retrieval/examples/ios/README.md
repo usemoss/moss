@@ -116,7 +116,7 @@ let hits = try await restored.query("how do transformers work", options: .init(t
 
 Sign up at [moss.dev](https://moss.dev) for a `project_id` and `project_key`
 (free tier available), then enter them on the app's first launch. See the
-[SDK quickstart](../../docs/retrieval.md#quickstart) for more.
+[SDK quickstart](../../README.md#quickstart) for more.
 
 ## The SDK dependency
 
@@ -137,7 +137,7 @@ verifies its checksum, and links it in.
 ## Generate the project
 
 ```bash
-cd examples/ios
+cd retrieval/examples/ios
 xcodegen generate
 open MossExample.xcodeproj
 ```

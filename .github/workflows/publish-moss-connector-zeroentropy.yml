@@ -28,7 +28,7 @@ jobs:
         run: |
           import os, pathlib, re, sys
 
-          text = pathlib.Path("packages/moss-data-connector/moss-connector-zeroentropy/pyproject.toml").read_text(encoding="utf-8")
+          text = pathlib.Path("retrieval/packages/moss-data-connector/moss-connector-zeroentropy/pyproject.toml").read_text(encoding="utf-8")
           match = re.search(r'(?m)^version\s*=\s*"([^"]+)"', text)
           if not match:
               print("Could not find version in pyproject", file=sys.stderr)
@@ -64,7 +64,7 @@ jobs:
           pip install build
 
       - name: Build distributions
-        working-directory: packages/moss-data-connector/moss-connector-zeroentropy
+        working-directory: retrieval/packages/moss-data-connector/moss-connector-zeroentropy
         run: |
           rm -rf dist
           python -m build
@@ -74,7 +74,7 @@ jobs:
         run: |
           import glob, subprocess, sys
 
-          wheels = glob.glob("packages/moss-data-connector/moss-connector-zeroentropy/dist/*.whl")
+          wheels = glob.glob("retrieval/packages/moss-data-connector/moss-connector-zeroentropy/dist/*.whl")
           if not wheels:
               raise SystemExit("No wheel found in dist/")
 
@@ -114,7 +114,7 @@ jobs:
           pip install build twine
 
       - name: Build distributions
-        working-directory: packages/moss-data-connector/moss-connector-zeroentropy
+        working-directory: retrieval/packages/moss-data-connector/moss-connector-zeroentropy
         run: |
           rm -rf dist
           python -m build
@@ -124,7 +124,7 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
-          twine upload packages/moss-data-connector/moss-connector-zeroentropy/dist/*
+          twine upload retrieval/packages/moss-data-connector/moss-connector-zeroentropy/dist/*
 
       - name: Tag release
         run: |

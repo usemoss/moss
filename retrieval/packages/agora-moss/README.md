@@ -64,7 +64,7 @@ Agora constraints (verified April 2026):
 
 ## Demo app
 
-See [`apps/agora-moss`](../../apps/agora-moss) for a runnable end-to-end demo (Docker image + `start_agent.py` that calls ConvoAI's `join` REST).
+See [`retrieval/apps/agora-moss`](../../apps/agora-moss) for a runnable end-to-end demo (Docker image + `start_agent.py` that calls ConvoAI's `join` REST).
 
 ## Dependencies
 

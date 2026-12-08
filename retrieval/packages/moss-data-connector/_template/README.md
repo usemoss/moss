@@ -5,7 +5,7 @@ Starting point for a new connector. Not a real package, don't install it.
 ## To create a new connector
 
 ```bash
-cd packages/moss-data-connector
+cd retrieval/packages/moss-data-connector
 cp -r _template moss-connector-<source>
 cd moss-connector-<source>
 ```
@@ -21,7 +21,7 @@ Then:
 4. Rename `tests/test_template.py` → `tests/test_<source>.py` and fill in.
 5. Add a live integration test in `tests/test_integration_<source>_moss.py` if you can (see sqlite/mongodb for patterns).
 6. Update this package's README with install + usage snippets (see `moss-connector-sqlite/README.md` for shape).
-7. Add a row to `packages/moss-data-connector/README.md`.
+7. Add a row to `retrieval/packages/moss-data-connector/README.md`.
 8. Open a PR.
 
 ## Rules

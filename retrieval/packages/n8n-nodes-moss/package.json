@@ -18,7 +18,7 @@
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/usemoss/moss.git",
-		"directory": "packages/n8n-nodes-moss"
+		"directory": "retrieval/packages/n8n-nodes-moss"
 	},
 	"engines": {
 		"node": ">=20"

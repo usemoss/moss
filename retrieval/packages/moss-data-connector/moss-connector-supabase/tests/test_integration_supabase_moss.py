@@ -19,7 +19,7 @@ try:
     for candidate in (
         _here.parents[1] / ".env",
         _here.parents[2] / ".env",
-        _here.parents[4] / ".env",
+        _here.parents[5] / ".env",
     ):
         if candidate.exists():
             load_dotenv(candidate, override=False)

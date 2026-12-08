@@ -7,7 +7,7 @@ A real-time voice agent built on the [TEN Framework](https://github.com/ten-fram
 | `voice_assistant` (default, `auto_start: true`) | `?graph=voice_assistant` | ambient: `query_context` then prepend |
 | `voice_assistant_tools` | `?graph=voice_assistant_tools` | tool-call: raw transcript to the LLM; `main_control` self-registers `search_knowledge_base` and handles `tool_call` in-process |
 
-Both graphs use the same index and the same 10 FAQs in `data/knowledge.jsonl`. There is no extra extension and no hop to `apps/agora-moss` MCP.
+Both graphs use the same index and the same 10 FAQs in `data/knowledge.jsonl`. There is no extra extension and no hop to `retrieval/apps/agora-moss` MCP.
 
 The integration is powered by the [`ten-moss`](https://pypi.org/project/ten-moss/) package (`MossSessionManager`) and lives entirely in the `main_python` control extension.
 
@@ -161,4 +161,4 @@ Three small patches were applied on top of the vendored baseline: `agent/decorat
 
 ## Testing status
 
-The `ten-moss` package is covered by offline unit tests (`packages/ten-moss/tests/`). Graph contract tests and `bench/run.py --echo-grounding` run in CI without Agora/Deepgram/LLM keys. The live voice loop is **not** in CI; it needs the TEN toolchain plus paid Agora, Deepgram, OpenAI, and ElevenLabs credentials.
+The `ten-moss` package is covered by offline unit tests (`retrieval/packages/ten-moss/tests/`). Graph contract tests and `bench/run.py --echo-grounding` run in CI without Agora/Deepgram/LLM keys. The live voice loop is **not** in CI; it needs the TEN toolchain plus paid Agora, Deepgram, OpenAI, and ElevenLabs credentials.

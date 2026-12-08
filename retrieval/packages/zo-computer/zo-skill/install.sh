@@ -5,13 +5,13 @@
 #   bash install.sh <project_id> <project_key>
 #
 # Or via curl one-liner (for Zo terminal):
-#   curl -fsSL https://raw.githubusercontent.com/usemoss/moss/main/packages/zo-computer/zo-skill/install.sh | bash -s -- <project_id> <project_key>
+#   curl -fsSL https://raw.githubusercontent.com/usemoss/moss/main/retrieval/packages/zo-computer/zo-skill/install.sh | bash -s -- <project_id> <project_key>
 set -euo pipefail
 
 SKILL_DIR="/home/workspace/Skills/moss-search"
 MOSS_ENV="$HOME/.config/moss/zo.env"
 MCPORTER_CONFIG="$HOME/.mcporter/mcporter.json"
-REPO_URL="https://raw.githubusercontent.com/usemoss/moss/main/packages/zo-computer/zo-skill"
+REPO_URL="https://raw.githubusercontent.com/usemoss/moss/main/retrieval/packages/zo-computer/zo-skill"
 
 # --- Args ---
 if [ $# -lt 2 ]; then

@@ -1,7 +1,7 @@
 """Minimal demo: register Moss as an ElevenLabs client tool.
 
 This example shows the registration pattern without starting a full audio
-conversation. For a complete voice agent demo, see ``apps/elevenlabs-moss/``.
+conversation. For a complete voice agent demo, see ``retrieval/apps/elevenlabs-moss/``.
 
 Prerequisites:
     pip install elevenlabs-moss python-dotenv

@@ -4,7 +4,7 @@ A **Moss session manager** for the [TEN Framework](https://github.com/ten-framew
 
 `MossSessionManager` wraps a [Moss session](https://docs.moss.dev/docs/reference/python/sessions) — a local, in-process index (~1–10ms, no cloud round-trip) — and mirrors the Moss Sessions SDK (`open`, `add_docs`, `get_docs`, `delete_docs`, `push_index`, `doc_count`). It adds one convenience for grounding: `query_context(text)` returns an injection-ready context block (not a raw `SearchResult`), and degrades to an empty string on no-hit/error so the voice loop never stalls.
 
-A full runnable TEN voice-assistant example ships in the companion `apps/ten-moss/` app (see the app PR / the `apps/ten-moss/` directory once both land on `main`).
+A full runnable TEN voice-assistant example ships in the companion `retrieval/apps/ten-moss/` app (see the app PR / the `retrieval/apps/ten-moss/` directory once both land on `main`).
 
 ## Install
 

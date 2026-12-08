@@ -19,7 +19,7 @@ npm run dev
 npm run render   # → out/picklight-promo.mp4
 ```
 
-Optional — regenerate SFX/music via ElevenLabs (requires `ELEVENLABS_API_KEY` in `promo/.env` or `examples/moss-pikachu/.env`):
+Optional — regenerate SFX/music via ElevenLabs (requires `ELEVENLABS_API_KEY` in `promo/.env` or `retrieval/examples/moss-pikachu/.env`):
 
 ```bash
 npm run generate-audio
@@ -37,7 +37,7 @@ Pre-rendered 9:16 cut: [`picklight-instagram-vertical.mp4`](picklight-instagram-
 Rebuild after re-rendering the promo:
 
 ```bash
-# Place voiceover MOV in examples/moss-pikachu/ (or set VOICEOVER_MOV)
+# Place voiceover MOV in retrieval/examples/moss-pikachu/ (or set VOICEOVER_MOV)
 ../scripts/combine-instagram-vertical.sh
 ```
 

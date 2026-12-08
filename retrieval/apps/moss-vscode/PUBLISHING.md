@@ -19,7 +19,7 @@ The Marketplace listing must link to [PRIVACY.md](./PRIVACY.md). Add the URL to 
 ## Build a release VSIX
 
 ```bash
-cd apps/moss-vscode
+cd retrieval/apps/moss-vscode
 npm ci
 npm run package
 npm run verify-package

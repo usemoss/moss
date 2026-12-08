@@ -1,6 +1,6 @@
 # Moss LangChain Cookbook
 
-To use Moss Inference as the LLM, see [`examples/inference/langchain`](../../inference/langchain/).
+To use Moss Inference as the LLM, see [`examples/inference/langchain`](../../../../examples/inference/langchain/).
 
 This cookbook demonstrates how to integrate [Moss](https://moss.dev) with [LangChain](https://www.langchain.com/).
 

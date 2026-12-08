@@ -77,7 +77,7 @@ async def main() -> None:
             raise
         print("Index already exists. Reusing it.\n")
 
-    print("Use this in examples/cookbook/langgraph/.env:")
+    print("Use this in retrieval/examples/cookbook/langgraph/.env:")
     print(f"MOSS_INDEX_NAME={index_name}\n")
 
     print("Suggested live tests:")

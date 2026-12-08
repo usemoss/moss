@@ -93,7 +93,7 @@ The live `claim-{policy}-{timestamp}` session is created per call and is not pre
 Requires Python 3.11+ and [uv](https://github.com/astral-sh/uv).
 
 ```bash
-cd examples/voice-agents/insurance-adjuster
+cd retrieval/examples/voice-agents/insurance-adjuster
 uv sync
 ```
 

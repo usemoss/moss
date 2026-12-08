@@ -15,7 +15,7 @@ Production-ready semantic search application built with **Moss** and **Bun**.
 ### 1. Install Dependencies
 
 ```bash
-cd apps/moss-bun
+cd retrieval/apps/moss-bun
 bun install
 ```
 

@@ -39,7 +39,7 @@ try:
     for _candidate in (
         _here.parents[1] / ".env",  # this package's own .env
         _here.parents[2] / ".env",  # shared creds at moss-data-connector/.env
-        _here.parents[4] / ".env",  # <repo>/.env
+        _here.parents[5] / ".env",  # <repo>/.env
     ):
         if _candidate.exists():
             load_dotenv(_candidate, override=False)

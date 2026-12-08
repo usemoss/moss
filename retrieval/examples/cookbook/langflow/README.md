@@ -29,7 +29,7 @@ pip install langflow-moss
 Or install from source:
 
 ```bash
-cd examples/cookbook/langflow
+cd retrieval/examples/cookbook/langflow
 pip install -e .
 ```
 

@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from moss_connector_huggingface import HuggingFaceDatasetConnector, ingest
 
 # Load credentials from .env
-for candidate in (Path(__file__).parent / ".env", Path(__file__).parents[3] / ".env"):
+for candidate in (Path(__file__).parent / ".env", Path(__file__).parents[4] / ".env"):
     if candidate.exists():
         load_dotenv(candidate)
         break

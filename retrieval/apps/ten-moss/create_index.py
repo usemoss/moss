@@ -3,7 +3,7 @@
 Reads documents from ``data/knowledge.jsonl`` and creates the cloud index named
 by ``MOSS_INDEX_NAME``. The running agent opens a Moss session on that index.
 
-Usage (from ``apps/ten-moss/``):
+Usage (from ``retrieval/apps/ten-moss/``):
     cp .env.example .env    # fill in MOSS_PROJECT_ID / MOSS_PROJECT_KEY / MOSS_INDEX_NAME
     python create_index.py
 """

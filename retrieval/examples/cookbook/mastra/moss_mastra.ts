@@ -13,7 +13,7 @@ import { config } from 'dotenv';
 import * as path from 'path';
 
 // Load environment variables from parent .env if missing
-config({ path: path.join(__dirname, '../../../.env') });
+config({ path: path.join(__dirname, '../../../../.env') });
 config();
 
 // Minimal interface so execute functions can be tested without a real MossClient

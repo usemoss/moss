@@ -146,7 +146,7 @@ Moss Inference is a hosted API. This repo has the clients, examples and integrat
 ## More in this repository
 
 - [`sdks/`](sdks/) has the SDK sources. The Python, JavaScript, Elixir and Swift SDKs include the Inference client.
-- The SDKs can also search your indexes inside your own process, without Inference. That has [its own page](docs/retrieval.md), with benchmarks, framework integrations and example apps.
+- [`retrieval/`](retrieval/) is for using the search SDK on its own. The SDKs can search your indexes inside your own process, without Inference. The folder has a guide, benchmarks, framework integrations and example apps.
 
 ## Contributing
 

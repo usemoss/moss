@@ -30,7 +30,7 @@ Alternatively, in the UI: **Settings → Community Nodes → Install** → `n8n-
 ### From this monorepo
 
 ```bash
-cd packages/n8n-nodes-moss
+cd retrieval/packages/n8n-nodes-moss
 npm install --ignore-scripts
 npm run build
 npm test

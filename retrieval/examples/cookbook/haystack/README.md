@@ -79,7 +79,7 @@ Keyword Router
 ### Run the demo
 
 ```bash
-cd examples/cookbook/haystack
+cd retrieval/examples/cookbook/haystack
 python example_usage.py
 ```
 

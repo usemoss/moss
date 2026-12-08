@@ -39,9 +39,9 @@ try:
     from dotenv import load_dotenv
 
     _here = Path(__file__).resolve()
-    # parents[1] → moss-data-connector/, parents[3] → repo root; guard the
+    # parents[1] → moss-data-connector/, parents[4] → repo root; guard the
     # depth so a shallow checkout of just this package can't IndexError.
-    for _depth in (0, 1, 3):
+    for _depth in (0, 1, 4):
         if _depth >= len(_here.parents):
             break
         _candidate = _here.parents[_depth] / ".env"

@@ -4,7 +4,7 @@ This project demonstrates the usage of the Moss C SDK (`libmoss`) for semantic s
 
 ## Setup
 
-From this directory (`examples/c`), download the `libmoss` archive for your platform from the [`c-sdk-v0.33.0` release](https://github.com/usemoss/moss/releases/tag/c-sdk-v0.33.0) and extract it so that `include/` and `lib/` sit alongside the `.c` files.
+From this directory (`retrieval/examples/c`), download the `libmoss` archive for your platform from the [`c-sdk-v0.33.0` release](https://github.com/usemoss/moss/releases/tag/c-sdk-v0.33.0) and extract it so that `include/` and `lib/` sit alongside the `.c` files.
 
 | Archive | OS | Arch |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ tar xzf libmoss-v0.33.0-aarch64-apple-darwin.tar.gz --strip-components=1
 After extraction, this directory should contain:
 
 ```
-examples/c/
+retrieval/examples/c/
 ├── README.md
 ├── example_usage.c
 ├── metadata_filtering.c

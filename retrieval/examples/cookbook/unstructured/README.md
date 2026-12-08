@@ -15,7 +15,7 @@ This cookbook shows a focused ingestion pipeline:
 Python 3.11 or newer is required. From the repository root:
 
 ```bash
-cd examples/cookbook/unstructured
+cd retrieval/examples/cookbook/unstructured
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .

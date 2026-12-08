@@ -37,7 +37,7 @@ Prerequisites:
         MOSS_PROJECT_KEY    - https://moss.dev
 
 Usage:
-    python examples/cookbook/moss-cognee-daytona/main.py \\
+    python retrieval/examples/cookbook/moss-cognee-daytona/main.py \\
         --repo https://github.com/topoteretes/cognee
 """
 

@@ -9,7 +9,7 @@ Moss is a semantic search platform that delivers sub-10ms retrieval by loading v
 ## Installation
 
 ```bash
-cd examples/cookbook/pydantic-ai
+cd retrieval/examples/cookbook/pydantic-ai
 uv sync
 ```
 

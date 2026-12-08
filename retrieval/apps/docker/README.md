@@ -5,7 +5,7 @@ Dockerized example showing how to use the Moss Python and JS SDKs inside contain
 ## Structure
 
 ```
-apps/docker/
+retrieval/apps/docker/
 ├── docker-compose.yml      # Runs both examples together
 ├── .env.example            # Environment variable template
 ├── python/
