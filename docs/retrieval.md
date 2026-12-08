@@ -17,7 +17,7 @@ export MOSS_PROJECT_ID="your-project-id"
 export MOSS_PROJECT_KEY="your-project-key"
 ```
 
-The snippets below need Python 3.10+ or Node.js 20+.
+The snippets below need Python 3.10+ or Node.js 20.4+.
 
 ### Python
 
@@ -128,7 +128,7 @@ Moss isn't a database! It's a **search runtime**. You don't manage clusters, tun
 - **Runs in the browser too** - separate WebAssembly SDK ([`@moss-dev/moss-web`](https://www.npmjs.com/package/@moss-dev/moss-web)) for client-side semantic search with no server
 - **Data connectors** - ingest directly from SQLite, MongoDB, MySQL, Supabase, DynamoDB, S3, Hugging Face datasets and ZeroEntropy ([`packages/moss-data-connector/`](../packages/moss-data-connector/))
 - **CLI** - manage indexes and query from the terminal ([`moss-cli`](https://docs.moss.dev/docs/integrations/moss-cli))
-- **SDKs** - Python (3.10+), TypeScript / Node.js (20+), Elixir, Go and Swift in [`sdks/`](../sdks/), plus a C library ([`libmoss`](https://github.com/usemoss/moss/releases))
+- **SDKs** - Python (3.10+), TypeScript / Node.js (20.4+), Elixir, Go and Swift in [`sdks/`](../sdks/), plus a C library ([`libmoss`](https://github.com/usemoss/moss/releases))
 - **Framework integrations** - LangChain, DSPy, LlamaIndex, Pipecat, LiveKit, Vapi, ElevenLabs, Strands Agents
 
 ## Examples
