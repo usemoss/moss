@@ -23,7 +23,7 @@
 
 Low-latency LLM inference with built-in retrieval for real-time and long-running agents.
 
-[Get project credentials](https://portal.usemoss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
+[Get project credentials](https://portal.usemoss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Benchmarks](#benchmarks) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
 
 ## First response
 
@@ -73,6 +73,27 @@ console.log(response.output_text)
 ```
 
 Runnable versions, with streaming, are in [`examples/inference/quickstart/`](examples/inference/quickstart/). Already using the OpenAI SDK? [Keep it and change the base URL and key](examples/inference/openai-migration/).
+
+## Benchmarks
+
+`moss/fastlane-1` ranks first of 31 models on [CALLM](https://research.getbluejay.ai/benchmarks/callm/leaderboard), the Conversational AI LLM Bench from Bluejay Labs. Each model runs every agent of a phone front desk in healthcare, legal and customer support. A simulated caller pursues a task over a simulated phone line, and a deterministic verifier checks the tool calls, the handoffs and the final database state.
+
+The top five of the cross-industry leaderboard, from runs made on December 1, 2026:
+
+| Model | pass^5 | pass@1 | Latency | Cost per hour |
+|-------|--------|--------|---------|---------------|
+| **fastlane-1** (Moss) | **64.5%** | **78.1%** | 242 ms | $0.117 |
+| Tell-1 (Retell AI) | 53.9% | 70.4% | 358 ms | N/A |
+| Claude Haiku 5.5 (Anthropic) | 53.3% | 73.5% | 1.06 s | $0.202 |
+| DeepSeek V4.1 Flash (DeepSeek) | 48.9% | 72.5% | 168 ms | $0.029 |
+| Inkling 2 Mini (Thinking Machines) | 43.9% | 68.3% | 428 ms | $0.132 |
+
+- **pass^5** is the share of tasks a model passes on all five attempts. The leaderboard ranks by it.
+- **pass@1** is the share of calls that pass, over five attempts at each of 180 tasks.
+- **Latency** is the median time to the first token of each model request. Tell-1's is the full round trip, because it does not stream through the API that CALLM called.
+- **Cost per hour** is the list token price of an hour of calls. Tell-1 has no published price.
+
+The [methodology](https://research.getbluejay.ai/benchmarks/callm/methodology) has the setup and its limits. To measure on your own questions, run the [eval recipe](examples/inference/eval/).
 
 ## Ground it in your data
 
