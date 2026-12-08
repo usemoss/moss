@@ -78,20 +78,17 @@ Runnable versions, with streaming, are in [`examples/inference/quickstart/`](exa
 
 `moss/fastlane-1` ranks first of 31 models on [CALLM](https://research.getbluejay.ai/benchmarks/callm/leaderboard), the Conversational AI LLM Bench from Bluejay Labs, and has the highest score on both of its pass rates. Each model runs every agent of a phone front desk in healthcare, legal and customer support. A simulated caller pursues a task over a simulated phone line, and a deterministic verifier checks the tool calls, the handoffs and the final database state.
 
-The top five of the cross-industry leaderboard, from runs made on December 1, 2026:
+The top three of the cross-industry leaderboard, from runs made on December 1, 2026:
 
-| Rank | Model | pass^5 | pass@1 |
-|------|-------|--------|--------|
-| 1 | **fastlane-1** (Moss) | **64.5%** | **78.1%** |
-| 2 | Tell-1 (Retell AI) | 53.9% | 70.4% |
-| 3 | Claude Haiku 5.5 (Anthropic) | 53.3% | 73.5% |
-| 4 | DeepSeek V4.1 Flash (DeepSeek) | 48.9% | 72.5% |
-| 5 | Inkling 2 Mini (Thinking Machines) | 43.9% | 68.3% |
+| Rank | Model | pass^5 | pass@1 | Latency |
+|------|-------|--------|--------|---------|
+| 1 | **fastlane-1** (Moss) | **64.5%** | **78.1%** | **242 ms** |
+| 2 | Tell-1 (Retell AI) | 53.9% | 70.4% | 358 ms |
+| 3 | Claude Haiku 5.5 (Anthropic) | 53.3% | 73.5% | 1.06 s |
 
 - **pass^5** is the share of tasks a model passes on all five attempts. The leaderboard ranks by it, and `moss/fastlane-1` leads the next model by 10.6 points.
 - **pass@1** is the share of calls that pass, over five attempts at each of 180 tasks.
-
-In these runs `moss/fastlane-1` returned its first token in a median of 242 ms.
+- **Latency** is the median time to the first token of each model request. Tell-1's is the full round trip, because it does not stream through the API that CALLM called.
 
 The [methodology](https://research.getbluejay.ai/benchmarks/callm/methodology) has the setup and its limits. To measure on your own questions, run the [eval recipe](examples/inference/eval/).
 
