@@ -221,7 +221,7 @@ Full API reference: [docs.moss.dev](https://docs.moss.dev).
 
 The SDK searches the same indexes as Moss Inference, inside your app. It downloads an index and holds it in memory. After that, queries don't leave your process - that's where the sub-10 ms latency comes from. Load the index with `auto_refresh` (`autoRefresh` in JavaScript) to keep it in sync with Moss Cloud.
 
-- **Server-side** - `moss` (Python) and `@moss-js/moss` (Node.js 20+) run in your backend.
+- **Server-side** - `moss` (Python) and `@moss-js/moss` (Node.js 20.4+) run in your backend.
 - **Browser** - `@moss-dev/moss-web` runs queries client-side in WebAssembly. See [`examples/javascript-web/`](../examples/javascript-web/).
 
 The source and samples of each JavaScript, Python and Elixir SDK release are in [`sdks/`](../sdks/).
