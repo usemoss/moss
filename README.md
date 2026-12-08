@@ -21,7 +21,7 @@
 
 # Moss Inference
 
-Low-latency LLM inference with built-in retrieval for real-time and long-running agents. Stream a response, then ground it in your own data through the same API.
+Low-latency LLM inference with built-in retrieval for real-time and long-running agents.
 
 [Get project credentials](https://portal.usemoss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
 
