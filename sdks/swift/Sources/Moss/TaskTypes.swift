@@ -47,6 +47,30 @@ public enum TaskEffort: String, Sendable, Hashable {
     case low, medium, high
 }
 
+/// The stored script a task runs before its agent, by the `id` that `scripts.create` gave.
+/// The agent takes over when the script keeps failing, and the task's `script` says which of them reached the goal.
+public struct TaskScriptParams: Sendable, Hashable {
+    /// Such as `scr_...`.
+    public var id: String
+    /// How many times a failing script runs again. The gateway uses 2 when it is `nil`.
+    public var retries: Int?
+    /// The environment variables the script reads its inputs from.
+    public var env: [String: String]?
+
+    public init(id: String, retries: Int? = nil, env: [String: String]? = nil) {
+        self.id = id
+        self.retries = retries
+        self.env = env
+    }
+
+    var json: JSONValue {
+        var raw: [String: JSONValue] = ["id": .string(id)]
+        raw["retries"] = retries.map(JSONValue.int)
+        raw["env"] = env.map { .object($0.mapValues(JSONValue.string)) }
+        return .object(raw)
+    }
+}
+
 /// A task, as the gateway sent it.
 ///
 /// `status` is `queued` or `running` until it ends `completed`, `failed` or `cancelled`,
@@ -97,7 +121,69 @@ public struct MossTask: Sendable, Hashable {
     /// When the task ended, as ISO 8601 text.
     public var finishedAt: String? { raw["finished_at"]?.string }
     /// When the gateway removes the trace and files, 7 days after the task ends, as ISO 8601 text.
+    /// `nil` before, and always for a task with `zeroDataRetention`, which has none.
     public var filesExpireAt: String? { raw["files_expire_at"]?.string }
+    /// Whether the task was created with `zeroDataRetention`.
+    public var zeroDataRetention: Bool { raw["zero_data_retention"]?.bool ?? false }
+    /// When the gateway blanks the content of a task with `zeroDataRetention`,
+    /// about an hour after it ends, as ISO 8601 text. `nil` before it ends, and for other tasks.
+    public var contentExpiresAt: String? { raw["content_expires_at"]?.string }
+    /// When the gateway blanked the content, as ISO 8601 text, or `nil` while the content is there.
+    /// Blanked, `goal` is empty, `outputSchema`, `metadata`, `result` and `verification` are `nil`,
+    /// `error` keeps its `code` with an empty `message`, and the id, status, times, model, limits and usage stay.
+    public var contentDeletedAt: String? { raw["content_deleted_at"]?.string }
+    /// The script the task ran first, for a task created with `script`.
+    public var script: TaskScript? { raw["script"]?.object.map(TaskScript.init(raw:)) }
+}
+
+/// The script of a task.
+public struct TaskScript: Sendable, Hashable {
+    /// The script as the gateway sent it with the task.
+    public let raw: [String: JSONValue]
+    /// Such as `scr_...`.
+    public var id: String { raw["id"]?.string ?? "" }
+    /// `script` when the script reached the goal, `agent` when the agent took over, and `nil` before.
+    public var ranBy: String? { raw["ran_by"]?.string }
+    /// Whether the agent's corrected script replaced the stored one.
+    public var updated: Bool { raw["updated"]?.bool ?? false }
+}
+
+/// A stored Playwright script that a task can run before its agent.
+public struct Script: Sendable, Hashable {
+    /// The script as the gateway sent it.
+    public let raw: [String: JSONValue]
+    /// Such as `scr_...`.
+    public var id: String { raw["id"]?.string ?? "" }
+    /// The name it was created with.
+    public var name: String { raw["name"]?.string ?? "" }
+    /// `python` or `node`, which the gateway reads from the source.
+    public var language: String { raw["language"]?.string ?? "" }
+    /// 1 for a new script, and one more after each update.
+    public var version: Int { raw["version"]?.int ?? 0 }
+    /// The source, which `scripts.retrieve` returns.
+    public var source: String? { raw["source"]?.string }
+    /// The source before the last update, which `scripts.retrieve` returns.
+    public var previousSource: String? { raw["previous_source"]?.string }
+    /// The id of the task whose agent last rewrote the script.
+    public var updatedByTask: String? { raw["updated_by_task"]?.string }
+}
+
+/// A page of a project's scripts, newest first, each without its source.
+public struct ScriptList: Sendable, Hashable {
+    /// The page as the gateway sent it.
+    public let raw: [String: JSONValue]
+    /// `list`.
+    public var object: String { raw["object"]?.string ?? "" }
+    /// The scripts of the page.
+    public var data: [Script] { (raw["data"]?.array ?? []).compactMap { $0.object.map(Script.init(raw:)) } }
+    /// The id of the first script of the page, or `nil` when it is empty.
+    public var firstId: String? { raw["first_id"]?.string }
+    /// The id of the last one, which is the `after` of the next page.
+    public var lastId: String? { raw["last_id"]?.string }
+    /// Whether more scripts follow the page.
+    public var hasMore: Bool { raw["has_more"]?.bool ?? false }
+    /// The number of the project's scripts, across all pages.
+    public var total: Int { raw["total"]?.int ?? 0 }
 }
 
 /// The agent's answer, with `output` as the JSON that `outputSchema` asked for.

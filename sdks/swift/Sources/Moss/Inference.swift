@@ -4,7 +4,7 @@ import Foundation
 ///
 /// It holds the project credentials, your provider key and the limits of each call,
 /// and keeps its own connections to the Moss inference gateway. `responses.create` returns
-/// the whole response, `createStreaming` returns it event by event, and `tasks` runs browser tasks.
+/// the whole response, `createStreaming` returns it event by event, `tasks` runs browser tasks and `scripts` stores scripts for them.
 /// A call never follows a redirect: it fails with the 3xx status instead, so the project credentials never reach another URL.
 public final class MossInference: Sendable {
     /// The base URL of the Moss inference gateway, unless `MOSS_INFERENCE_URL` sets another.
@@ -22,8 +22,9 @@ public final class MossInference: Sendable {
     let url: URL
     /// The `Authorization` of every call.
     let authorization: String
+    /// The caller's headers of every call, under those of the call and the ones the SDK sets.
     let headers: [String: String]
-    /// The provider key of every `responses` call and of a task's `create`, unless a call brings its own.
+    /// The provider key of every `responses` call that does not bring its own. Tasks never use it.
     let apiKey: String?
     let timeout: TimeInterval?
     let idleTimeout: TimeInterval?
@@ -39,19 +40,22 @@ public final class MossInference: Sendable {
     /// Calls go to `https://inference.moss.dev/v1`, or to the base URL in `MOSS_INFERENCE_URL`.
     /// `apiKey` is optional: your own OpenAI, Anthropic
     /// or Google key, for a vendor model such as `gpt-4o-mini`. `moss` ignores it, and a vendor model without one is refused.
-    /// A task's `create` and `run` send it too, as `X-Moss-Provider-Key`, for the task's model calls; see the pricing docs.
+    /// Tasks never use it: a task's `create` and `run` take their own.
     /// `idleTimeout` ends a call when the gateway sends nothing for that many seconds, before the response or between any two of its bytes.
     /// `timeout` limits each whole call, stream included. For either limit, `nil` or `.infinity` means none, the default for `timeout`.
     /// `maxRetries` (0 for none) sends a call again after a connection failure or a status of 408, 409, 429 or 500 and above,
     /// waiting a `Retry-After` of 60 seconds or less, else a backoff from 0.5 up to 8 seconds, within `timeout`. A stream that started is never retried,
-    /// and a task call never goes again after a 409.
+    /// and a task call never goes again after a 409. `headers` go on every call, under those of the call and the ones
+    /// the SDK sets. `Host`, `Content-Length` and `Transfer-Encoding` are refused,
+    /// and an `Idempotency-Key` counts only in the `headers` of a call that creates a task.
     public init(
         projectId: String,
         projectKey: String,
         apiKey: String? = nil,
         timeout: TimeInterval? = nil,
         idleTimeout: TimeInterval? = 120,
-        maxRetries: Int = 2
+        maxRetries: Int = 2,
+        headers: [String: String] = [:]
     ) throws {
         try Self.checkValue("projectId", projectId)
         try Self.checkValue("projectKey", projectKey)
@@ -64,8 +68,7 @@ public final class MossInference: Sendable {
         self.idleTimeout = try Self.limit(idleTimeout, "idleTimeout")
         self.maxRetries = try Self.retries(maxRetries)
         authorization = "Bearer \(projectId):\(projectKey)"
-        var headers = ["Authorization": authorization, "Content-Type": "application/json", "Accept": "text/event-stream"]
-        headers["X-Moss-Provider-Key"] = apiKey
+        try Self.checkHeaders(headers)
         self.headers = headers
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 60
@@ -82,16 +85,24 @@ public final class MossInference: Sendable {
     /// Browser tasks that an agent runs on Moss within time and dollar limits, while you poll for the result.
     public var tasks: Tasks { Tasks(client: self) }
 
+    /// Stored Playwright scripts that tasks run before their agent.
+    public var scripts: Scripts { Scripts(client: self) }
+
     /// Responses in the shape of OpenAI's `responses`. Moss stores nothing, so `input` holds the whole conversation.
     ///
     /// `instructions` is the system message before `input`, and `maxOutputTokens` the most tokens a response may have.
     /// `tools` offers functions you run and MCP servers the gateway calls, and `toolChoice` and `parallelToolCalls` steer them.
     /// Each is sent only when given and wins over the same key in `extra`, which holds the other OpenAI body fields.
-    /// `indexes` names the indexes to search, none when `nil` or empty, as with `retrieve: false`.
+    /// `indexes` names the indexes to search, none when empty, as with `retrieve: false`. When `nil`, Moss searches those in an
+    /// `X-Moss-Indexes` header, else those of `agent`, none if the agent has none, and without an agent the project's default indexes.
     /// Moss can answer an identical request from its reply cache, and `cache: false` always asks the model.
     /// `model` is `moss`, Moss's model, unless you name a vendor model such as `gpt-4o-mini`.
+    /// `agent` names a saved agent, which supplies the model, instructions, tools and indexes, and `agentVersion` picks a version of it.
+    /// A `model` of `moss` leaves the agent's model in place. An `agentVersion` without `agent`, or a `prompt` in `extra`
+    /// with an agent, is refused.
     /// `apiKey` replaces the client's provider key for one call, and an empty one is refused.
     /// `timeout`, `idleTimeout` and `maxRetries` replace the client's for one call. `nil` keeps the client's, and `.infinity` lifts a limit.
+    /// `headers` go over the client's, under the ones the SDK sets.
     public struct Responses: Sendable {
         let client: MossInference
 
@@ -107,16 +118,20 @@ public final class MossInference: Sendable {
             indexes: [String]? = nil,
             retrieve: Bool = true,
             cache: Bool = true,
+            agent: String? = nil,
+            agentVersion: AgentVersion? = nil,
             apiKey: String? = nil,
             timeout: TimeInterval? = nil,
             idleTimeout: TimeInterval? = nil,
             maxRetries: Int? = nil,
+            headers: [String: String] = [:],
             extra: [String: JSONValue] = [:]
         ) async throws -> Response {
             let stream = try await createStreaming(
                 model: model, input: input, instructions: instructions, tools: tools, toolChoice: toolChoice,
                 parallelToolCalls: parallelToolCalls, maxOutputTokens: maxOutputTokens, indexes: indexes, retrieve: retrieve,
-                cache: cache, apiKey: apiKey, timeout: timeout, idleTimeout: idleTimeout, maxRetries: maxRetries, extra: extra
+                cache: cache, agent: agent, agentVersion: agentVersion, apiKey: apiKey, timeout: timeout, idleTimeout: idleTimeout,
+                maxRetries: maxRetries, headers: headers, extra: extra
             )
             for try await event in stream where ["response.completed", "response.incomplete"].contains(event.type) {
                 if let response = event.response { return response }
@@ -138,10 +153,13 @@ public final class MossInference: Sendable {
             indexes: [String]? = nil,
             retrieve: Bool = true,
             cache: Bool = true,
+            agent: String? = nil,
+            agentVersion: AgentVersion? = nil,
             apiKey: String? = nil,
             timeout: TimeInterval? = nil,
             idleTimeout: TimeInterval? = nil,
             maxRetries: Int? = nil,
+            headers: [String: String] = [:],
             extra: [String: JSONValue] = [:]
         ) async throws -> ResponseStream {
             if let name = indexes?.first(where: { $0.isEmpty || $0.contains(",") }) {
@@ -164,14 +182,47 @@ public final class MossInference: Sendable {
             )
             request.httpMethod = "POST"
             request.httpBody = try JSONEncoder().encode(body)
-            client.headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
-            if let indexes, !indexes.isEmpty { request.setValue(indexes.joined(separator: ","), forHTTPHeaderField: "X-Moss-Indexes") }
+            try client.sign(&request, headers, accept: "text/event-stream")
+            if let indexes { request.setValue(indexes.isEmpty ? nil : indexes.joined(separator: ","), forHTTPHeaderField: "X-Moss-Indexes") }
             if !retrieve || indexes?.isEmpty == true { request.setValue("off", forHTTPHeaderField: "X-Moss-Retrieve") }
             if !cache { request.setValue("off", forHTTPHeaderField: "X-Moss-Cache") }
-            if let apiKey { request.setValue(apiKey, forHTTPHeaderField: "X-Moss-Provider-Key") }
+            if let apiKey = apiKey ?? client.apiKey { request.setValue(apiKey, forHTTPHeaderField: "X-Moss-Provider-Key") }
+            try MossInference.setAgent(agent, agentVersion, prompt: extra["prompt"], in: &request)
             return try await ResponseStream.open(
                 request, in: client.session, timeout: timeout, idleTimeout: idleTimeout, maxRetries: maxRetries
             )
+        }
+    }
+
+    /// Puts the client's headers on `request`, then the call's `headers`, then the ones the SDK sets. A later one wins.
+    /// It leaves out the `Idempotency-Key` of either, which only the create of a task sends, through `fetch`.
+    func sign(_ request: inout URLRequest, _ headers: [String: String], accept: String) throws {
+        try Self.checkHeaders(headers)
+        for (name, value) in Array(self.headers) + Array(headers) where name.lowercased() != "idempotency-key" {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
+        request.setValue(authorization, forHTTPHeaderField: "Authorization")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
+        if request.httpBody != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+    }
+
+    /// Names a saved agent in the headers of `request`, over any the caller set.
+    /// The gateway refuses a `prompt` next to an agent header, from any source, so this does too.
+    static func setAgent(_ agent: String?, _ version: AgentVersion?, prompt: JSONValue?, in request: inout URLRequest) throws {
+        if let agent {
+            guard agent.range(of: "^[a-z0-9][a-z0-9-]{0,62}\\z", options: .regularExpression) != nil else {
+                throw InferenceError.invalidRequest(
+                    "agent must be an agent name: up to 63 lowercase letters, digits and '-', starting with a letter or digit"
+                )
+            }
+            request.setValue(agent, forHTTPHeaderField: "X-Moss-Agent")
+            request.setValue(try version?.text(), forHTTPHeaderField: "X-Moss-Agent-Version")
+        } else if version != nil {
+            throw InferenceError.invalidRequest("agentVersion needs an agent")
+        }
+        let named = ["X-Moss-Agent", "X-Moss-Agent-Version"].contains { request.value(forHTTPHeaderField: $0)?.isEmpty == false }
+        if named, let prompt, prompt != .null {
+            throw InferenceError.invalidRequest("Name the agent in prompt or in the X-Moss-Agent headers, not both")
         }
     }
 
@@ -235,6 +286,19 @@ public final class MossInference: Sendable {
         }
         if value.first == " " || value.last == " " {
             throw InferenceError.invalidRequest("\(name) must not start or end with a space")
+        }
+    }
+
+    /// Throws for a caller's header that HTTP cannot carry, or one that URLSession sets from the URL and the body.
+    static func checkHeaders(_ headers: [String: String]) throws {
+        for (name, value) in headers {
+            guard name.range(of: "^[A-Za-z0-9!#$%&'*+.^_`|~-]+\\z", options: .regularExpression) != nil else {
+                throw InferenceError.invalidRequest("headers holds a name a header cannot carry")
+            }
+            if ["host", "content-length", "transfer-encoding"].contains(name.lowercased()) {
+                throw InferenceError.invalidRequest("headers must not set Host, Content-Length or Transfer-Encoding")
+            }
+            try checkHeader("The \(name) header", value)
         }
     }
 
