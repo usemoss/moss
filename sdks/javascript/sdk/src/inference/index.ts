@@ -152,6 +152,27 @@ function retries(value: unknown): number {
   throw invalid("maxRetries must be a whole number of 0 or more.");
 }
 
+const AGENT = /^[a-z0-9][a-z0-9-]{0,62}$/;
+const AGENT_VERSION = /^(live|draft|[1-9][0-9]{0,8})$/;
+const AGENT_HEADERS = ["X-Moss-Agent", "X-Moss-Agent-Version"];
+
+function agentHeadersOf(agent: unknown, version: unknown): Record<string, string> {
+  if (agent == null) {
+    if (version != null) throw invalid("agentVersion needs an agent.");
+    return {};
+  }
+  if (typeof agent !== "string" || !AGENT.test(agent)) {
+    throw invalid(
+      "agent must be an agent name: up to 63 lowercase letters, digits and '-', starting with a letter or digit.",
+    );
+  }
+  if (version == null) return { "X-Moss-Agent": agent };
+  const text = typeof version === "number" && Number.isInteger(version) ? String(version) : version;
+  if (typeof text !== "string" || !AGENT_VERSION.test(text))
+    throw invalid("agentVersion must be 'live', 'draft' or a whole number from 1 to 999999999.");
+  return { "X-Moss-Agent": agent, "X-Moss-Agent-Version": text };
+}
+
 /** The statuses below 500 that a call may send again after. */
 const RETRY_STATUSES = [408, 409, 429];
 /** The same for a task call, which leaves out the 409 that the files routes send until a task ends. */
@@ -536,10 +557,14 @@ export class MossInference {
     };
   }
 
-  /** The client's headers, then the call's, then `own` and `Authorization`, which win. */
+  /**
+   * The client's headers, then the call's, then `own` and `Authorization`, which win.
+   * Only `own` can hold an `Idempotency-Key`, which only the create of a task sends.
+   */
   #merge(call: Record<string, string> | undefined, own: Record<string, string>): Headers {
     const headers = new Headers(this.#headers);
     for (const [name, value] of headersOf(call)) headers.set(name, value);
+    headers.delete("Idempotency-Key");
     for (const [name, value] of Object.entries(own)) headers.set(name, value);
     headers.set("Authorization", this.#authorization);
     return headers;
@@ -590,9 +615,20 @@ export class MossInference {
     options: InferenceRequestOptions = {},
   ): Promise<ResponseStream | MossResponse> {
     refuseURL(options);
-    const { indexes, retrieve, cache, model = DEFAULT_MODEL, ...body } = params;
+    const {
+      indexes,
+      retrieve,
+      cache,
+      agent,
+      agentVersion,
+      model = DEFAULT_MODEL,
+      ...body
+    } = params;
     if (body.apiKey !== undefined || body.api_key !== undefined)
       throw invalid("Pass the provider key as apiKey in the options of create, not in params.");
+    if (body.agent_version !== undefined)
+      throw invalid("Pass the agent version as agentVersion, not agent_version.");
+    const agentHeaders = agentHeadersOf(agent, agentVersion);
     if (indexes !== undefined && !Array.isArray(indexes))
       throw invalid("indexes must be an array of index names.");
     for (const name of indexes ?? []) {
@@ -614,6 +650,11 @@ export class MossInference {
     if (retrieve === false || indexes?.length === 0) headers.set("X-Moss-Retrieve", "off");
     if (cache === false) headers.set("X-Moss-Cache", "off");
     if (apiKey !== undefined) headers.set("X-Moss-Provider-Key", apiKey);
+    for (const [name, value] of Object.entries(agentHeaders)) headers.set(name, value);
+    if (agent != null && agentVersion == null) headers.delete("X-Moss-Agent-Version");
+    // The gateway refuses a prompt next to an agent header, from any source.
+    if (body.prompt != null && AGENT_HEADERS.some((name) => headers.get(name)))
+      throw invalid("Name the agent in prompt or in the X-Moss-Agent headers, not both.");
     const payload = json({ model, ...body, stream: true });
     const init = { method: "POST", headers, body: payload };
     const { response, controller, idle, settle, fields } = await this.#send(

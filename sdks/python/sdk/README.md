@@ -1,18 +1,9 @@
 # Moss client library for Python
 
-`moss` enables **private, on-device semantic search** in your Python applications with cloud storage capabilities.
+`moss` is the Python SDK for Moss. It has two parts, and you can use either one alone:
 
-Built for developers who want **instant, memory-efficient, privacy-first AI features** with seamless cloud integration.
-
-## ✨ Features
-
-- ⚡ **On-Device Vector Search** - Sub-millisecond retrieval with zero network latency
-- 🔍 **Semantic, Keyword & Hybrid Search** - Embedding search blended with Keyword matching
-- ☁️ **Cloud Storage Integration** - Automatic index synchronization with cloud storage
-- 📦 **Multi-Index Support** - Manage multiple isolated search spaces
-- 🛡️ **Privacy-First by Design** - Computation happens locally. Indexes sync to the cloud, and usage telemetry is sent (see [Telemetry](#telemetry))
-- 🚀 **High-Performance Rust Core** - Built on optimized Rust bindings for maximum speed
-- 🧠 **Custom Embedding Overrides** - Provide your own document and query vectors when you need full control
+- **[Inference](#inference)**: generate responses with `MossInference`, a client for the Moss inference API at `https://inference.moss.dev/v1`, which takes the arguments of OpenAI's Responses API. Retrieval is built in and optional: name an index to ground a response in your own data.
+- **[Retrieval](#retrieval)**: build and search semantic indexes in your own process with `MossClient`. Indexes sync to cloud storage.
 
 ## 📦 Installation
 
@@ -21,6 +12,32 @@ pip install moss
 ```
 
 ## 🚀 Quick Start
+
+### Generate a response
+
+```python
+import asyncio
+
+from moss import MossInference
+
+
+async def main():
+    async with MossInference("your-project-id", "your-project-key") as client:
+        response = await client.responses.create(
+            model="moss/fastlane-1",
+            input="Write a one-line greeting for a support chat.",
+        )
+        print(response.output_text)
+
+
+asyncio.run(main())
+```
+
+Add `indexes=["faqs"]` to ground the answer in an index, such as the one the next example creates. See [Inference](#inference) for streaming, tool calls and other models.
+
+### Search an index
+
+The same project credentials work for both parts. See [Retrieval](#retrieval) for the rest of `MossClient`.
 
 ```python
 import asyncio
@@ -85,6 +102,286 @@ depend on the embedding model: tune `min_score` on your own queries.
 returns up to `top_k` results that clear it, in hybrid order. It takes a value
 from 0 to 1. Keyword-only queries (`alpha=0.0`) have no embedding to score
 against: every result scores 0.0 and `min_score` raises an error.
+
+## Inference
+
+`MossInference` generates responses and runs [browser tasks](#browser-tasks). It is async, and its `responses.create` takes the arguments of OpenAI's Responses API, plus an optional `indexes` list of the indexes to search. Responses and events have OpenAI's field names and attribute access, such as `response.output_text` and `event.delta`, but they are dataclasses, not OpenAI's types, and each keeps the decoded JSON in `raw`.
+
+```python
+import asyncio
+
+from moss import MossInference
+
+
+async def main():
+    async with MossInference("your-project-id", "your-project-key") as client:
+        stream = await client.responses.create(
+            model="moss/fastlane-1",
+            input="Do you ship to Canada?",
+            indexes=["faqs"],
+            stream=True,
+        )
+        async with stream:
+            async for event in stream:
+                if event.type == "response.output_text.delta":
+                    print(event.delta, end="", flush=True)
+
+
+asyncio.run(main())
+```
+
+Without `stream=True` the call returns one `Response`:
+
+```python
+import asyncio
+
+from moss import MossInference
+
+
+async def main():
+    async with MossInference("your-project-id", "your-project-key") as client:
+        response = await client.responses.create(
+            model="moss/fastlane-1",
+            instructions="Answer in one sentence.",
+            input="Do you ship to Canada?",
+            indexes=["faqs"],
+        )
+        print(response.output_text)
+
+
+asyncio.run(main())
+```
+
+With `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` set, `from moss import inference` gives the same call on a client built from them: `await inference.responses.create(model="moss/fastlane-1", input="Hi")`.
+
+`model` is the id of the model that answers. `moss/fastlane-1` is the Moss model. A call that leaves `model` out sends `"moss"`, a deprecated alias of it, so pass the id. A catalog id of another vendor, such as `openai/gpt-6-luna`, also runs on your Moss credits and needs no provider key. [Models](https://docs.moss.dev/docs/inference/models) lists the ids.
+
+`api_key` is a separate opt-in: your own OpenAI, Anthropic or Google key. A call that sends it runs on your account with that vendor. With it, `model` also takes the vendor's own model name, which is refused without a key. `moss/fastlane-1` ignores it. See [Bring your own key](https://docs.moss.dev/docs/inference/bring-your-own-key). Set it on the client, or pass it to `create` for one call, where it replaces the client's:
+
+```python
+import asyncio
+
+from moss import MossInference
+
+
+async def main():
+    async with MossInference(
+        "your-project-id", "your-project-key", api_key="your-openai-key"
+    ) as client:
+        response = await client.responses.create(
+            model="openai/gpt-6-luna", input="Do you ship to Canada?", indexes=["faqs"]
+        )
+        print(response.output_text)
+
+
+asyncio.run(main())
+```
+
+- `input` is a string, or the conversation so far as a list of items: OpenAI input item dicts, such as `{"role": "user", "content": "Hi"}`, and the `output` items of earlier responses. Moss stores nothing, so send the whole conversation each time. `store` is ignored, and `previous_response_id`, `background`, `include` and OpenAI's built-in tools, such as `web_search`, are refused with `invalid_request_error` and the code `unsupported_parameter`.
+- `api_key` is sent as the `X-Moss-Provider-Key` header, never in the body or an error message, and an empty one is an error.
+- A client checks its credentials, provider key, headers and timeouts when you build it. It keeps one connection pool, for the event loop it last ran in, until `close()` or the end of `async with`. A call in another loop drops that pool without closing it, so open and close a client in the loop that uses it.
+- Other OpenAI arguments, such as `temperature`, `text={"format": ...}` for structured output or `reasoning={"effort": "low"}`, reach the gateway unchanged.
+- Moss searches the indexes a call names in `indexes`, else those in an `X-Moss-Indexes` header, else those of `agent`, none if the agent has none, and without an agent the project's default indexes. `indexes=[]` or `retrieve=False` skips the search. `default_headers` go with every call and `extra_headers` with one. Neither can set `Host`, `Content-Length` or `Transfer-Encoding`.
+- `agent` names a saved agent, which supplies the model, instructions, tools and indexes, and `agent_version` picks its `live` or `draft` version or a version number. They go as the `X-Moss-Agent` and `X-Moss-Agent-Version` headers. A `model` of `moss`, the default, leaves the agent's model in place. `agent_version` without `agent`, or a `prompt` with `agent` or an agent header, is an error.
+- `timeout` limits a whole call, stream included, and `idle_timeout` limits the wait for the response and each pause in it. Both are in seconds, and 0 or less turns one off. On the client, `timeout` is off by default and `idle_timeout` is 120, also when you pass `None`. `create` can change either for one call, where `None` keeps the client's.
+- Moss can answer an identical request from its reply cache; `cache=False` always asks the model.
+- `max_retries`, 2 by default, on the client or for one call, sends a call again after a connection failure or a `408`, `409`, `429` or `5xx`, waiting its `Retry-After` when it is 60 s or less, else 0.5 s doubled each time, within `timeout`. 0 turns it off.
+- A stream ends after `response.completed`, or `response.incomplete` for a response cut by `max_output_tokens`, whose `status` is then `incomplete`. Leaving a stream early, with `break` or `aclose()`, closes the connection and stops the model. A cancelled task does the same and raises `CancelledError`.
+- Failures raise `inference.InferenceError` with `status`, `type` (such as `authentication_error`, `rate_limit_error`, `model_error`, `timeout`, `connection_error` or `incomplete_stream`) and `message`. A `response.failed` event raises it too. Once the service has answered, `request_id` holds its `X-Moss-Request-Id`, `code` its error code, such as `rate_limit_exceeded`, and `retry_after` the seconds an error response asks you to wait in `Retry-After`. Each is `None` when absent, and a stream and a `Response` have a `request_id` too. A redirect is an error too, so your credentials never reach another URL.
+- Calls go to `https://inference.moss.dev/v1`. To call another gateway, set `MOSS_INFERENCE_URL` to its base URL, such as `https://gateway.example.com/v1`, and `/responses` goes after it. A client reads the variable when you build it, and raises `InferenceError` for a value that is not an `http` or `https` URL with a host and no user info, query or fragment.
+
+### Tool calls
+
+`tools`, `tool_choice` and `parallel_tool_calls` go to the model as you pass them. A function tool is flat, as in OpenAI's Responses API. Each call comes as a `ResponseFunctionToolCall` item of `output`. Put the items back into `input` as they are, then one `function_call_output` item for each call. An item keeps every field the model sent, such as the thought signature Gemini needs in the next turn, and goes back as its `raw`. On a stream, `await stream.get_final_response()` reads the rest and gives the whole response. If the stream was closed before its end, it fails with `incomplete_stream`, so it never returns part of a response.
+
+```python
+import json
+
+from moss import MossInference
+from moss.inference import ResponseFunctionToolCall
+
+tools = [{
+    "type": "function",
+    "name": "lookup_order",
+    "parameters": {"type": "object", "properties": {"id": {"type": "string"}}},
+}]
+items = [{"role": "user", "content": "Where is order A1?"}]
+
+
+async def main():
+    async with MossInference("your-project-id", "your-project-key") as client:
+        while True:
+            stream = await client.responses.create(
+                model="moss/fastlane-1", input=items, tools=tools, stream=True
+            )
+            async for event in stream:
+                if event.type == "response.output_text.delta":
+                    print(event.delta, end="")
+            response = await stream.get_final_response()
+            items.extend(response.output)
+            calls = [i for i in response.output if isinstance(i, ResponseFunctionToolCall)]
+            if not calls:
+                break
+            for call in calls:
+                output = lookup_order(**json.loads(call.arguments))
+                items.append({"type": "function_call_output", "call_id": call.call_id, "output": output})
+```
+
+`lookup_order` is your own function. Run the loop with `asyncio.run(main())`.
+
+### MCP servers
+
+An `McpServer` in `tools` lets the model call that server's tools. Moss runs them during the response, and each call comes as an `McpCall` item, in `response.output_item.added` when it starts and `response.output_item.done` when it ends:
+
+```python
+import asyncio
+
+from moss import MossInference
+from moss.inference import McpCall, McpServer
+
+crm = McpServer(
+    server_label="crm",
+    server_url="https://mcp.example.com/mcp",
+    headers={"Authorization": "Bearer your-crm-token"},
+    allowed_tools=["lookup_order"],
+)
+
+
+async def main():
+    async with MossInference("your-project-id", "your-project-key") as client:
+        stream = await client.responses.create(
+            model="moss/fastlane-1", input="Where is order A1?", tools=[crm], stream=True
+        )
+        async with stream:
+            async for event in stream:
+                if event.type == "response.output_item.done" and isinstance(event.item, McpCall):
+                    print(event.item.name, event.item.output)
+                elif event.type == "response.output_text.delta":
+                    print(event.delta, end="")
+
+
+asyncio.run(main())
+```
+
+An `McpCall` has the `server_label`, `name` and `arguments` of the call, and once it ended its `status`, `output` or `error`, and `duration_ms`. Without `stream=True`, the same items are in `response.output`, in order. Sent back in `input` with the rest of `output`, they give the model the earlier tool results. Neither `server_url` nor `headers` show in the repr of an `McpServer`.
+
+| `status` | `type` | `code` | When |
+| --- | --- | --- | --- |
+| 403 | `permission_error` | `mcp_not_enabled` | MCP is switched off on the gateway |
+| 429 | `capacity` | `mcp_loops_busy` | The gateway is busy; retry after `retry_after` |
+| 400, 424 | `mcp_error` | `mcp_server_error` | The URL was refused, or the server failed to connect or list its tools |
+| 400 | `invalid_request_error` | (none) | A bad `tools` entry, or a `server_label` or tool name used twice |
+
+Once an MCP call has arrived, every `InferenceError` of that request has the code `failed_after_tool_call`: a tool may have changed data already, so do not replay the request blindly. A request you cancel or time out yourself after a call, such as with `asyncio.timeout`, may also have changed data. A stream that fails after it started is never retried.
+
+### Browser tasks
+
+`client.tasks` gives an agent a goal to reach in a browser, within time and dollar limits. `run` creates the task and returns once it is `completed`, `failed` or `cancelled`:
+
+```python
+from typing import TypedDict
+
+from moss import MossInference
+from moss.inference import Task
+
+
+class Flight(TypedDict):
+    airline: str
+    price: float
+
+
+async with MossInference("your-project-id", "your-project-key") as client:
+    done: Task[Flight] = await client.tasks.run(
+        goal="Find the cheapest nonstop flight from SFO to JFK next Friday.",
+        environment={"type": "browser", "start_url": "https://www.google.com/travel/flights"},
+        output_schema={
+            "type": "object",
+            "properties": {"airline": {"type": "string"}, "price": {"type": "number"}},
+            "required": ["airline", "price"],
+        },
+        limits={"max_runtime_seconds": 360, "max_cost_usd": 0.25},
+        timeout=600,
+    )
+    if done.status == "completed" and done.result and done.result.output:
+        print(done.result.output["price"], done.verification, done.usage)
+    else:
+        print(done.status, done.error)
+```
+
+A task runs for minutes. To keep its id first, `create` returns the `queued` task at once, and `wait` polls it until it ends: `task = await client.tasks.create(...)`, then `await client.tasks.wait(task.id)`.
+
+`MossInferenceSync` makes the same `tasks` calls without an event loop, and each returns its result. It takes the arguments of `MossInference`, and runs the calls on an event loop in a daemon thread of its own, which `close()` or the end of `with` stops after it cancels the calls under way, and which never holds up the interpreter's exit:
+
+```python
+from moss import MossInferenceSync
+
+with MossInferenceSync("your-project-id", "your-project-key") as client:
+    done = client.tasks.run(goal="Find the opening hours of the city library.", environment={"type": "browser"})
+    for file in client.tasks.files.list(done.id).data:
+        content = client.tasks.files.content(done.id, file.path)
+        print(file.path, content.content_type, len(content.data))
+```
+
+- Only the arguments you pass are sent. The gateway picks the `model`, `effort` and limits you leave out, and refuses a field it does not know. `model` is a name of the Moss catalog, sent as is, and `extra_body` adds body fields.
+- With `output_schema` the gateway checks the answer, and `verification.passed` is `False`, with `problems`, when it does not match. `result` comes back either way. `Task[T]` types `result.output` as `T`, such as a `TypedDict`, and the SDK does not check it.
+- `usage` holds the model calls, tokens and `cost_usd`, and its `raw` every field the gateway sent, such as `browser_minutes`. A task's `raw` is the whole task as it came.
+- `run` and `wait` return a `failed` task too, so read `status` and `error`. Their `timeout` limits the wait, in seconds, and is off by default. Past it, they raise `InferenceError` with type `timeout` and the task goes on, so wait again or cancel it. They poll every `poll_interval` seconds, 2 by default. `run` checks both before it creates the task. Once the task exists, their errors carry its `task_id`, so a task that `run` created can still be read or cancelled.
+- `cancel` stops a queued task at once. A running task comes back with `cancel_requested=True` and ends `cancelled` soon after.
+- `trace` returns the agent's step-by-step record once `trace_available` is true, and raises `not_found_error` before. `files.list` lists the screenshots and output files once the task ends, and `files.content` returns a `TaskFileContent` with the bytes in `data` and the `content_type`. The SDK never opens or renders a file. The gateway removes the trace and files at the task's `files_expire_at`, 7 days after it ends.
+- A task created with `zero_data_retention=True` keeps its content only while it runs and for about an hour after it ends, its `content_expires_at`, so `wait` or `retrieve` can collect the answer. Then the gateway blanks it: `goal` becomes empty, `output_schema`, `metadata`, `result` and `verification` become `None`, `error` keeps its `code` with an empty `message`, and `content_deleted_at` says when. `retrieve` keeps answering with the id, status, times, model, limits and usage. The gateway stores no trace, screenshots or files for such a task: `trace`, `files.list` and `files.content` raise a 410 `zero_data_retention`, and `files_expire_at` is `None`. Only an organization on the enterprise plan may ask: elsewhere the create raises a 400 `zero_data_retention_not_enabled`, while `False` or `None` is fine anywhere.
+- Each call takes `timeout`, `idle_timeout`, `max_retries` and `extra_headers`, as `responses.create` does. `create` and `run` also take `api_key`, and send only that call's key as `X-Moss-Provider-Key`, for the task's model calls; see the pricing docs. Tasks never use the client's `api_key`, and the other calls never send a key. All of them retry as `responses.create` does. `create` sends an `Idempotency-Key`, a new one each call or the one in that call's `extra_headers`, and the same one on every retry. The gateway answers a repeated key with the same body, within 24 hours, with the task it created, so a retried create never starts a second task. To retry a create yourself, pass your own key. A key in `default_headers` is not used, and no other call sends one.
+- With `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` set, `inference.tasks` makes the same calls on a client built from them.
+
+#### Task scripts
+
+A task can run your own Playwright script before the agent. Store the script once with `client.scripts.create`, then pass its id as the `script` of `tasks.create` or `tasks.run`. When the script exits 0 the task completes with no model call. When it keeps failing, the agent finishes the task in the same browser and writes a corrected script, which replaces the stored one for the next run:
+
+```python
+script = await client.scripts.create(name="report-sync", source=open("sync.py").read())
+task = await client.tasks.run(
+    environment={"type": "browser"},
+    script={"id": script.id, "retries": 2, "env": {"SINCE": "2026-11-28"}},
+)
+if task.script is not None:
+    print(task.script.ran_by, task.script.updated)
+```
+
+- A script is one Playwright file in Python, JavaScript or TypeScript. The gateway reads the language from the source and returns it as `language`, `python` or `node`. The script connects to the task's browser with `chromium.connect_over_cdp(os.environ["MOSS_CDP_URL"])`, in Node `chromium.connectOverCDP(process.env.MOSS_CDP_URL)`, and does not launch one.
+- `script` takes the `id`, `retries`, how many times a failing script runs again, 2 when left out, and `env`, the environment variables the script reads its inputs from. Pass `goal` or `script`, not both. The task's time limit covers the script, its retries and the agent.
+- `Task.script` has the script's `id`, `ran_by`, which is `script` or `agent` once one of them has run, else `None`, and `updated`, true when the agent's script replaced the stored one. It is `None` for a task without a script.
+- `scripts.retrieve(script.id)` returns the `Script` with its `source`, `previous_source` and `updated_by_task`. `scripts.update(script.id, source=...)` replaces the source and returns the script with its `version` one higher. To revert an update, send the `previous_source` back.
+- `scripts.list(limit=..., after=...)` returns a `ScriptList`, a page of the project's scripts, newest first and without their source. Pass its `last_id` as `after` while `has_more` is true.
+- The gateway sends the script's source to the model when the agent takes over, so keep credentials out of it.
+- `MossInferenceSync` has the same `scripts` calls, and `inference.scripts` makes them on a client built from the environment.
+
+| `status` | `type` | `code` | When |
+| --- | --- | --- | --- |
+| 400 | `invalid_request_error` | `invalid_request_error` | A field or value the gateway refuses |
+| 400 | `invalid_request_error` | `model_not_found` | A model the gateway does not serve |
+| 400 | `invalid_request_error` | `zero_data_retention_not_enabled` | `zero_data_retention=True` for an organization that is not on the enterprise plan |
+| 403 | `permission_error` | `tasks_not_enabled` | Tasks are not enabled for the project |
+| 404 | `not_found_error` | `not_found_error` | No such task in the project, no trace yet, or no such file |
+| 429 | `rate_limit_error` | `too_many_queued_tasks` | Too many queued tasks; retry after `retry_after` |
+| 409 | `invalid_request_error` | `task_not_finished` | The files of a task that has not ended |
+| 410 | `invalid_request_error` | `files_expired` | The trace or files after `files_expire_at` |
+| 410 | `invalid_request_error` | `zero_data_retention` | The trace or files of a task created with `zero_data_retention` |
+| 422 | `invalid_request_error` | `idempotency_key_reused` | A create's key was sent before with another body |
+| 503 | `server_error` | `server_error` | Tasks are not enabled on the gateway |
+| 503 | `server_error` | `tasks_unavailable` | Tasks cannot run now; a create retries after `retry_after` |
+
+## Retrieval
+
+`MossClient` embeds, indexes and searches in your own process. The sections below describe it.
+
+## ✨ Features
+
+- ⚡ **On-Device Vector Search** - Sub-millisecond retrieval with zero network latency
+- 🔍 **Semantic, Keyword & Hybrid Search** - Embedding search blended with Keyword matching
+- ☁️ **Cloud Storage Integration** - Automatic index synchronization with cloud storage
+- 📦 **Multi-Index Support** - Manage multiple isolated search spaces
+- 🛡️ **Privacy-First by Design** - Computation happens locally. Indexes sync to the cloud, and usage telemetry is sent (see [Telemetry](#telemetry))
+- 🚀 **High-Performance Rust Core** - Built on optimized Rust bindings for maximum speed
+- 🧠 **Custom Embedding Overrides** - Provide your own document and query vectors when you need full control
 
 ## 🔥 Example Use Cases
 
@@ -370,19 +667,22 @@ deleted = await client.delete_web_source(created.id)
 
 ### Metadata filtering
 
-You can pass a metadata filter directly to `query()` after loading an index locally:
+After loading an index locally, pass a metadata filter in `QueryOptions`:
 
 ```python
 results = await client.query(
     "my-docs",
     "running shoes",
-    QueryOptions(top_k=5, alpha=0.6),
-    filter={
-        "$and": [
-            {"field": "category", "condition": {"$eq": "shoes"}},
-            {"field": "price", "condition": {"$lt": "100"}},
-        ]
-    },
+    QueryOptions(
+        top_k=5,
+        alpha=0.6,
+        filter={
+            "$and": [
+                {"field": "category", "condition": {"$eq": "shoes"}},
+                {"field": "price", "condition": {"$lt": "100"}},
+            ]
+        },
+    ),
 )
 ```
 
@@ -480,209 +780,14 @@ Pass `QueryOptions` to reuse your own embeddings or to override `top_k` on a per
 > vectors already; local models often do not. Un-normalized vectors still return
 > results, but the order can differ from what you would compute with cosine similarity.
 
-## Inference
-
-`MossInference` answers with facts from your Moss indexes, and runs [browser tasks](#browser-tasks). It is async, and its `responses.create` takes the arguments of OpenAI's Responses API, plus an optional `indexes` list of the indexes to search. Responses and events have OpenAI's field names and attribute access, such as `response.output_text` and `event.delta`, but they are dataclasses, not OpenAI's types, and each keeps the decoded JSON in `raw`.
-
-```python
-from moss import MossInference
-
-async with MossInference("your-project-id", "your-project-key") as client:
-    stream = await client.responses.create(
-        input="Do you ship to Canada?",
-        indexes=["faq"],
-        stream=True,
-    )
-    async with stream:
-        async for event in stream:
-            if event.type == "response.output_text.delta":
-                print(event.delta, end="", flush=True)
-```
-
-Without `stream=True` the call returns one `Response`:
-
-```python
-async with MossInference("your-project-id", "your-project-key") as client:
-    response = await client.responses.create(
-        instructions="Answer in one sentence.",
-        input="Do you ship to Canada?",
-        indexes=["faq"],
-    )
-    print(response.output_text)
-```
-
-With `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` set, `from moss import inference` gives the same call on a client built from them: `await inference.responses.create(input="Hi")`.
-
-`model` is `"moss"`, the Moss model, unless you pass another. `api_key` is optional: your own OpenAI, Anthropic or Google key, for a vendor model such as `gpt-4o-mini`. `moss` ignores it, and a vendor model without one is refused. Set it on the client, or pass it to `create` for one call, where it replaces the client's:
-
-```python
-async with MossInference(
-    "your-project-id", "your-project-key", api_key="your-openai-key"
-) as client:
-    response = await client.responses.create(
-        model="gpt-4o-mini", input="Do you ship to Canada?", indexes=["faq"]
-    )
-```
-
-- `input` is a string, or the conversation so far as a list of items: OpenAI input item dicts, such as `{"role": "user", "content": "Hi"}`, and the `output` items of earlier responses. Moss stores nothing, so send the whole conversation each time. `store` is ignored, and `previous_response_id`, `background`, `include` and OpenAI's built-in tools, such as `web_search`, are refused with `invalid_request_error` and the code `unsupported_parameter`.
-- `api_key` is sent as the `X-Moss-Provider-Key` header, never in the body or an error message, and an empty one is an error.
-- A client checks its credentials, provider key, headers and timeouts when you build it. It keeps one connection pool, for the event loop it last ran in, until `close()` or the end of `async with`. A call in another loop drops that pool without closing it, so open and close a client in the loop that uses it.
-- Other OpenAI arguments, such as `temperature`, `text={"format": ...}` for structured output or `reasoning={"effort": "low"}`, reach the gateway unchanged.
-- Moss searches the indexes a call names in `indexes`, else those in an `X-Moss-Indexes` header, else none, and `indexes=[]` or `retrieve=False` skips the search. `default_headers` go with every call and `extra_headers` with one. Neither can set `Host`, `Content-Length` or `Transfer-Encoding`.
-- `timeout` limits a whole call, stream included, and `idle_timeout` limits the wait for the response and each pause in it. Both are in seconds, and 0 or less turns one off. On the client, `timeout` is off by default and `idle_timeout` is 120, also when you pass `None`. `create` can change either for one call, where `None` keeps the client's.
-- Moss can answer an identical request from its reply cache; `cache=False` always asks the model.
-- `max_retries`, 2 by default, on the client or for one call, sends a call again after a connection failure or a `408`, `409`, `429` or `5xx`, waiting its `Retry-After` when it is 60 s or less, else 0.5 s doubled each time, within `timeout`. 0 turns it off.
-- A stream ends after `response.completed`, or `response.incomplete` for a response cut by `max_output_tokens`, whose `status` is then `incomplete`. Leaving a stream early, with `break` or `aclose()`, closes the connection and stops the model. A cancelled task does the same and raises `CancelledError`.
-- Failures raise `inference.InferenceError` with `status`, `type` (such as `authentication_error`, `rate_limit_error`, `model_error`, `timeout`, `connection_error` or `incomplete_stream`) and `message`. A `response.failed` event raises it too. Once the service has answered, `request_id` holds its `X-Moss-Request-Id`, `code` its error code, such as `rate_limit_exceeded`, and `retry_after` the seconds an error response asks you to wait in `Retry-After`. Each is `None` when absent, and a stream and a `Response` have a `request_id` too. A redirect is an error too, so your credentials never reach another URL.
-- Calls go to `https://inference.moss.dev/v1`. To call another gateway, set `MOSS_INFERENCE_URL` to its base URL, such as `https://gateway.example.com/v1`, and `/responses` goes after it. A client reads the variable when you build it, and raises `InferenceError` for a value that is not an `http` or `https` URL with a host and no user info, query or fragment.
-
-### Tool calls
-
-`tools`, `tool_choice` and `parallel_tool_calls` go to the model as you pass them. A function tool is flat, as in OpenAI's Responses API. Each call comes as a `ResponseFunctionToolCall` item of `output`. Put the items back into `input` as they are, then one `function_call_output` item for each call. An item keeps every field the model sent, such as the thought signature Gemini needs in the next turn, and goes back as its `raw`. On a stream, `await stream.get_final_response()` reads the rest and gives the whole response. If the stream was closed before its end, it fails with `incomplete_stream`, so it never returns part of a response.
-
-```python
-import json
-
-from moss.inference import ResponseFunctionToolCall
-
-tools = [{
-    "type": "function",
-    "name": "lookup_order",
-    "parameters": {"type": "object", "properties": {"id": {"type": "string"}}},
-}]
-items = [{"role": "user", "content": "Where is order A1?"}]
-async with MossInference("your-project-id", "your-project-key") as client:
-    while True:
-        stream = await client.responses.create(input=items, tools=tools, stream=True)
-        async for event in stream:
-            if event.type == "response.output_text.delta":
-                print(event.delta, end="")
-        response = await stream.get_final_response()
-        items += response.output
-        calls = [i for i in response.output if isinstance(i, ResponseFunctionToolCall)]
-        if not calls:
-            break
-        for call in calls:
-            output = lookup_order(**json.loads(call.arguments))
-            items.append({"type": "function_call_output", "call_id": call.call_id, "output": output})
-```
-
-### MCP servers
-
-An `McpServer` in `tools` lets the model call that server's tools. Moss runs them during the response, and each call comes as an `McpCall` item, in `response.output_item.added` when it starts and `response.output_item.done` when it ends:
-
-```python
-from moss.inference import McpCall, McpServer
-
-crm = McpServer(
-    server_label="crm",
-    server_url="https://mcp.example.com/mcp",
-    headers={"Authorization": "Bearer your-crm-token"},
-    allowed_tools=["lookup_order"],
-)
-async with MossInference("your-project-id", "your-project-key") as client:
-    stream = await client.responses.create(
-        input="Where is order A1?", tools=[crm], stream=True
-    )
-    async with stream:
-        async for event in stream:
-            if event.type == "response.output_item.done" and isinstance(event.item, McpCall):
-                print(event.item.name, event.item.output)
-            elif event.type == "response.output_text.delta":
-                print(event.delta, end="")
-```
-
-An `McpCall` has the `server_label`, `name` and `arguments` of the call, and once it ended its `status`, `output` or `error`, and `duration_ms`. Without `stream=True`, the same items are in `response.output`, in order. Sent back in `input` with the rest of `output`, they give the model the earlier tool results. Neither `server_url` nor `headers` show in the repr of an `McpServer`.
-
-| `status` | `type` | `code` | When |
-| --- | --- | --- | --- |
-| 403 | `permission_error` | `mcp_not_enabled` | MCP is switched off on the gateway |
-| 429 | `capacity` | `mcp_loops_busy` | The gateway is busy; retry after `retry_after` |
-| 400, 424 | `mcp_error` | `mcp_server_error` | The URL was refused, or the server failed to connect or list its tools |
-| 400 | `invalid_request_error` | (none) | A bad `tools` entry, or a `server_label` or tool name used twice |
-
-Once an MCP call has arrived, every `InferenceError` of that request has the code `failed_after_tool_call`: a tool may have changed data already, so do not replay the request blindly. A request you cancel or time out yourself after a call, such as with `asyncio.timeout`, may also have changed data. A stream that fails after it started is never retried.
-
-### Browser tasks
-
-`client.tasks` gives an agent a goal to reach in a browser, within time and dollar limits. `run` creates the task and returns once it is `completed`, `failed` or `cancelled`:
-
-```python
-from typing import TypedDict
-
-from moss import MossInference
-from moss.inference import Task
-
-
-class Flight(TypedDict):
-    airline: str
-    price: float
-
-
-async with MossInference("your-project-id", "your-project-key") as client:
-    done: Task[Flight] = await client.tasks.run(
-        goal="Find the cheapest nonstop flight from SFO to JFK next Friday.",
-        environment={"type": "browser", "start_url": "https://www.google.com/travel/flights"},
-        output_schema={
-            "type": "object",
-            "properties": {"airline": {"type": "string"}, "price": {"type": "number"}},
-            "required": ["airline", "price"],
-        },
-        limits={"max_runtime_seconds": 360, "max_cost_usd": 0.25},
-        timeout=600,
-    )
-    if done.status == "completed" and done.result and done.result.output:
-        print(done.result.output["price"], done.verification, done.usage)
-    else:
-        print(done.status, done.error)
-```
-
-A task runs for minutes. To keep its id first, `create` returns the `queued` task at once, and `wait` polls it until it ends: `task = await client.tasks.create(...)`, then `await client.tasks.wait(task.id)`.
-
-`MossInferenceSync` makes the same `tasks` calls without an event loop, and each returns its result. It takes the arguments of `MossInference`, and runs the calls on an event loop in a daemon thread of its own, which `close()` or the end of `with` stops after it cancels the calls under way, and which never holds up the interpreter's exit:
-
-```python
-from moss import MossInferenceSync
-
-with MossInferenceSync("your-project-id", "your-project-key") as client:
-    done = client.tasks.run(goal="Find the opening hours of the city library.", environment={"type": "browser"})
-    for file in client.tasks.files.list(done.id).data:
-        content = client.tasks.files.content(done.id, file.path)
-        print(file.path, content.content_type, len(content.data))
-```
-
-- Only the arguments you pass are sent. The gateway picks the `model`, `effort` and limits you leave out, and refuses a field it does not know. `model` is a name of the Moss catalog, sent as is, and `extra_body` adds body fields.
-- With `output_schema` the gateway checks the answer, and `verification.passed` is `False`, with `problems`, when it does not match. `result` comes back either way. `Task[T]` types `result.output` as `T`, such as a `TypedDict`, and the SDK does not check it.
-- `usage` holds the model calls, tokens and `cost_usd`, and its `raw` every field the gateway sent, such as `browser_minutes`. A task's `raw` is the whole task as it came.
-- `run` and `wait` return a `failed` task too, so read `status` and `error`. Their `timeout` limits the wait, in seconds, and is off by default. Past it, they raise `InferenceError` with type `timeout` and the task goes on, so wait again or cancel it. They poll every `poll_interval` seconds, 2 by default. `run` checks both before it creates the task. Once the task exists, their errors carry its `task_id`, so a task that `run` created can still be read or cancelled.
-- `cancel` stops a queued task at once. A running task comes back with `cancel_requested=True` and ends `cancelled` soon after.
-- `trace` returns the agent's step-by-step record once `trace_available` is true, and raises `not_found_error` before. `files.list` lists the screenshots and output files once the task ends, and `files.content` returns a `TaskFileContent` with the bytes in `data` and the `content_type`. The SDK never opens or renders a file. The gateway removes the trace and files at the task's `files_expire_at`, 7 days after it ends.
-- Each call takes `timeout`, `idle_timeout`, `max_retries` and `extra_headers`, as `responses.create` does. `create` and `run` also take `api_key`, and send only that call's key as `X-Moss-Provider-Key`, for the task's model calls; see the pricing docs. Tasks never use the client's `api_key`, and the other calls never send a key. All of them retry as `responses.create` does. `create` sends an `Idempotency-Key`, a new one each call or the one in that call's `extra_headers`, and the same one on every retry. The gateway answers a repeated key with the same body, within 24 hours, with the task it created, so a retried create never starts a second task. To retry a create yourself, pass your own key. A key in `default_headers` is not used.
-- With `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` set, `inference.tasks` makes the same calls on a client built from them.
-
-| `status` | `type` | `code` | When |
-| --- | --- | --- | --- |
-| 400 | `invalid_request_error` | `invalid_request_error` | A field or value the gateway refuses |
-| 400 | `invalid_request_error` | `model_not_found` | A model the gateway does not serve |
-| 403 | `permission_error` | `tasks_not_enabled` | Tasks are not enabled for the project |
-| 404 | `not_found_error` | `not_found_error` | No such task in the project, no trace yet, or no such file |
-| 429 | `rate_limit_error` | `too_many_queued_tasks` | Too many queued tasks; retry after `retry_after` |
-| 409 | `invalid_request_error` | `task_not_finished` | The files of a task that has not ended |
-| 410 | `invalid_request_error` | `files_expired` | The trace or files after `files_expire_at` |
-| 422 | `invalid_request_error` | `idempotency_key_reused` | A create's key was sent before with another body |
-| 503 | `server_error` | `server_error` | Tasks are not enabled on the gateway |
-| 503 | `server_error` | `tasks_unavailable` | Tasks cannot run now; a create retries after `retry_after` |
-
 ## Telemetry
 
-The SDK always sends usage telemetry to the Moss cloud, and there is no option
-to turn it off. It sends event types, your project id, index names, query and
-document counts, query latencies, SDK and model versions, and a device id, which
-is a random UUID stored on the device. Telemetry never includes query text,
-document text, metadata, embeddings or file paths. Document text and embeddings
-leave the device only when you create, add to or push an index in the cloud.
+We use telemetry to measure how Moss is used and to improve performance. It is
+always on, and it does not include query text, document text, metadata,
+embeddings or file paths. Your documents are uploaded to Moss when you create a
+cloud index, add documents to it or push a session.
 
-See [Telemetry](https://docs.moss.dev/docs/reference/telemetry) for every field and when it is sent.
+See [Telemetry](https://docs.moss.dev/docs/reference/telemetry) for what is sent and when.
 
 ## 📄 License
 

@@ -25,11 +25,19 @@ export type ISODate = string;
  *
  * - **`"moss-litelm"`**: Smallest built-in model, available to entitled organizations.
  *
+ * - **`"moss-minilm-pt"`**: Portuguese INT8 built-in model (384 dimensions),
+ *   enabled by default for all organizations.
+ *
  * - **`"custom"`**: Use this when providing pre-computed embeddings from external sources.
  *   No embedding model is loaded. All documents must include embeddings, and all queries
  *   must provide embeddings via QueryOptions.embedding.
  */
-export type MossModel = "moss-minilm" | "moss-mediumlm" | "moss-litelm" | "custom";
+export type MossModel =
+  | "moss-minilm"
+  | "moss-mediumlm"
+  | "moss-litelm"
+  | "moss-minilm-pt"
+  | "custom";
 
 /** Exact immutable publisher identity required for local foundation models. */
 export interface ModelArtifactIdentity {
@@ -354,7 +362,7 @@ export interface CreateIndexFromFilesOptions {
    * Embedding model to use. Defaults to "moss-minilm".
    * "custom" is not supported — the parse pipeline generates embeddings server-side.
    */
-  modelId?: "moss-minilm" | "moss-mediumlm";
+  modelId?: "moss-minilm" | "moss-mediumlm" | "moss-minilm-pt";
 
   /**
    * Extraction controls, including OCR mode. Omit for server defaults.
@@ -567,7 +575,7 @@ export interface CreateWebSourceOptions {
   respectRobots?: boolean;
   parseDocuments?: boolean;
   refreshCadence?: "daily" | "weekly";
-  modelId?: "moss-minilm" | "moss-mediumlm";
+  modelId?: "moss-minilm" | "moss-mediumlm" | "moss-minilm-pt";
 }
 
 export interface UpdateWebSourceOptions {
