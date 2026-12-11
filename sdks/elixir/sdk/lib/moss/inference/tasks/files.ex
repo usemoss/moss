@@ -16,11 +16,14 @@ defmodule Moss.Inference.Tasks.Files do
   a task's trace and files 7 days after it finishes, at the task's `files_expire_at`,
   and from then on returns an error with status 410 and code `"files_expired"`.
   """
+  @replacement "Use the tasks API of the Moss Python, Node.js, Android or Swift SDK."
+  @moduledoc deprecated: @replacement
 
   alias Moss.Inference.{Error, Tasks}
   alias Moss.Inference.Task.{FileContent, FileList}
 
   @doc "Lists the files of a task, each with the `path` that `content/4` takes."
+  @deprecated @replacement
   @spec list(Moss.Inference.t(), String.t(), keyword()) ::
           {:ok, FileList.t()} | {:error, Error.t()}
   def list(client, task_id, opts \\ []) do
@@ -35,6 +38,7 @@ defmodule Moss.Inference.Tasks.Files do
 
   A path with an empty, `.` or `..` part returns an `invalid_request_error` before any request.
   """
+  @deprecated @replacement
   @spec content(Moss.Inference.t(), String.t(), String.t(), keyword()) ::
           {:ok, FileContent.t()} | {:error, Error.t()}
   def content(client, task_id, path, opts \\ []) do

@@ -131,10 +131,11 @@ defmodule Moss.IndexManager do
     - `:polling_interval` (integer seconds, default 600, minimum 1; 0 uses
       the default)
 
-  Returns `{:ok, Moss.LoadIndexesResult.t()}`.
+  Returns `{:ok, Moss.LoadIndexesResult.t()}`, or `{:error, reason}` for names
+  or options that are not a list of strings, a boolean and an integer.
   """
   @spec load_indexes(GenServer.server(), [String.t()], keyword()) ::
-          {:ok, Moss.LoadIndexesResult.t()}
+          {:ok, Moss.LoadIndexesResult.t()} | {:error, Moss.Error.t()}
   def load_indexes(pid, index_names, opts \\ []) do
     auto_refresh = Keyword.get(opts, :auto_refresh, false)
     polling_interval = Keyword.get(opts, :polling_interval, 600)
@@ -142,7 +143,7 @@ defmodule Moss.IndexManager do
   end
 
   @doc "Bulk-unload indexes from memory. Idempotent for names that are not loaded."
-  @spec unload_indexes(GenServer.server(), [String.t()]) :: :ok
+  @spec unload_indexes(GenServer.server(), [String.t()]) :: :ok | {:error, Moss.Error.t()}
   def unload_indexes(pid, index_names) do
     GenServer.call(pid, {:unload_indexes, index_names}, :infinity)
   end
@@ -280,9 +281,13 @@ defmodule Moss.IndexManager do
   end
 
   def handle_call({:load_indexes, index_names, auto_refresh, polling_interval}, _from, state) do
-    {:reply,
-     {:ok, Nif.manager_load_indexes(state.ref, index_names, auto_refresh, polling_interval)},
-     state}
+    reply =
+      case Nif.manager_load_indexes(state.ref, index_names, auto_refresh, polling_interval) do
+        %Moss.LoadIndexesResult{} = result -> {:ok, result}
+        {:error, _} = error -> error
+      end
+
+    {:reply, reply, state}
   end
 
   def handle_call({:unload_indexes, index_names}, _from, state) do
