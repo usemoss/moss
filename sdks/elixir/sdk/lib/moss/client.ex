@@ -275,15 +275,17 @@ defmodule Moss.Client do
     - `:polling_interval` (integer seconds, default 600, minimum 1; 0 uses
       the default)
 
-  Returns `{:ok, %Moss.LoadIndexesResult{loaded: [...], failed: %{name => reason}}}`.
+  Returns `{:ok, %Moss.LoadIndexesResult{loaded: [...], failed: %{name => reason}}}`,
+  or `{:error, reason}` when `names` is not a list of strings.
   """
-  @spec load_indexes(t(), [String.t()], keyword()) :: {:ok, Moss.LoadIndexesResult.t()}
+  @spec load_indexes(t(), [String.t()], keyword()) ::
+          {:ok, Moss.LoadIndexesResult.t()} | {:error, Moss.Error.t()}
   def load_indexes(%__MODULE__{manager_pid: pid}, names, opts \\ []) do
     Moss.IndexManager.load_indexes(pid, names, opts)
   end
 
   @doc "Bulk-unload indexes. Idempotent for names that are not loaded."
-  @spec unload_indexes(t(), [String.t()]) :: :ok
+  @spec unload_indexes(t(), [String.t()]) :: :ok | {:error, Moss.Error.t()}
   def unload_indexes(%__MODULE__{manager_pid: pid}, names) do
     Moss.IndexManager.unload_indexes(pid, names)
   end
@@ -354,10 +356,14 @@ defmodule Moss.Client do
   @doc """
   Create or resume a local session index.
 
-  If a cloud index with `index_name` already exists, it is silently loaded
-  into the session, and the session takes its model, even when the index has no
-  documents. If not, the session starts empty. An explicit `:model_id` that the
-  existing index does not use returns `{:error, %Moss.Error{code: :invalid_argument}}`.
+  If a cloud index with `index_name` already exists, it is loaded into the
+  session, and the session takes its model, even when the index has no documents.
+  If no index has that name, or the cloud cannot address the name, the session
+  starts empty. Any other failed load, such as no network or an index that does
+  not decode, returns `{:error, reason}` and leaves no session process, so no
+  `Moss.Session.push_index/1` can replace the index with an empty session's documents.
+  An explicit `:model_id` that the existing index does not use returns
+  `{:error, %Moss.Error{code: :invalid_argument}}`.
 
   With `auto_load_on_init: false` the session skips that load and starts empty
   with `:model_id`, so `Moss.Session.load_from_disk/3` can restore it with no index
@@ -398,15 +404,16 @@ defmodule Moss.Client do
              )
            ) do
       Process.link(pid)
-      if auto_load_on_init, do: load_existing_index(pid, index_name)
-      loaded_model_id = Moss.Session.model_id(pid)
 
-      with :ok <- check_loaded_model(index_name, requested_model_id, loaded_model_id),
+      with :ok <- maybe_load_existing_index(pid, index_name, auto_load_on_init),
+           loaded_model_id = Moss.Session.model_id(pid),
+           :ok <- check_loaded_model(index_name, requested_model_id, loaded_model_id),
            :ok <- maybe_warm_session_model(pid, loaded_model_id) do
         {:ok, pid}
       else
         {:error, reason} ->
-          if Process.alive?(pid), do: GenServer.stop(pid)
+          Process.unlink(pid)
+          Moss.Session.close(pid)
           {:error, reason}
       end
     end
@@ -469,18 +476,13 @@ defmodule Moss.Client do
     dir
   end
 
-  # Errors are logged and ignored, since the index may not exist yet.
-  defp load_existing_index(pid, index_name) do
-    case Moss.Session.load_index(pid, index_name) do
-      {:ok, _doc_count} ->
-        :ok
-
-      {:error, reason} ->
-        require Logger
-
-        Logger.warning(
-          "Could not load existing index '#{index_name}' — starting fresh. Reason: #{reason}"
-        )
+  # The core loads a missing index as zero documents, and a name the cloud cannot
+  # address has no index to load. Any other failed load fails the open.
+  defp maybe_load_existing_index(pid, index_name, auto_load_on_init) do
+    if auto_load_on_init && MossCore.Nif.is_valid_index_name(index_name) do
+      with {:ok, _doc_count} <- Moss.Session.load_index(pid, index_name), do: :ok
+    else
+      :ok
     end
   end
 
@@ -499,7 +501,7 @@ defmodule Moss.Client do
   end
 
   defp maybe_warm_session_model(pid, model_id) do
-    if model_id in ["moss-minilm", "moss-mediumlm"] do
+    if model_id in ["moss-minilm", "moss-mediumlm", "moss-minilm-pt"] do
       case Moss.Session.load_model(pid) do
         {:ok, :ok} -> :ok
         {:error, reason} -> {:error, reason}

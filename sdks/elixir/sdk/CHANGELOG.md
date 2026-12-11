@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-10
+
+### Added
+
+- `moss-minilm-pt`, a built-in model for Brazilian and European Portuguese with 384-dimension embeddings, available to every organization. Pass it as the `model_id` of a new index, and query its indexes like those of the other built-in models. A session on one of its indexes loads the model when it opens, as for `moss-minilm` and `moss-mediumlm`.
+
+### Changed
+
+- **Breaking change:** `Moss.Client.session/3` returns `{:error, reason}` when the load of the cloud index of the same name fails, for example `%Moss.Error{code: :network}` when Moss cannot be reached or `:deserialization` when the index does not decode, and leaves no session process. It used to log a warning and return an empty session, which a later `Moss.Session.push_index/1` could push over the cloud index. An index that does not exist yet, or a name the cloud cannot address, still opens an empty session, and `auto_load_on_init: false` skips the load.
+- A text query with `alpha` above 0 on an older index that uses a Moss model but has no model identity returns `{:error, %Moss.Error{code: :invalid_argument}}` with the message "This index cannot embed text queries until it is refreshed. Refresh it in the Moss portal, pass a query embedding, or use alpha 0 for keyword-only search." The code is the same as before, and the message still contains "cannot embed text queries" and "alpha 0". An index that holds your own vectors keeps its message.
+
+### Deprecated
+
+- `Moss.Inference.Tasks` and `Moss.Inference.Tasks.Files`. Use the tasks API of the Moss Python, Node.js, Android or Swift SDK. Every function works as before, and the compiler warns where one is called, which fails a build that runs `mix compile --warnings-as-errors`. `Moss.Inference.Responses` stays supported.
+
+### Fixed
+
+- An argument the native code cannot decode, such as `top_k: -1`, `alpha: "high"`, an embedding with `nil` in it, or a query or document text that is not valid UTF-8, returns `{:error, %Moss.Error{code: :invalid_argument}}` with a message that names it. It used to raise in the process that ran the call, so a client's index manager stopped and unloaded every index, and a session stopped and lost the documents it had not pushed. `Moss.Session.delete_docs/2`, `Moss.Session.get_docs/2`, `Moss.Client.load_indexes/3` and `Moss.Client.unload_indexes/2` can return that error too, `Moss.Client.has_index/2` returns false for a name that is not a string, and the cloud calls such as `Moss.Client.get_index/2` return the error instead of raising.
+- A metadata filter nests at most 32 levels of `$and` and `$or`. A deeper one returns `{:error, %Moss.Error{code: :invalid_argument}}`, where a deeply nested filter used to overflow the native stack and stop the node.
+- A `Moss.Client` or session whose project key Moss rejects no longer exchanges the key again on every telemetry flush, every 3 seconds, while it has usage to report. It tries the key again after about a minute, and after each further rejection in a row it waits twice as long, up to an hour. Until then a call that needs the key returns `{:error, %Moss.Error{code: :unauthorized}}` at once, without contacting Moss. `load_index/3`, `load_indexes/3` and opening a session still try the key, at most once every 10 seconds. A token ends the wait. Clients in one node with the same key wait together, and a client with another key, or a restarted node, tries at once.
+- Telemetry that Moss refuses, for a revoked license or a token it no longer accepts, is no longer posted again every 3 seconds. A refused token is replaced once, and then the client waits from about a minute up to an hour between posts. After a license returns, queries work again once a client's telemetry is accepted.
+
 ## [1.15.0] - 2026-11-23
 
 ### Added
