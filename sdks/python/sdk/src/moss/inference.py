@@ -36,7 +36,7 @@ from typing import (
     TypeVar,
     overload,
 )
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 import httpx
 
@@ -54,6 +54,9 @@ _ENV = ("MOSS_PROJECT_ID", "MOSS_PROJECT_KEY", "MOSS_INFERENCE_URL")
 _TOKEN = re.compile(r"[-!#$%&'*+.^_`|~0-9A-Za-z]+")
 _URL_TEXT = re.compile(r"[!-~]+")
 _HOST = re.compile(r"[a-z0-9_.~-]+")
+_AGENT = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
+_AGENT_HEADERS = ("X-Moss-Agent", "X-Moss-Agent-Version")
+_AGENT_VERSION = re.compile(r"live|draft|[1-9][0-9]{0,8}")
 _BAD_URL = (
     "MOSS_INFERENCE_URL must be an http or https URL with a host, "
     "and no user info, query or fragment"
@@ -353,6 +356,19 @@ class TaskLimitsParam(TypedDict, total=False):
     max_cost_usd: float
 
 
+class _Script(TypedDict):
+    id: str
+
+
+class TaskScriptParam(_Script, total=False):
+    """The stored script a task runs before its agent, by the `id` that `scripts.create`
+    gave. `retries` is how many times a failing script runs again, 2 when
+    left out, and `env` the environment variables the script reads its inputs from."""
+
+    retries: int
+    env: Mapping[str, str]
+
+
 @dataclass(frozen=True, kw_only=True)
 class TaskResult(Generic[_Output]):
     """The agent's answer. `output` is the JSON object that `output_schema` asked for."""
@@ -393,6 +409,17 @@ class TaskError:
 
 
 @dataclass(frozen=True, kw_only=True)
+class TaskScript:
+    """The script of a task. `ran_by` is `script` when the script reached the goal
+    and `agent` when the agent took over, and `updated` says whether the agent's
+    corrected script replaced the stored one."""
+
+    id: str = ""
+    ran_by: str | None = None
+    updated: bool = False
+
+
+@dataclass(frozen=True, kw_only=True)
 class Task(Generic[_Output]):
     """A browser task. `Task[T]` types `result.output` as T, such as a TypedDict.
 
@@ -405,11 +432,20 @@ class Task(Generic[_Output]):
         limits: The limits it runs with, the gateway's own where the request left one out.
         result: The answer once it ends. A failed or cancelled task can have one too.
         error: Why it failed, else None.
+        script: The script it ran first, for a task created with `script`, else None.
         trace_available: Whether `tasks.trace` has the agent's record.
         live_url: A link to watch the browser while it runs, with `live_view`.
         cancel_requested: Whether a cancel waits for the running task to stop.
         created_at: When it was queued, as ISO 8601 text, like `started_at` and `finished_at`.
         files_expire_at: When the gateway removes the trace and files, 7 days after it ends.
+            None for a task with `zero_data_retention`, which has none.
+        zero_data_retention: Whether the task was created with `zero_data_retention`.
+        content_expires_at: When the gateway blanks the content of a task with
+            `zero_data_retention`, about an hour after it ends. None before it ends.
+        content_deleted_at: When the gateway blanked the content. None while the content
+            is there. Blanked, `goal` is empty, `output_schema`, `metadata`, `result` and
+            `verification` are None, `error` keeps its `code` with an empty `message`,
+            and the id, status, times, model, limits and usage stay.
     """
 
     id: str = ""
@@ -433,7 +469,57 @@ class Task(Generic[_Output]):
     started_at: str | None = None
     finished_at: str | None = None
     files_expire_at: str | None = None
+    zero_data_retention: bool = False
+    content_expires_at: str | None = None
+    content_deleted_at: str | None = None
+    script: TaskScript | None = None
     raw: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
+
+
+@dataclass(frozen=True, kw_only=True)
+class Script:
+    """A stored Playwright script that a task can run before its agent.
+
+    `raw` is the script as it came, for the fields these types leave out.
+
+    Attributes:
+        id: The ID of the script, such as `scr_...`.
+        name: The name it was created with.
+        language: `python` or `node`, which the gateway reads from the source.
+        version: 1 for a new script, and one more after each update.
+        source: The source, which `retrieve` returns, else None.
+        previous_source: The source before the last update, which `retrieve` returns.
+        updated_by_task: The ID of the task whose agent last rewrote it, else None.
+    """
+
+    id: str = ""
+    name: str = ""
+    language: str = ""
+    version: int = 0
+    source: str | None = None
+    previous_source: str | None = None
+    updated_by_task: str | None = None
+    raw: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ScriptList:
+    """A page of a project's scripts, newest first, each without its source.
+
+    Attributes:
+        data: The scripts of the page.
+        first_id: The ID of the first script of the page, or None when it is empty.
+        last_id: The ID of the last one, which is the `after` of the next page.
+        has_more: True when more scripts follow the page.
+        total: The number of the project's scripts, across all pages.
+    """
+
+    object: str = "list"
+    data: list[Script] = field(default_factory=list)
+    first_id: str | None = None
+    last_id: str | None = None
+    has_more: bool = False
+    total: int = 0
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -673,10 +759,12 @@ class MossInference:
         idle_timeout: The limit of each wait for data or a free connection, 120 if None.
         max_retries: The retries of a call that fails before its reply, 2 by default.
         default_headers: Headers for every call, under the headers the SDK sets.
+            An `Idempotency-Key` here is left out.
 
     Attributes:
         responses: The Responses API, called as `client.responses.create(...)`.
         tasks: The Tasks API, called as `client.tasks.create(...)`.
+        scripts: The stored scripts of tasks, called as `client.scripts.create(...)`.
     """
 
     def __init__(
@@ -700,6 +788,7 @@ class MossInference:
         self._state: tuple[asyncio.AbstractEventLoop, httpx.AsyncClient] | None = None
         self.responses: _Responses = _Responses(self)
         self.tasks: _Tasks = _Tasks(self)
+        self.scripts: _Scripts = _Scripts(self)
 
     async def close(self) -> None:
         """Close the connection pool. A later call opens a new one.
@@ -727,11 +816,28 @@ class MossInference:
             self._state = state
         return state[1]
 
+    def _merge(
+        self, headers: Mapping[str, str | None], extra_headers: Mapping[str, str] | None
+    ) -> httpx.Headers:
+        """`headers` over `extra_headers` over the client's, a None removing that header.
+        The caller's `Idempotency-Key` is left out, since only a task create sends one.
+        """
+        merged = self._default_headers.copy()
+        merged.update(_header_map(extra_headers))
+        merged.pop("Idempotency-Key", None)
+        for name, value in headers.items():
+            if value is None:
+                merged.pop(name, None)
+            else:
+                merged[name] = value
+        merged["Authorization"] = self._authorization
+        return merged
+
     async def _send(
         self,
         method: str,
         path: str,
-        headers: dict[str, str],
+        headers: Mapping[str, str | None],
         extra_headers: Mapping[str, str] | None,
         content: bytes | None,
         deadline: float | None,
@@ -741,14 +847,13 @@ class MossInference:
         statuses: frozenset[int] = _RETRY_STATUSES,
     ) -> httpx.Response:
         """Send a call to `path` under the base URL, with `headers` over `extra_headers`
-        over the client's, and return its successful response, open on its body.
+        over the client's, a None in `headers` removing that header, and return its
+        successful response, open on its body.
         A failure before the reply starts sends it again, up to `retries` times.
         A `create` carries the `Idempotency-Key` of `extra_headers`, else a new one,
-        and the same on every attempt. A key among the client's headers is not used.
+        and the same on every attempt. No other call carries one.
         """
-        merged = self._default_headers.copy()
-        merged.update(_header_map(extra_headers))
-        merged.update({**headers, "Authorization": self._authorization})
+        merged = self._merge(headers, extra_headers)
         if create:
             key = _header_map(extra_headers).get("idempotency-key")
             merged["Idempotency-Key"] = key or str(uuid.uuid4())
@@ -802,7 +907,8 @@ class MossInference:
         api_key: str | None = None,
     ) -> httpx.Response:
         """Make a Tasks API call and return its response, read to its end.
-        Only a create has a `body`, and only a create sends an `api_key`."""
+        Only a create and a script update have a `body`, and only a task create
+        sends an `api_key`."""
         timeout = _limit("timeout", timeout, self._timeout)
         idle_timeout = _limit("idle_timeout", idle_timeout, self._idle_timeout)
         retries = self._max_retries if max_retries is None else _retries(max_retries)
@@ -823,7 +929,7 @@ class MossInference:
             deadline,
             idle_timeout,
             retries,
-            create=body is not None,
+            create=path == "/tasks",
             statuses=_TASK_RETRY_STATUSES,
         )
         try:
@@ -854,6 +960,8 @@ class _Responses:
         indexes: Sequence[str] | None = None,
         retrieve: bool = True,
         cache: bool = True,
+        agent: str | None = None,
+        agent_version: str | int | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
         idle_timeout: float | None = None,
@@ -878,6 +986,8 @@ class _Responses:
         indexes: Sequence[str] | None = None,
         retrieve: bool = True,
         cache: bool = True,
+        agent: str | None = None,
+        agent_version: str | int | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
         idle_timeout: float | None = None,
@@ -902,6 +1012,8 @@ class _Responses:
         indexes: Sequence[str] | None = None,
         retrieve: bool = True,
         cache: bool = True,
+        agent: str | None = None,
+        agent_version: str | int | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
         idle_timeout: float | None = None,
@@ -925,6 +1037,8 @@ class _Responses:
         indexes: Sequence[str] | None = None,
         retrieve: bool = True,
         cache: bool = True,
+        agent: str | None = None,
+        agent_version: str | int | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
         idle_timeout: float | None = None,
@@ -948,10 +1062,16 @@ class _Responses:
             tool_choice: `none`, `auto`, `required`, or a dict naming a function.
             parallel_tool_calls: Whether the model can call more than one tool at once.
             max_output_tokens: The most tokens the response can have.
-            indexes: The indexes to search, none when empty. Left out,
-                Moss searches those in an `X-Moss-Indexes` header, else none.
+            indexes: The indexes to search, none when empty. Left out, Moss searches
+                those in an `X-Moss-Indexes` header, else those of `agent`, none if
+                the agent has none, and without an agent the project's default indexes.
             retrieve: False skips the search.
             cache: False always asks the model, never Moss's reply cache.
+            agent: The name of a saved agent, sent as `X-Moss-Agent`. The agent
+                supplies the model, instructions, tools and indexes, and a `model`
+                of `moss` defers to it. Not with a `prompt`.
+            agent_version: `live`, `draft` or a version number of `agent`,
+                sent as `X-Moss-Agent-Version`. It needs `agent`.
             api_key: Your vendor model key for this call, in place of the client's.
             timeout: The seconds the whole call can last, stream included.
             idle_timeout: The seconds each wait for data or a free connection can last.
@@ -970,11 +1090,16 @@ class _Responses:
         for name in _CLIENT_ARGUMENTS:
             if name in kwargs:
                 raise _invalid(f"Pass {name} to MossInference, not to create")
+        if "agentVersion" in kwargs:
+            raise _invalid("Pass the agent version as agent_version, not agentVersion")
         api_key = client._api_key if api_key is None else _provider_key(api_key)
         timeout = _limit("timeout", timeout, client._timeout)
         idle_timeout = _limit("idle_timeout", idle_timeout, client._idle_timeout)
         retries = client._max_retries if max_retries is None else _retries(max_retries)
-        headers = _call_headers(indexes, retrieve, cache, api_key)
+        headers: dict[str, str | None] = {
+            **_call_headers(indexes, retrieve, cache, api_key),
+            **_agent_headers(agent, agent_version),
+        }
         typed: dict[str, Any] = {"instructions": instructions, "tools": tools}
         typed.update(tool_choice=tool_choice, parallel_tool_calls=parallel_tool_calls)
         typed["max_output_tokens"] = max_output_tokens
@@ -986,6 +1111,13 @@ class _Responses:
             **(extra_body or {}),
             "stream": True,
         }
+        if body.get("prompt") is not None:
+            # The gateway refuses a prompt next to an agent header, from any source.
+            sent = client._merge(headers, extra_headers)
+            if any(sent.get(name, "").strip() for name in _AGENT_HEADERS):
+                raise _invalid(
+                    "Name the agent in prompt or in the X-Moss-Agent headers, not both"
+                )
         content = _json(body).encode()
         loop = asyncio.get_running_loop()
         deadline = None if timeout is None else loop.time() + timeout
@@ -1021,13 +1153,15 @@ class _Tasks:
     async def create(
         self,
         *,
-        goal: str,
+        goal: str | None = None,
         environment: TaskEnvironmentParam,
         output_schema: Mapping[str, Any] | None = None,
         limits: TaskLimitsParam | None = None,
         model: str | None = None,
         effort: Literal["low", "medium", "high"] | None = None,
         metadata: Mapping[str, Any] | None = None,
+        zero_data_retention: bool | None = None,
+        script: TaskScriptParam | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
         idle_timeout: float | None = None,
@@ -1047,7 +1181,8 @@ class _Tasks:
         calls; see the pricing docs. The client's `api_key` is never used for tasks.
 
         Args:
-            goal: What the agent should do, in plain words.
+            goal: What the agent should do, in plain words. Pass `goal` or
+                `script`, not both.
             environment: Where it runs, `{"type": "browser"}` with an optional
                 `start_url` and `live_view`.
             output_schema: A JSON Schema for `result.output`, checked by the gateway.
@@ -1055,6 +1190,15 @@ class _Tasks:
             model: A model name of the Moss catalog.
             effort: `low`, `medium` or `high`.
             metadata: Your own data, sent back with the task.
+            zero_data_retention: True keeps the task's content only while it runs and
+                for about an hour after it ends, so `wait` or `retrieve` can collect the
+                answer, and stores no trace, screenshots or files. Then the gateway blanks
+                the content; see `Task.content_deleted_at`. Only an organization on the
+                enterprise plan may ask: elsewhere the create raises a 400
+                `zero_data_retention_not_enabled`, while False or None is fine anywhere.
+            script: A stored script to run before the agent, as `{"id": script.id}`
+                with an optional `retries` and `env`. The agent takes over when the
+                script keeps failing; see `Task.script`.
             api_key: Your vendor model key for this task. The client's is never used.
             timeout: The seconds the call can last.
             idle_timeout: The seconds each wait for data or a free connection can last.
@@ -1068,6 +1212,7 @@ class _Tasks:
         given: dict[str, Any] = {"goal": goal, "environment": environment}
         given.update(output_schema=output_schema, limits=limits, model=model)
         given.update(effort=effort, metadata=metadata)
+        given.update(zero_data_retention=zero_data_retention, script=script)
         body = {name: value for name, value in given.items() if value is not None}
         body.update(extra_body or {})
         client = self._client or _from_env()
@@ -1163,13 +1308,15 @@ class _Tasks:
     async def run(
         self,
         *,
-        goal: str,
+        goal: str | None = None,
         environment: TaskEnvironmentParam,
         output_schema: Mapping[str, Any] | None = None,
         limits: TaskLimitsParam | None = None,
         model: str | None = None,
         effort: Literal["low", "medium", "high"] | None = None,
         metadata: Mapping[str, Any] | None = None,
+        zero_data_retention: bool | None = None,
+        script: TaskScriptParam | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
         poll_interval: float = _POLL_INTERVAL,
@@ -1197,6 +1344,8 @@ class _Tasks:
             model=model,
             effort=effort,
             metadata=metadata,
+            zero_data_retention=zero_data_retention,
+            script=script,
             api_key=api_key,
             idle_timeout=idle_timeout,
             max_retries=max_retries,
@@ -1258,6 +1407,8 @@ class _Tasks:
         """The agent's step-by-step record, the JSON the gateway sent.
         It raises `InferenceError` with `not_found_error` until `trace_available` is True,
         and with `files_expired` after `files_expire_at`, 7 days after the task ends.
+        A task created with `zero_data_retention` has no trace: it raises a 410
+        `zero_data_retention`.
         """
         client = self._client or _from_env()
         reply = await client._task(
@@ -1288,6 +1439,8 @@ class _TaskFiles:
     ) -> TaskFileList:
         """The files of a task once it ends, each with the `path` that `content` takes.
         Before, it raises `task_not_finished`, and after `files_expire_at` `files_expired`.
+        A task created with `zero_data_retention` has none: it raises a 410
+        `zero_data_retention`, as `content` does.
         """
         client = self._client or _from_env()
         reply = await client._task(
@@ -1330,6 +1483,141 @@ class _TaskFiles:
         return TaskFileContent(data=reply.content, content_type=kind)
 
 
+class _Scripts:
+    """The stored Playwright scripts that tasks run before their agent.
+
+    `create` stores one, `list` pages through them, `retrieve` reads one with its
+    source, and `update` replaces its source. Pass its id as the `script` of `tasks.create` or `tasks.run`.
+    The calls take `timeout`, `idle_timeout`, `max_retries` and `extra_headers`
+    as the `tasks` calls do, and a failed one raises `InferenceError`.
+    """
+
+    def __init__(self, client: MossInference | None) -> None:
+        self._client = client
+
+    async def create(
+        self,
+        *,
+        name: str,
+        source: str,
+        timeout: float | None = None,
+        idle_timeout: float | None = None,
+        max_retries: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> Script:
+        """Store a script, which comes back with its `id` and `version` 1.
+
+        Args:
+            name: A name for the script.
+            source: The source of one Playwright file, in Python, JavaScript or
+                TypeScript. The gateway reads the language from it.
+            timeout: The seconds the call can last.
+            idle_timeout: The seconds each wait for data or a free connection can last.
+            max_retries: The retries of this call, in place of the client's.
+            extra_headers: Headers over `default_headers`, under the SDK's own.
+
+        Returns:
+            The new script.
+        """
+        client = self._client or _from_env()
+        reply = await client._task(
+            "POST",
+            "/tasks/scripts",
+            body={"name": name, "source": source},
+            timeout=timeout,
+            idle_timeout=idle_timeout,
+            max_retries=max_retries,
+            extra_headers=extra_headers,
+        )
+        return _parse_script(_reply_object(reply))
+
+    async def list(
+        self,
+        *,
+        limit: int | None = None,
+        after: str | None = None,
+        timeout: float | None = None,
+        idle_timeout: float | None = None,
+        max_retries: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> ScriptList:
+        """A page of the project's scripts, newest first, each without its source.
+
+        Args:
+            limit: The scripts of a page, 1 to 100, and 20 when left out.
+            after: The `last_id` of the page before, for the page that follows it.
+            timeout: The seconds the call can last.
+            idle_timeout: The seconds each wait for data or a free connection can last.
+            max_retries: The retries of this call, in place of the client's.
+            extra_headers: Headers over `default_headers`, under the SDK's own.
+
+        Returns:
+            The page, whose `has_more` says whether another follows.
+        """
+        client = self._client or _from_env()
+        query = _known({"limit": limit, "after": after}, "limit", "after")
+        reply = await client._task(
+            "GET",
+            "/tasks/scripts" + ("?" + urlencode(query) if query else ""),
+            timeout=timeout,
+            idle_timeout=idle_timeout,
+            max_retries=max_retries,
+            extra_headers=extra_headers,
+        )
+        data = _reply_object(reply)
+        items = [item for item in _list(data.get("data")) if isinstance(item, dict)]
+        names = ("object", "first_id", "last_id", "has_more", "total")
+        return ScriptList(
+            **_known(data, *names), data=[_parse_script(item) for item in items]
+        )
+
+    async def retrieve(
+        self,
+        script_id: str,
+        *,
+        timeout: float | None = None,
+        idle_timeout: float | None = None,
+        max_retries: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> Script:
+        """The script with `script_id`, with its `source` and `previous_source`."""
+        client = self._client or _from_env()
+        reply = await client._task(
+            "GET",
+            _script_path(script_id),
+            timeout=timeout,
+            idle_timeout=idle_timeout,
+            max_retries=max_retries,
+            extra_headers=extra_headers,
+        )
+        return _parse_script(_reply_object(reply))
+
+    async def update(
+        self,
+        script_id: str,
+        *,
+        source: str,
+        timeout: float | None = None,
+        idle_timeout: float | None = None,
+        max_retries: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> Script:
+        """Replace the source of a script, which comes back with its `version` one higher.
+        The source it had becomes its `previous_source`, so sending that back reverts it.
+        """
+        client = self._client or _from_env()
+        reply = await client._task(
+            "POST",
+            _script_path(script_id),
+            body={"source": source},
+            timeout=timeout,
+            idle_timeout=idle_timeout,
+            max_retries=max_retries,
+            extra_headers=extra_headers,
+        )
+        return _parse_script(_reply_object(reply))
+
+
 responses: _Responses = _Responses(None)
 """`responses.create` on a client built from the environment,
 with the credentials of `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY`
@@ -1337,6 +1625,9 @@ and the base URL in `MOSS_INFERENCE_URL`, when it is set."""
 
 tasks: _Tasks = _Tasks(None)
 """`tasks` on a client built from the environment, as `responses` is."""
+
+scripts: _Scripts = _Scripts(None)
+"""`scripts` on a client built from the environment, as `responses` is."""
 
 _default: tuple[tuple[str, ...], MossInference] | None = None
 """The client of `responses`, with the environment it came from."""
@@ -1388,6 +1679,7 @@ class MossInferenceSync:
 
     Attributes:
         tasks: The Tasks API, called as `client.tasks.create(...)`.
+        scripts: The stored scripts of tasks, called as `client.scripts.create(...)`.
     """
 
     def __init__(
@@ -1413,6 +1705,7 @@ class MossInferenceSync:
         self._lock = threading.Lock()
         self._loop: tuple[asyncio.AbstractEventLoop, threading.Thread] | None = None
         self.tasks: _SyncTasks = _SyncTasks(self)
+        self.scripts: _SyncScripts = _SyncScripts(self)
         _SYNC_CLIENTS.add(self)
 
     def close(self) -> None:
@@ -1479,13 +1772,15 @@ class _SyncTasks:
     def create(
         self,
         *,
-        goal: str,
+        goal: str | None = None,
         environment: TaskEnvironmentParam,
         output_schema: Mapping[str, Any] | None = None,
         limits: TaskLimitsParam | None = None,
         model: str | None = None,
         effort: Literal["low", "medium", "high"] | None = None,
         metadata: Mapping[str, Any] | None = None,
+        zero_data_retention: bool | None = None,
+        script: TaskScriptParam | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
         idle_timeout: float | None = None,
@@ -1503,6 +1798,8 @@ class _SyncTasks:
             model=model,
             effort=effort,
             metadata=metadata,
+            zero_data_retention=zero_data_retention,
+            script=script,
             api_key=api_key,
             timeout=timeout,
             idle_timeout=idle_timeout,
@@ -1552,13 +1849,15 @@ class _SyncTasks:
     def run(
         self,
         *,
-        goal: str,
+        goal: str | None = None,
         environment: TaskEnvironmentParam,
         output_schema: Mapping[str, Any] | None = None,
         limits: TaskLimitsParam | None = None,
         model: str | None = None,
         effort: Literal["low", "medium", "high"] | None = None,
         metadata: Mapping[str, Any] | None = None,
+        zero_data_retention: bool | None = None,
+        script: TaskScriptParam | None = None,
         api_key: str | None = None,
         timeout: float | None = None,
         poll_interval: float = _POLL_INTERVAL,
@@ -1577,6 +1876,8 @@ class _SyncTasks:
             model=model,
             effort=effort,
             metadata=metadata,
+            zero_data_retention=zero_data_retention,
+            script=script,
             api_key=api_key,
             timeout=timeout,
             poll_interval=poll_interval,
@@ -1645,6 +1946,8 @@ class _SyncTaskFiles:
     ) -> TaskFileList:
         """The files of a task once it ends, each with the `path` that `content` takes.
         Before, it raises `task_not_finished`, and after `files_expire_at` `files_expired`.
+        A task created with `zero_data_retention` has none: it raises a 410
+        `zero_data_retention`, as `content` does.
         """
         return self._sync._run(
             self._tasks.list,
@@ -1670,6 +1973,96 @@ class _SyncTaskFiles:
             self._tasks.content,
             task_id=task_id,
             path=path,
+            timeout=timeout,
+            idle_timeout=idle_timeout,
+            max_retries=max_retries,
+            extra_headers=extra_headers,
+        )
+
+
+class _SyncScripts:
+    """The `scripts` of `MossInferenceSync`, whose calls block."""
+
+    def __init__(self, client: MossInferenceSync) -> None:
+        self._sync = client
+        self._scripts = client._client.scripts
+
+    def create(
+        self,
+        *,
+        name: str,
+        source: str,
+        timeout: float | None = None,
+        idle_timeout: float | None = None,
+        max_retries: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> Script:
+        """Store a script, as `MossInference.scripts.create` does."""
+        return self._sync._run(
+            self._scripts.create,
+            name=name,
+            source=source,
+            timeout=timeout,
+            idle_timeout=idle_timeout,
+            max_retries=max_retries,
+            extra_headers=extra_headers,
+        )
+
+    def list(
+        self,
+        *,
+        limit: int | None = None,
+        after: str | None = None,
+        timeout: float | None = None,
+        idle_timeout: float | None = None,
+        max_retries: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> ScriptList:
+        """A page of the project's scripts, as `MossInference.scripts.list` gives it."""
+        return self._sync._run(
+            self._scripts.list,
+            limit=limit,
+            after=after,
+            timeout=timeout,
+            idle_timeout=idle_timeout,
+            max_retries=max_retries,
+            extra_headers=extra_headers,
+        )
+
+    def retrieve(
+        self,
+        script_id: str,
+        *,
+        timeout: float | None = None,
+        idle_timeout: float | None = None,
+        max_retries: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> Script:
+        """The script with `script_id`, with its `source` and `previous_source`."""
+        return self._sync._run(
+            self._scripts.retrieve,
+            script_id=script_id,
+            timeout=timeout,
+            idle_timeout=idle_timeout,
+            max_retries=max_retries,
+            extra_headers=extra_headers,
+        )
+
+    def update(
+        self,
+        script_id: str,
+        *,
+        source: str,
+        timeout: float | None = None,
+        idle_timeout: float | None = None,
+        max_retries: int | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+    ) -> Script:
+        """Replace the source of a script, as `MossInference.scripts.update` does."""
+        return self._sync._run(
+            self._scripts.update,
+            script_id=script_id,
+            source=source,
             timeout=timeout,
             idle_timeout=idle_timeout,
             max_retries=max_retries,
@@ -1759,6 +2152,30 @@ def _call_headers(
         "X-Moss-Provider-Key": api_key,
     }
     return {name: value for name, value in headers.items() if value is not None}
+
+
+def _agent_headers(
+    agent: str | None, version: str | int | None
+) -> dict[str, str | None]:
+    if agent is None:
+        if version is not None:
+            raise _invalid("agent_version needs an agent")
+        return {}
+    if not isinstance(agent, str) or not _AGENT.fullmatch(agent):
+        raise _invalid(
+            "agent must be an agent name: up to 63 lowercase letters, digits "
+            "and '-', starting with a letter or digit"
+        )
+    if version is None:
+        return {"X-Moss-Agent": agent, "X-Moss-Agent-Version": None}
+    if isinstance(version, int) and not isinstance(version, bool):
+        version = str(version) if 0 < version < 10**9 else ""
+    if not isinstance(version, str) or not _AGENT_VERSION.fullmatch(version):
+        raise _invalid(
+            "agent_version must be 'live', 'draft' or a whole number "
+            "from 1 to 999999999"
+        )
+    return {"X-Moss-Agent": agent, "X-Moss-Agent-Version": version}
 
 
 def _header_map(headers: Mapping[str, str] | None) -> httpx.Headers:
@@ -2063,6 +2480,13 @@ def _task_path(task_id: str) -> str:
     return "/tasks/" + quote(task_id, safe="")
 
 
+def _script_path(script_id: str) -> str:
+    """The URL path of a script, after its ID is checked and encoded."""
+    if not isinstance(script_id, str) or script_id in ("", ".", ".."):
+        raise _invalid("script_id must be the ID of a script, such as scr_...")
+    return "/tasks/scripts/" + quote(script_id, safe="")
+
+
 def _file_path(path: str) -> str:
     """The URL path of a task's file, each part encoded.
     An empty, `.` or `..` part is an error, since it would change the URL."""
@@ -2110,7 +2534,7 @@ def _reply_object(response: httpx.Response) -> dict[str, Any]:
     return value
 
 
-_TASK_PARTS = frozenset({"result", "verification", "usage", "error", "raw"})
+_TASK_PARTS = frozenset({"result", "verification", "usage", "error", "script", "raw"})
 
 
 def _parse_task(data: dict[str, Any]) -> Task[Any]:
@@ -2123,8 +2547,15 @@ def _parse_task(data: dict[str, Any]) -> Task[Any]:
         verification=_typed(TaskVerification, data.get("verification")),
         usage=_typed(TaskUsage, usage, raw=_dict(usage)),
         error=_typed(TaskError, data.get("error")),
+        script=_typed(TaskScript, data.get("script")),
         raw=data,
     )
+
+
+def _parse_script(data: dict[str, Any]) -> Script:
+    """A script from its decoded object."""
+    script: Script = _typed(Script, data, raw=data)
+    return script
 
 
 def _plain(value: Any) -> Any:

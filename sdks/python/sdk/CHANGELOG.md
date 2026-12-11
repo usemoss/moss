@@ -2,6 +2,41 @@
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-10
+
+### Added
+
+- `moss-minilm-pt`, a built-in model for Brazilian and European Portuguese with 384-dimension embeddings, available to every organization. Pass it as the `model_id` of a new index, and query its indexes like those of the other built-in models.
+- `responses.create(agent=..., agent_version=...)` answers with a saved agent, which supplies the model, instructions, tools and indexes. `agent` is the agent's name and `agent_version` is `live`, `draft` or a version number, sent as the `X-Moss-Agent` and `X-Moss-Agent-Version` headers and never in the body. A `model` of `moss`, the default, leaves the agent's model in place. `agent_version` without `agent`, a name other than up to 63 lowercase letters, digits and `-` that starts with a letter or digit, a version other than `live`, `draft` or a whole number from 1 to 999999999, an `agentVersion` argument, or a `prompt` with `agent` or an `X-Moss-Agent` or `X-Moss-Agent-Version` header raises `InferenceError` before any request.
+
+### Changed
+
+- A text query with `alpha` above 0 on an older index that uses a Moss model but has no model identity raises `InvalidArgumentError` with the code `INVALID_ARGUMENT` and the message "This index cannot embed text queries until it is refreshed. Refresh it in the Moss portal, pass a query embedding, or use alpha 0 for keyword-only search." The code is the same as before, and the message still contains "cannot embed text queries" and "alpha 0". An index that holds your own vectors keeps its message.
+
+### Fixed
+
+- `MossInference` sends an `Idempotency-Key` only when it creates a task. A key in `default_headers` or `extra_headers` no longer goes on polls, cancels, scripts and `responses.create`.
+
+## [1.28.0] - 2026-12-01
+
+### Added
+
+- `goal` is optional in `tasks.create` and `tasks.run`: pass `goal` or `script`, not both.
+- `MossInference.scripts.list(limit=..., after=...)` returns a `ScriptList`, a page of the project's scripts, newest first and without their source, with `first_id`, `last_id`, `has_more` and `total`. `limit` is 1 to 100 and 20 when left out, and `after` takes the `last_id` of the page before. `MossInferenceSync.scripts` and `moss.inference.scripts` have the same call.
+- `MossInference.scripts` stores the Playwright scripts that a task can run before its agent: `create(name=..., source=...)` returns a `Script` with its `id`, `language` and `version`, `retrieve` returns it with its `source`, `previous_source` and `updated_by_task`, and `update(script_id, source=...)` replaces the source and raises the `version`. `tasks.create` and `tasks.run` take `script`, a `TaskScriptParam` with the script's `id` and an optional `retries` and `env`, and `Task` gains `script`, a `TaskScript` with `ran_by`, `script` or `agent`, and `updated`. `MossInferenceSync` has the same `scripts` calls and `script` argument, and `moss.inference.scripts` makes the calls on a client built from the environment.
+
+## [1.27.0] - 2026-11-26
+
+### Added
+
+- `zero_data_retention` in `tasks.create` and `tasks.run`, on `MossInference` and `MossInferenceSync`. A task created with it keeps its content only while it runs and for about an hour after it ends, so `wait` or `retrieve` can collect the answer, and the gateway stores no trace, screenshots or files for it. `Task` gains `zero_data_retention`, `content_expires_at`, when the gateway blanks the content, and `content_deleted_at`, when it did. A blanked task keeps its id, status, times, model, limits and usage, with an empty `goal`, `None` for `output_schema`, `metadata`, `result` and `verification`, and an `error` that keeps its `code` with an empty `message`. `files_expire_at` is `None` for such a task. Only an organization on the enterprise plan may ask: elsewhere the create raises `InferenceError` with status 400 and code `zero_data_retention_not_enabled`.
+- `tasks.trace`, `tasks.files.list` and `tasks.files.content` raise `InferenceError` with status 410, type `invalid_request_error` and code `zero_data_retention` for a task created with `zero_data_retention`, which has no trace or files. The call is not retried.
+
+### Fixed
+
+- A `MossClient` or session whose project key Moss rejects no longer exchanges the key again on every telemetry flush, every 3 seconds, while it has usage to report. It tries the key again after about a minute, and after each further rejection in a row it waits twice as long, up to an hour. Until then a call that needs the key raises a `MossError` whose code is `UNAUTHORIZED` at once, without contacting Moss. `load_index`, `load_indexes` and opening a session still try the key, at most once every 10 seconds. A token ends the wait. Clients in one process with the same key wait together, and a client with another key, or a new process, tries at once.
+- Telemetry that Moss refuses, for a revoked license or a token it no longer accepts, is no longer posted again every 3 seconds. A refused token is replaced once, and then the client waits from about a minute up to an hour between posts. After a license returns, queries work again once a client's telemetry is accepted.
+
 ## [1.26.0] - 2026-11-23
 
 ### Added

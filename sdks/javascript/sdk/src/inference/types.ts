@@ -53,7 +53,7 @@ export interface McpServer {
 
 /**
  * OpenAI's Responses parameters plus the Moss options.
- * `indexes`, `retrieve` and `cache` travel as headers, the rest in the body
+ * `indexes`, `retrieve`, `cache`, `agent` and `agentVersion` travel as headers, the rest in the body
  * unchanged, including parameters this type does not name. The body always says `stream: true`.
  */
 export interface ResponseCreateParamsBase {
@@ -65,8 +65,9 @@ export interface ResponseCreateParamsBase {
   instructions?: string | null;
   stream?: boolean | null;
   /**
-   * Moss indexes to search, none when empty. Left out, Moss
-   * searches the indexes in an `X-Moss-Indexes` header, else none.
+   * Moss indexes to search, none when empty. Left out, Moss searches the indexes in an
+   * `X-Moss-Indexes` header, else those of `agent`, none if the agent has none, and
+   * without an agent the project's default indexes.
    * Names travel in a single header, so each must be Latin-1 text with no comma.
    */
   indexes?: string[];
@@ -74,6 +75,13 @@ export interface ResponseCreateParamsBase {
   retrieve?: boolean;
   /** False always asks the model instead of the gateway's reply cache. */
   cache?: boolean;
+  /**
+   * The name of a saved agent, sent as `X-Moss-Agent`. The agent supplies the model,
+   * instructions, tools and indexes, and a `model` of `moss` defers to it. Not with `prompt`.
+   */
+  agent?: string;
+  /** `live`, `draft` or a version number of `agent`, sent as `X-Moss-Agent-Version`. It needs `agent`. */
+  agentVersion?: string | number;
   /** Functions your code runs, MCP servers the gateway calls, or any other tool object. */
   tools?: (FunctionTool | McpServer | { type: string; [key: string]: any })[];
   /** Whether and which tool the model calls, such as `{ type: "function", name }`. */
@@ -133,7 +141,10 @@ export interface MossInferenceOptions {
    * A failed connection or a 408, 409, 429 or 5xx response is retried.
    */
   maxRetries?: number;
-  /** Headers sent on every call. Host, Content-Length and Transfer-Encoding are an error. */
+  /**
+   * Headers sent on every call, except an Idempotency-Key, which is left out.
+   * Host, Content-Length and Transfer-Encoding are an error.
+   */
   headers?: Record<string, string>;
 }
 
@@ -153,6 +164,7 @@ export interface InferenceRequestOptions {
    * Headers for this call, over the client's.
    * The SDK's own headers win over both, and Host,
    * Content-Length and Transfer-Encoding are an error.
+   * An Idempotency-Key counts only on a call that creates a task.
    */
   headers?: Record<string, string>;
 }

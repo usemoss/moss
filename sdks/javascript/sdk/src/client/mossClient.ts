@@ -578,8 +578,8 @@ export class MossClient {
    * index that is not loaded rejects with a `NOT_FOUND` error naming the load call.
    *
    * Loaded foundation indexes require an exact model artifact identity before
-   * Moss can generate query embeddings locally. For an older identity-less
-   * index, provide a caller-generated vector through `options.embedding`.
+   * Moss can generate query embeddings locally. Refresh an older index without
+   * one in the Moss portal, or provide a vector through `options.embedding`.
    *
    * A blank `query` (empty or only whitespace) with no `options.embedding`
    * returns no results at every `alpha`, without running the embedding model.

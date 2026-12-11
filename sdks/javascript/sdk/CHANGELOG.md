@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-10
+
+### Added
+
+- `moss-minilm-pt`, a built-in model for Brazilian and European Portuguese with 384-dimension embeddings, available to every organization. `MossModel` and the `modelId` of `CreateIndexFromFilesOptions` and `CreateWebSourceOptions` accept it, and its indexes query like those of the other built-in models.
+- `agent` and `agentVersion` in the parameters of `responses.create` answer with a saved agent, which supplies the model, instructions, tools and indexes. `agent` is the agent's name and `agentVersion` is `live`, `draft` or a version number, sent as the `X-Moss-Agent` and `X-Moss-Agent-Version` headers and never in the body. A `model` of `moss`, the default, leaves the agent's model in place. `agentVersion` without `agent`, a name other than up to 63 lowercase letters, digits and `-` that starts with a letter or digit, a version other than `live`, `draft` or a whole number from 1 to 999999999, an `agent_version` parameter, or a `prompt` with `agent` or an `X-Moss-Agent` or `X-Moss-Agent-Version` header rejects with an `InferenceError` before any request.
+
+### Changed
+
+- A text query with `alpha` above 0 on an older index that uses a Moss model but has no model identity rejects with a `MossError` with the code `INVALID_ARGUMENT` and the message "This index cannot embed text queries until it is refreshed. Refresh it in the Moss portal, pass a query embedding, or use alpha 0 for keyword-only search." The code is the same as before, and the message still contains "cannot embed text queries" and "alpha 0". An index that holds your own vectors keeps its message.
+
+### Fixed
+
+- `MossInference` sends an `Idempotency-Key` only when it creates a task. A key in the client's or the call's `headers` no longer goes on polls, cancels, scripts and `responses.create`.
+
 ## [1.28.0] - 2026-12-01
 
 ### Added
