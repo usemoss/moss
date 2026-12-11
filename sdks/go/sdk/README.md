@@ -136,13 +136,13 @@ batch.
 
 Runnable examples live here:
 
-- [`../../../examples/go/basic/main.go`](../../../examples/go/basic/main.go)
-- [`../../../examples/go/custom-embeddings/main.go`](../../../examples/go/custom-embeddings/main.go)
+- [`../../../retrieval/examples/go/basic/main.go`](../../../retrieval/examples/go/basic/main.go)
+- [`../../../retrieval/examples/go/custom-embeddings/main.go`](../../../retrieval/examples/go/custom-embeddings/main.go)
 
 Run them with native bindings enabled:
 
 ```bash
-cd ../../../examples/go
+cd ../../../retrieval/examples/go
 export CGO_CFLAGS="-I<libmoss-sdk-root>/include"
 export CGO_LDFLAGS="-L<libmoss-sdk-root>/lib"
 export LD_LIBRARY_PATH="<libmoss-sdk-root>/lib"

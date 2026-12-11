@@ -26,12 +26,12 @@ jobs:
         # breaks CI on every PR. Pinned to the last green version; bump only
         # once those findings are addressed.
         pip install ruff==0.15.22 mypy
-        if [ -f examples/python/requirements.txt ]; then pip install -r examples/python/requirements.txt; fi
+        if [ -f retrieval/examples/python/requirements.txt ]; then pip install -r retrieval/examples/python/requirements.txt; fi
     # The JavaScript, Python and Elixir SDK folders are rebuilt from each SDK release, which runs its own checks.
     - name: Lint with ruff
       run: ruff check . --extend-exclude '**/*.ipynb,sdks/javascript/sdk,sdks/python/sdk,sdks/elixir/sdk'
     - name: Type check with mypy
-      run: mypy examples/python apps/pipecat-moss apps/livekit-moss-vercel --ignore-missing-imports --exclude "apps/pipecat-moss/hume-ollama-local/create_index.py"
+      run: mypy retrieval/examples/python retrieval/apps/pipecat-moss retrieval/apps/livekit-moss-vercel --ignore-missing-imports --exclude "retrieval/apps/pipecat-moss/hume-ollama-local/create_index.py"
 
   javascript-lint:
     runs-on: ubuntu-latest
@@ -44,19 +44,19 @@ jobs:
         cache: 'npm'
         cache-dependency-path: |
           package-lock.json
-          examples/javascript/package-lock.json
-          apps/next-js/package-lock.json
+          retrieval/examples/javascript/package-lock.json
+          retrieval/apps/next-js/package-lock.json
     - name: Install root dependencies
       run: npm ci
-    - name: Install examples/javascript dependencies
-      working-directory: examples/javascript
+    - name: Install retrieval/examples/javascript dependencies
+      working-directory: retrieval/examples/javascript
       run: npm ci
-    - name: Install apps/next-js dependencies
-      working-directory: apps/next-js
+    - name: Install retrieval/apps/next-js dependencies
+      working-directory: retrieval/apps/next-js
       run: npm ci
-    - name: Lint (examples/javascript + apps/next-js)
+    - name: Lint (retrieval/examples/javascript + retrieval/apps/next-js)
       run: npm run lint
-    - name: Type check (examples/javascript + apps/next-js)
+    - name: Type check (retrieval/examples/javascript + retrieval/apps/next-js)
       run: npm run type-check
 
   cookbook-langchain-test:
@@ -68,13 +68,13 @@ jobs:
       with:
         python-version: '3.11'
     - name: Install package
-      working-directory: examples/cookbook/langchain
+      working-directory: retrieval/examples/cookbook/langchain
       run: |
         python -m pip install --upgrade pip
         pip install -e .
         pip install pytest
     - name: Run tests
-      working-directory: examples/cookbook/langchain
+      working-directory: retrieval/examples/cookbook/langchain
       run: pytest -v
 
   python-sdk-test:
@@ -100,18 +100,18 @@ jobs:
       with:
         node-version: '20'
         cache: 'npm'
-        cache-dependency-path: apps/next-js/package-lock.json
+        cache-dependency-path: retrieval/apps/next-js/package-lock.json
     - name: Install dependencies
-      working-directory: apps/next-js
+      working-directory: retrieval/apps/next-js
       run: npm ci
     - name: Build
-      working-directory: apps/next-js
+      working-directory: retrieval/apps/next-js
       env:
         NEXT_PUBLIC_MOSS_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_MOSS_PROJECT_ID }}
         NEXT_PUBLIC_MOSS_PROJECT_KEY: ${{ secrets.NEXT_PUBLIC_MOSS_PROJECT_KEY }}
       run: npm run build
     - name: Run tests
-      working-directory: apps/next-js
+      working-directory: retrieval/apps/next-js
       run: npm test
 
   vercel-sdk-matrix:
@@ -131,18 +131,18 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
-        cache-dependency-path: packages/vercel-sdk/package-lock.json
+        cache-dependency-path: retrieval/packages/vercel-sdk/package-lock.json
     - name: Install dependencies
-      working-directory: packages/vercel-sdk
+      working-directory: retrieval/packages/vercel-sdk
       run: npm ci
     - name: Override ai version
-      working-directory: packages/vercel-sdk
+      working-directory: retrieval/packages/vercel-sdk
       run: npm install --no-save ai@${{ matrix.ai-version }}
     - name: Build
-      working-directory: packages/vercel-sdk
+      working-directory: retrieval/packages/vercel-sdk
       run: npm run build
     - name: Run tests
-      working-directory: packages/vercel-sdk
+      working-directory: retrieval/packages/vercel-sdk
       run: npm test
 
   vercel-sdk-test:
@@ -165,13 +165,13 @@ jobs:
       with:
         node-version: '22'
     - name: Install dependencies
-      working-directory: packages/vitepress-plugin-moss
+      working-directory: retrieval/packages/vitepress-plugin-moss
       run: pnpm install --frozen-lockfile
     - name: Build
-      working-directory: packages/vitepress-plugin-moss
+      working-directory: retrieval/packages/vitepress-plugin-moss
       run: pnpm build
     - name: Run tests
-      working-directory: packages/vitepress-plugin-moss
+      working-directory: retrieval/packages/vitepress-plugin-moss
       run: pnpm test
 
   agora-ten-samples-smoke:
@@ -190,10 +190,10 @@ jobs:
         pip install pytest pytest-asyncio fastapi httpx pydantic python-dotenv
     - name: TEN graph + bench unit tests
       run: |
-        pytest apps/ten-moss/tests apps/ten-moss/bench/test_run.py -v
+        pytest retrieval/apps/ten-moss/tests retrieval/apps/ten-moss/bench/test_run.py -v
     - name: custom-llm mock/doctor tests
       run: |
-        pytest apps/agora-custom-llm-moss/tests -v
+        pytest retrieval/apps/agora-custom-llm-moss/tests -v
     - name: Echo-grounding table (no LLM keys)
       run: |
-        python apps/ten-moss/bench/run.py --echo-grounding
+        python retrieval/apps/ten-moss/bench/run.py --echo-grounding

@@ -32,7 +32,7 @@ Recipes for Moss Inference live in `examples/inference/`, one folder per recipe.
 
 ## Documentation
 
-`README.md` covers Moss Inference. Documentation for the search SDK goes in [docs/retrieval.md](docs/retrieval.md).
+`README.md` covers Moss Inference. The search SDK's guide is [retrieval/README.md](retrieval/README.md), and its examples, apps, packages and benchmarks sit beside it in [`retrieval/`](retrieval/).
 
 ## SDKs
 

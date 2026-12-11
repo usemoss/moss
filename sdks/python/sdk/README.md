@@ -686,7 +686,7 @@ results = await client.query(
 )
 ```
 
-For a complete runnable example, see [`examples/python/metadata_filtering.py`](https://github.com/usemoss/moss/blob/main/examples/python/metadata_filtering.py).
+For a complete runnable example, see [`retrieval/examples/python/metadata_filtering.py`](https://github.com/usemoss/moss/blob/main/retrieval/examples/python/metadata_filtering.py).
 
 ### Load documents from JSON, text and markdown
 
