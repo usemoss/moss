@@ -166,6 +166,26 @@ public enum ToolChoice: Sendable, Hashable {
     }
 }
 
+/// A version of a saved agent.
+public enum AgentVersion: Sendable, Hashable {
+    case live, draft
+    /// The version with this number, from 1 to 999999999.
+    case number(Int)
+
+    /// The value of `X-Moss-Agent-Version`, or an error for a number out of range.
+    func text() throws -> String {
+        switch self {
+        case .live: return "live"
+        case .draft: return "draft"
+        case .number(let number):
+            guard (1...999_999_999).contains(number) else {
+                throw InferenceError.invalidRequest("agentVersion must be from 1 to 999999999")
+            }
+            return String(number)
+        }
+    }
+}
+
 /// An MCP server the gateway calls, given in `tools` as `.mcp(server)`.
 /// Its URL and `headers` can hold your credentials, so `description`, `debugDescription`
 /// and `dump` show only the label and how many headers there are, never their names or values.
