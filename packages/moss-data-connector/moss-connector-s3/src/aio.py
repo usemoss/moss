@@ -19,7 +19,7 @@ from typing import Literal
 
 from moss import DocumentInfo
 
-from .ingest import IngestResult
+from .ingest import IngestResult, _replace_doc_id
 from .ingest import ingest as _ingest
 
 
@@ -49,7 +49,8 @@ async def ingest(
             "prevent idempotent updates; provide stable document IDs from your mapper."
         )
 
-    it = iter(source)
+    docs_iter = (_replace_doc_id(doc) for doc in source) if auto_id else source
+    it = iter(docs_iter)
     first_batch = await asyncio.to_thread(lambda: list(islice(it, batch_size)))
     if not first_batch:
         return None
@@ -60,7 +61,7 @@ async def ingest(
         project_key,
         index_name,
         model_id=model_id,
-        auto_id=auto_id,
+        auto_id=False,
         batch_size=batch_size,
         mode=mode,
     )
@@ -77,7 +78,7 @@ async def ingest(
             project_key,
             index_name,
             model_id=model_id,
-            auto_id=auto_id,
+            auto_id=False,
             batch_size=batch_size,
             mode="upsert",
         )
