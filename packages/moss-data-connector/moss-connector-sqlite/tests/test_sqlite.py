@@ -17,7 +17,7 @@ from moss import DocumentInfo
 from moss_connector_sqlite import SQLiteConnector, ingest
 
 
-@dataclass
+@dataclass(frozen=True)
 class FakeMutationResult:
     doc_count: int
     job_id: str = "fake-job-id"
@@ -25,14 +25,33 @@ class FakeMutationResult:
 
 
 @dataclass
+class FakeIndexInfo:
+    name: str
+
+
+@dataclass
 class FakeMossClient:
     """Stand-in for moss.MossClient that records what would be uploaded."""
 
     calls: list[dict[str, Any]] = field(default_factory=list)
+    existing_indexes: list[str] = field(default_factory=list)
+    on_write: Any = None
+
+    async def list_indexes(self):
+        return [FakeIndexInfo(name=n) for n in self.existing_indexes]
 
     async def create_index(self, name, docs, model_id=None):
         docs = list(docs)
-        self.calls.append({"name": name, "docs": docs, "model_id": model_id})
+        self.calls.append({"op": "create_index", "name": name, "docs": docs, "model_id": model_id})
+        if self.on_write is not None:
+            self.on_write(len(self.calls), len(docs))
+        return FakeMutationResult(doc_count=len(docs), index_name=name)
+
+    async def add_docs(self, name, docs, options=None):
+        docs = list(docs)
+        self.calls.append({"op": "add_docs", "name": name, "docs": docs, "options": options})
+        if self.on_write is not None:
+            self.on_write(len(self.calls), len(docs))
         return FakeMutationResult(doc_count=len(docs), index_name=name)
 
 
@@ -160,3 +179,98 @@ async def test_embedding_passthrough(fake_client):
     # Moss stores embeddings as float32, so compare with tolerance.
     assert docs[0].embedding == pytest.approx([0.1, 0.2, 0.3], rel=1e-6)
     assert docs[1].embedding == pytest.approx([0.4, 0.5, 0.6], rel=1e-6)
+
+
+async def test_batched_ingest_streams_bounded_chunks(fake_client):
+    """Generator source of 10k docs is consumed in chunks <= batch_size."""
+    yielded = 0
+
+    def doc_stream():
+        nonlocal yielded
+        for i in range(10_000):
+            yielded += 1
+            yield DocumentInfo(id=str(i), text=f"doc-{i}")
+
+    observed_yielded: list[int] = []
+    fake_client.on_write = lambda _call_idx, _batch_len: observed_yielded.append(yielded)
+
+    result = await ingest(doc_stream(), "fake_id", "fake_key", index_name="big", batch_size=500)
+
+    assert observed_yielded == [500 * i for i in range(1, 21)]
+
+    assert yielded == 10_000
+    assert result is not None
+    assert result.doc_count == 10_000
+    assert len(fake_client.calls) == 20
+    assert fake_client.calls[0]["op"] == "create_index"
+    assert all(c["op"] == "add_docs" for c in fake_client.calls[1:])
+    assert all(len(c["docs"]) <= 500 for c in fake_client.calls)
+    assert all(c["options"].upsert is True for c in fake_client.calls[1:])
+
+
+async def test_upsert_mode_existing_index_skips_create(fake_client):
+    fake_client.existing_indexes = ["articles"]
+    source = [DocumentInfo(id=str(i), text=f"row-{i}") for i in range(5)]
+
+    result = await ingest(
+        source,
+        "fake_id",
+        "fake_key",
+        index_name="articles",
+        batch_size=2,
+        mode="upsert",
+    )
+
+    assert result is not None
+    assert result.doc_count == 5
+    assert [c["op"] for c in fake_client.calls] == ["add_docs", "add_docs", "add_docs"]
+    assert all(c["options"].upsert is True for c in fake_client.calls)
+
+
+async def test_upsert_mode_missing_index_creates_first_batch(fake_client):
+    source = [DocumentInfo(id=str(i), text=f"row-{i}") for i in range(3)]
+
+    result = await ingest(
+        source,
+        "fake_id",
+        "fake_key",
+        index_name="new-articles",
+        batch_size=2,
+        mode="upsert",
+    )
+
+    assert result is not None
+    assert result.doc_count == 3
+    assert [c["op"] for c in fake_client.calls] == ["create_index", "add_docs"]
+
+
+def test_all_connectors_expose_identical_ingest_signature():
+    import importlib.util
+    import inspect
+    from pathlib import Path
+
+    base = Path(__file__).resolve().parents[2]
+    ingest_files = sorted(base.glob("*/src/ingest.py"))
+    assert len(ingest_files) == 9
+
+    signatures = {}
+    for path in ingest_files:
+        spec = importlib.util.spec_from_file_location(path.parent.parent.name, path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        signatures[path.parent.parent.name] = str(inspect.signature(mod.ingest))
+
+    assert len(set(signatures.values())) == 1, f"Signature drift detected: {signatures}"
+
+
+async def test_upsert_rejects_auto_id(fake_client):
+    with pytest.raises(ValueError, match="auto_id=True cannot be combined with mode='upsert'"):
+        await ingest(
+            [DocumentInfo(id="1", text="hi")],
+            "fake_id",
+            "fake_key",
+            index_name="articles",
+            auto_id=True,
+            mode="upsert",
+        )
+    assert fake_client.calls == []
