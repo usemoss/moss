@@ -4,6 +4,6 @@
 """
 
 from .connector import SQLiteConnector
-from .ingest import IngestResult, ingest
+from .ingest import ingest, IngestResult
 
 __all__ = ["SQLiteConnector", "ingest", "IngestResult"]

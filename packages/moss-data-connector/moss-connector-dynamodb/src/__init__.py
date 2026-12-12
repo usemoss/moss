@@ -6,6 +6,6 @@ See the README for usage examples.
 """
 
 from .connector import DynamoDBConnector, DynamoDBQueryConnector
-from .ingest import IngestResult, ingest
+from .ingest import ingest, IngestResult
 
 __all__ = ["DynamoDBConnector", "DynamoDBQueryConnector", "ingest", "IngestResult"]

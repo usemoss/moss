@@ -4,6 +4,6 @@
 """
 
 from .connector import MySQLConnector
-from .ingest import IngestResult, ingest
+from .ingest import ingest, IngestResult
 
 __all__ = ["MySQLConnector", "ingest", "IngestResult"]

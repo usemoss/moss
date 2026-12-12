@@ -4,6 +4,6 @@
 """
 
 from .connector import MongoDBConnector
-from .ingest import IngestResult, ingest
+from .ingest import ingest, IngestResult
 
 __all__ = ["MongoDBConnector", "ingest", "IngestResult"]

@@ -5,6 +5,6 @@ then rename `TemplateConnector` in `connector.py` to `<Source>Connector`.
 """
 
 from .connector import TemplateConnector
-from .ingest import IngestResult, ingest
+from .ingest import ingest, IngestResult
 
 __all__ = ["TemplateConnector", "ingest", "IngestResult"]

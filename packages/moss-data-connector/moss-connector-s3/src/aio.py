@@ -16,7 +16,7 @@ from collections.abc import Iterable
 
 from moss import DocumentInfo
 
-from .ingest import IngestResult, ingest as _ingest
+from .ingest import ingest, IngestResult as _ingest
 
 
 async def ingest(
