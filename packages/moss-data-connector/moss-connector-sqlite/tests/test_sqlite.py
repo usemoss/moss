@@ -17,7 +17,7 @@ from moss import DocumentInfo
 from moss_connector_sqlite import SQLiteConnector, ingest
 
 
-@dataclass
+@dataclass(frozen=True)
 class FakeMutationResult:
     doc_count: int
     job_id: str = "fake-job-id"
@@ -251,3 +251,16 @@ def test_all_connectors_expose_identical_ingest_signature():
         signatures[path.parent.parent.name] = str(inspect.signature(mod.ingest))
 
     assert len(set(signatures.values())) == 1, f"Signature drift detected: {signatures}"
+
+
+async def test_upsert_rejects_auto_id(fake_client):
+    with pytest.raises(ValueError, match="auto_id=True cannot be combined with mode='upsert'"):
+        await ingest(
+            [DocumentInfo(id="1", text="hi")],
+            "fake_id",
+            "fake_key",
+            index_name="articles",
+            auto_id=True,
+            mode="upsert",
+        )
+    assert fake_client.calls == []
