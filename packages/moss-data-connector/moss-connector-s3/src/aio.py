@@ -14,9 +14,9 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Iterable
 
-from moss import DocumentInfo, MutationResult
+from moss import DocumentInfo
 
-from .ingest import ingest as _ingest
+from .ingest import IngestResult, ingest as _ingest
 
 
 async def ingest(
@@ -26,7 +26,7 @@ async def ingest(
     index_name: str,
     model_id: str | None = None,
     auto_id: bool = False,
-) -> MutationResult | None:
+) -> IngestResult | None:
     """Copy every ``DocumentInfo`` from ``source`` into a fresh Moss index.
 
     Same contract as the shared template ``ingest()``, but the source is

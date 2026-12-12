@@ -16,20 +16,18 @@ class IngestResult:
     """Aggregated result across one or more batched ingest mutations."""
 
     doc_count: int
-    job_ids: list[str]
+    job_ids: tuple[str, ...]
     index_name: str
 
 
 def _replace_doc_id(doc: DocumentInfo) -> DocumentInfo:
-    kwargs: dict[str, object] = {
-        "id": str(uuid.uuid4()),
-        "text": doc.text,
-        "metadata": getattr(doc, "metadata", None),
-        "embedding": getattr(doc, "embedding", None),
-    }
-    if hasattr(doc, "payload"):
-        kwargs["payload"] = doc.payload
-    return DocumentInfo(**kwargs)
+    return DocumentInfo(
+        id=str(uuid.uuid4()),
+        text=doc.text,
+        metadata=getattr(doc, "metadata", None),
+        embedding=getattr(doc, "embedding", None),
+        payload=getattr(doc, "payload", None),
+    )
 
 
 def _iter_batches(
@@ -89,4 +87,4 @@ async def ingest(
         if getattr(result, "job_id", None):
             job_ids.append(result.job_id)
 
-    return IngestResult(doc_count=total_docs, job_ids=job_ids, index_name=index_name)
+    return IngestResult(doc_count=total_docs, job_ids=tuple(job_ids), index_name=index_name)

@@ -35,7 +35,7 @@ await ingest(source, project_id="...", project_key="...", index_name="articles")
 
 Use `auto_id=True` when your mapper does not have a stable primary key and you want Moss to generate UUID document IDs.
 
-Use `batch_size` (default `500`) to stream large sources in bounded chunks without materialising the entire source in memory, and `mode="upsert"` (default `"create"`) to incrementally upsert into an existing index instead of recreating it from scratch. Note that `mode="upsert"` requires stable document IDs from your mapper and cannot be combined with `auto_id=True`. Because batches are committed incrementally, if a multi-batch `mode="create"` run fails partway through, re-run with `mode="upsert"` to resume without recreating the index.
+Use `batch_size` (default `500`) to stream large sources in bounded chunks without materialising the entire source in memory, and `mode="upsert"` (default `"create"`) to incrementally upsert into an existing index instead of recreating it from scratch. Note that `mode="upsert"` requires stable document IDs from your mapper and cannot be combined with `auto_id=True`. Because batches are committed incrementally, a multi-batch `mode="create"` run that fails partway through leaves a partial index; if you use stable IDs, re-ingest the full source with `mode="upsert"` to overwrite by ID without recreating the index (runs with `auto_id=True` cannot use this recovery path).
 
 
 ## Available connectors
