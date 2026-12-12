@@ -21,12 +21,15 @@ class IngestResult:
 
 
 def _replace_doc_id(doc: DocumentInfo) -> DocumentInfo:
-    return DocumentInfo(
-        id=str(uuid.uuid4()),
-        text=doc.text,
-        metadata=getattr(doc, "metadata", None),
-        embedding=getattr(doc, "embedding", None),
-    )
+    kwargs: dict[str, object] = {
+        "id": str(uuid.uuid4()),
+        "text": doc.text,
+        "metadata": getattr(doc, "metadata", None),
+        "embedding": getattr(doc, "embedding", None),
+    }
+    if hasattr(doc, "payload"):
+        kwargs["payload"] = doc.payload
+    return DocumentInfo(**kwargs)
 
 
 def _iter_batches(

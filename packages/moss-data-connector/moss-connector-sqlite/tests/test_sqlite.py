@@ -35,6 +35,7 @@ class FakeMossClient:
 
     calls: list[dict[str, Any]] = field(default_factory=list)
     existing_indexes: list[str] = field(default_factory=list)
+    on_write: Any = None
 
     async def list_indexes(self):
         return [FakeIndexInfo(name=n) for n in self.existing_indexes]
@@ -42,11 +43,15 @@ class FakeMossClient:
     async def create_index(self, name, docs, model_id=None):
         docs = list(docs)
         self.calls.append({"op": "create_index", "name": name, "docs": docs, "model_id": model_id})
+        if self.on_write is not None:
+            self.on_write(len(self.calls), len(docs))
         return FakeMutationResult(doc_count=len(docs), index_name=name)
 
     async def add_docs(self, name, docs, options=None):
         docs = list(docs)
         self.calls.append({"op": "add_docs", "name": name, "docs": docs, "options": options})
+        if self.on_write is not None:
+            self.on_write(len(self.calls), len(docs))
         return FakeMutationResult(doc_count=len(docs), index_name=name)
 
 
@@ -186,7 +191,12 @@ async def test_batched_ingest_streams_bounded_chunks(fake_client):
             yielded += 1
             yield DocumentInfo(id=str(i), text=f"doc-{i}")
 
+    observed_yielded: list[int] = []
+    fake_client.on_write = lambda _call_idx, _batch_len: observed_yielded.append(yielded)
+
     result = await ingest(doc_stream(), "fake_id", "fake_key", index_name="big", batch_size=500)
+
+    assert observed_yielded == [500 * i for i in range(1, 21)]
 
     assert yielded == 10_000
     assert result is not None
