@@ -1,4 +1,4 @@
 from .connector import SupabaseConnector
-from .ingest import ingest, IngestResult
+from .ingest import IngestResult, ingest
 
-__all__ = ["SupabaseConnector", "ingest", "IngestResult"]
+__all__ = ["SupabaseConnector", "IngestResult", "ingest"]

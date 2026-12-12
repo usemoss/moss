@@ -5,11 +5,11 @@ from moss_connector_huggingface import HuggingFaceLocalDatasetConnector
 """
 
 from .connector import HuggingFaceDatasetConnector, HuggingFaceLocalDatasetConnector, auto_mapper
-from .ingest import ingest, IngestResult
+from .ingest import IngestResult, ingest
 
 __all__ = [
     "HuggingFaceDatasetConnector",
     "HuggingFaceLocalDatasetConnector",
     "auto_mapper",
-    "ingest", "IngestResult",
+    "IngestResult", "ingest",
 ]
