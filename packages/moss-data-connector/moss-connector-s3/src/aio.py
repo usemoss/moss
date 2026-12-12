@@ -19,7 +19,8 @@ from typing import Literal
 
 from moss import DocumentInfo
 
-from .ingest import IngestResult, ingest as _ingest
+from .ingest import IngestResult
+from .ingest import ingest as _ingest
 
 
 async def ingest(
