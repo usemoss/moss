@@ -34,6 +34,8 @@ defmodule Moss.Inference.Tasks do
     - `:max_retries` - how many times a failed call is sent again, else the client's.
       A call goes again like `Moss.Inference.Responses.create/3`, but never after a 409.
   """
+  @replacement "Use the tasks API of the Moss Python, Node.js, Android or Swift SDK."
+  @moduledoc deprecated: @replacement
 
   alias Moss.Inference
   alias Moss.Inference.{Error, Request, Task}
@@ -78,6 +80,7 @@ defmodule Moss.Inference.Tasks do
   provider key for the task's model calls, which an empty one refuses (the client's is never used), and the
   options of every call.
   """
+  @deprecated @replacement
   @spec create(Inference.t(), params(), keyword()) :: {:ok, Task.t()} | {:error, Error.t()}
   def create(client, params, opts \\ []) do
     check_arguments!(client, params)
@@ -89,6 +92,7 @@ defmodule Moss.Inference.Tasks do
   end
 
   @doc "Fetches a task by its id."
+  @deprecated @replacement
   @spec retrieve(Inference.t(), String.t(), keyword()) :: {:ok, Task.t()} | {:error, Error.t()}
   def retrieve(client, task_id, opts \\ []), do: call_task(client, "GET", task_id, "", opts)
 
@@ -96,6 +100,7 @@ defmodule Moss.Inference.Tasks do
   Stops a task. A queued task comes back `cancelled`.
   A running one comes back with `cancel_requested` and ends `cancelled` soon after.
   """
+  @deprecated @replacement
   @spec cancel(Inference.t(), String.t(), keyword()) :: {:ok, Task.t()} | {:error, Error.t()}
   def cancel(client, task_id, opts \\ []), do: call_task(client, "POST", task_id, "/cancel", opts)
 
@@ -118,6 +123,7 @@ defmodule Moss.Inference.Tasks do
   A `:timeout` or `:poll_interval` that is not a positive integer
   returns an `invalid_request_error` before any request.
   """
+  @deprecated @replacement
   @spec wait(Inference.t(), String.t(), keyword()) :: {:ok, Task.t()} | {:error, Error.t()}
   def wait(client, task_id, opts \\ []) do
     Inference.check_client!(client)
@@ -137,6 +143,7 @@ defmodule Moss.Inference.Tasks do
   and `:api_key` to the create.
   Once the task is queued, every error has its id in `task_id`, so you can wait on or cancel it.
   """
+  @deprecated @replacement
   @spec run(Inference.t(), params(), keyword()) :: {:ok, Task.t()} | {:error, Error.t()}
   def run(client, params, opts \\ []) do
     check_arguments!(client, params)
@@ -155,6 +162,7 @@ defmodule Moss.Inference.Tasks do
   The gateway removes a task's trace and files 7 days after it finishes, at `files_expire_at`,
   and from then on returns an error with status 410 and code `"files_expired"`.
   """
+  @deprecated @replacement
   @spec trace(Inference.t(), String.t(), keyword()) :: {:ok, term()} | {:error, Error.t()}
   def trace(client, task_id, opts \\ []) do
     with {:ok, reply} <- call(client, "GET", task_id, "/trace", opts), do: decode(reply, false)

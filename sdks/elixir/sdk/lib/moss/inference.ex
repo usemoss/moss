@@ -1,6 +1,6 @@
 defmodule Moss.Inference do
   @moduledoc """
-  A client for Moss inference, which answers OpenAI's Responses call and runs browser tasks.
+  A client for Moss inference, which answers OpenAI's Responses call.
 
   Moss searches your indexes, adds what it finds to the prompt and streams the response.
   A client holds the project credentials, the gateway URL, an optional provider key
@@ -12,8 +12,8 @@ defmodule Moss.Inference do
       {:ok, response} =
         Moss.Inference.Responses.create(client, %{input: "Do you ship to Canada?"}, indexes: ["faq"])
 
-  See `Moss.Inference.Responses.create/3` for the call itself,
-  and `Moss.Inference.Tasks` for tasks an agent runs in a browser.
+  See `Moss.Inference.Responses.create/3` for the call itself.
+  `Moss.Inference.Tasks`, for tasks an agent runs in a browser, is deprecated.
   """
 
   alias Moss.Inference.Error

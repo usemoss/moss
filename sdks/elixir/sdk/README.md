@@ -263,6 +263,10 @@ docs = [
 {:ok, _} = Moss.Session.push_index(session)
 ```
 
+`Moss.Client.session/3` first loads the cloud index of the same name, if one exists.
+When that load fails, for example with no network, it returns `{:error, reason}`
+instead of an empty session that a push would write over the index.
+
 `Moss.Session.save_to_disk/2` writes a session under `<cache_path>/<name>/`, and
 `Moss.Session.load_from_disk/3` restores it into a later session with the same
 name. Open that session with `auto_load_on_init: false`: it then skips the cloud
@@ -442,6 +446,9 @@ After an `"mcp_call"` item every failure has code `failed_after_tool_call`, and 
 a tool may have changed data, as it may in a call you stop after one, so never resend either blindly.
 
 ### Tasks
+
+> **Deprecated:** use the tasks API of the Moss Python, Node.js, Android or Swift SDK.
+> `Moss.Inference.Tasks` still works, and the compiler warns where it is called.
 
 `Moss.Inference.Tasks` gives an agent a goal to reach in a browser, within time and dollar limits.
 `run/3` queues the task and returns it once it is `completed`, `failed` or `cancelled`:

@@ -87,8 +87,9 @@ defmodule Moss.Session do
     GenServer.call(pid, {:add_docs, docs, upsert}, :infinity)
   end
 
-  @doc "Delete documents by IDs. Returns the count deleted."
-  @spec delete_docs(GenServer.server(), list(String.t())) :: non_neg_integer()
+  @doc "Delete documents by IDs. Returns the count deleted, or `{:error, reason}` for ids that are not strings."
+  @spec delete_docs(GenServer.server(), list(String.t())) ::
+          non_neg_integer() | {:error, Moss.Error.t()}
   def delete_docs(pid, doc_ids) do
     GenServer.call(pid, {:delete_docs, doc_ids})
   end
@@ -98,8 +99,11 @@ defmodule Moss.Session do
 
   Options:
     - `:doc_ids` (list of strings)
+
+  Returns the documents, or `{:error, reason}` for `:doc_ids` that are not strings.
   """
-  @spec get_docs(GenServer.server(), keyword()) :: list(Moss.DocumentInfo.t())
+  @spec get_docs(GenServer.server(), keyword()) ::
+          list(Moss.DocumentInfo.t()) | {:error, Moss.Error.t()}
   def get_docs(pid, opts \\ []) do
     doc_ids = Keyword.get(opts, :doc_ids, nil)
     GenServer.call(pid, {:get_docs, doc_ids})
@@ -295,14 +299,9 @@ defmodule Moss.Session do
 
   def handle_call({:add_docs, docs, upsert}, _from, state) do
     reply =
-      if custom?(state) do
-        case extract_embeddings(docs) do
-          {:ok, embeddings} -> Nif.session_add_docs(state.ref, docs, embeddings, upsert)
-          {:error, _} = err -> err
-        end
-      else
-        Nif.session_add_docs_text(state.ref, docs, upsert)
-      end
+      if custom?(state),
+        do: Nif.session_add_docs(state.ref, docs, upsert),
+        else: Nif.session_add_docs_text(state.ref, docs, upsert)
 
     {:reply, reply, state}
   end
@@ -377,18 +376,4 @@ defmodule Moss.Session do
 
   # A load can move the core to another model, so each call reads it from the core.
   defp custom?(state), do: Nif.session_model_id(state.ref) == "custom"
-
-  defp extract_embeddings(docs) do
-    missing = docs |> Enum.filter(&is_nil(&1.embedding)) |> Enum.map(& &1.id)
-
-    if missing == [] do
-      {:ok, Enum.map(docs, & &1.embedding)}
-    else
-      {:error,
-       Moss.Error.invalid_argument(
-         ~s(Documents missing .embedding for model_id: "custom": #{inspect(missing)}. ) <>
-           "Set embedding on each %Moss.DocumentInfo{}."
-       )}
-    end
-  end
 end
