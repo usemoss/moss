@@ -12,8 +12,8 @@ let package = Package(
         // Its terms are the PolyForm Shield License 1.0.0, in LICENSE.txt in the zip.
         .binaryTarget(
             name: "MossC",
-            url: "https://github.com/usemoss/moss/releases/download/v0.18.0/Moss.xcframework.zip",
-            checksum: "1303c7492a169bdc89fe347439f546d2e0994717c58bb59ed0d71ac31872dab3"
+            url: "https://github.com/usemoss/moss/releases/download/v0.19.0/Moss.xcframework.zip",
+            checksum: "c41de41c6fc683fd686d8319d50d312deb1117815a0f227164e5b069cad1bd9b"
         ),
         .target(
             name: "MossRuntimeBridge",
