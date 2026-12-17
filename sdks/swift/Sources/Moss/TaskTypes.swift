@@ -56,17 +56,21 @@ public struct TaskScriptParams: Sendable, Hashable {
     public var retries: Int?
     /// The environment variables the script reads its inputs from.
     public var env: [String: String]?
+    /// Set `false` to never fall back to the agent: a failing script then fails the task with `script_failed`. The gateway uses `true` when it is `nil`.
+    public var fallback: Bool?
 
-    public init(id: String, retries: Int? = nil, env: [String: String]? = nil) {
+    public init(id: String, retries: Int? = nil, env: [String: String]? = nil, fallback: Bool? = nil) {
         self.id = id
         self.retries = retries
         self.env = env
+        self.fallback = fallback
     }
 
     var json: JSONValue {
         var raw: [String: JSONValue] = ["id": .string(id)]
         raw["retries"] = retries.map(JSONValue.int)
         raw["env"] = env.map { .object($0.mapValues(JSONValue.string)) }
+        raw["fallback"] = fallback.map(JSONValue.bool)
         return .object(raw)
     }
 }
