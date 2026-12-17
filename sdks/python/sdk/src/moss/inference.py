@@ -363,10 +363,13 @@ class _Script(TypedDict):
 class TaskScriptParam(_Script, total=False):
     """The stored script a task runs before its agent, by the `id` that `scripts.create`
     gave. `retries` is how many times a failing script runs again, 2 when
-    left out, and `env` the environment variables the script reads its inputs from."""
+    left out, and `env` the environment variables the script reads its inputs from.
+    `fallback` is False to never fall back to the agent: a failing script then fails
+    the task with `script_failed`. It is True when left out."""
 
     retries: int
     env: Mapping[str, str]
+    fallback: bool
 
 
 @dataclass(frozen=True, kw_only=True)

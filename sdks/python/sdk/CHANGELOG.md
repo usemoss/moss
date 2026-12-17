@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-17
+
+### Added
+
+- `fallback` in the `script` of `tasks.create` and `tasks.run`. Set it to `False` to never fall back to the agent: a failing script then fails the task with the error code `script_failed`. It is `True` when left out.
+
+### Changed
+
+- `client.session()` raises a `MossError` with code `SESSIONS_NOT_ENABLED` for a project that has Sessions turned off in the Moss portal. The message says how to enable them, and Sessions are billed per minute. Loading and querying an index outside a session are unaffected.
+
+### Fixed
+
+- Closing a session that saved or loaded a snapshot with `save_to_disk` or `load_from_disk` unlocks the snapshot, even while a process forked during the session still runs. A forked child, such as a `multiprocessing` worker on the fork start method, used to keep the lock until it exited, and opening the snapshot again in the parent meanwhile raised a `MossError` with code `INTERNAL` and the message "The saved session snapshot is open in another session."
+
 ## [1.29.0] - 2026-12-10
 
 ### Added

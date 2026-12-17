@@ -326,6 +326,8 @@ export interface TaskScriptParams {
   retries?: number;
   /** The environment variables the script reads its inputs from. */
   env?: Record<string, string>;
+  /** Set false to never fall back to the agent: a failing script then fails the task with `script_failed`. Default true. */
+  fallback?: boolean;
 }
 
 /**

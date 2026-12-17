@@ -347,7 +347,7 @@ if task.script is not None:
 ```
 
 - A script is one Playwright file in Python, JavaScript or TypeScript. The gateway reads the language from the source and returns it as `language`, `python` or `node`. The script connects to the task's browser with `chromium.connect_over_cdp(os.environ["MOSS_CDP_URL"])`, in Node `chromium.connectOverCDP(process.env.MOSS_CDP_URL)`, and does not launch one.
-- `script` takes the `id`, `retries`, how many times a failing script runs again, 2 when left out, and `env`, the environment variables the script reads its inputs from. Pass `goal` or `script`, not both. The task's time limit covers the script, its retries and the agent.
+- `script` takes the `id`, `retries`, how many times a failing script runs again, 2 when left out, `env`, the environment variables the script reads its inputs from, and `fallback`, which is `False` to never fall back to the agent: a failing script then fails the task with `script_failed`. Pass `goal` or `script`, not both. The task's time limit covers the script, its retries and the agent.
 - `Task.script` has the script's `id`, `ran_by`, which is `script` or `agent` once one of them has run, else `None`, and `updated`, true when the agent's script replaced the stored one. It is `None` for a task without a script.
 - `scripts.retrieve(script.id)` returns the `Script` with its `source`, `previous_source` and `updated_by_task`. `scripts.update(script.id, source=...)` replaces the source and returns the script with its `version` one higher. To revert an update, send the `previous_source` back.
 - `scripts.list(limit=..., after=...)` returns a `ScriptList`, a page of the project's scripts, newest first and without their source. Pass its `last_id` as `after` while `has_more` is true.

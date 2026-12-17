@@ -6,12 +6,14 @@ export type MossErrorCode =
   | "NETWORK"
   | "DESERIALIZATION"
   | "MODEL_UNAVAILABLE"
+  | "SESSIONS_NOT_ENABLED"
   | "INTERNAL";
 
 /**
  * An `Error` with a stable `code`, from the native core or the SDK.
  * A core failure carries fixed text for each kind of failure, and `detail`
- * holds the core error text. An SDK error describes its cause and has no `detail`.
+ * holds the core error text. A `SESSIONS_NOT_ENABLED` failure carries the service's text,
+ * which says where to enable Sessions. An SDK error describes its cause and has no `detail`.
  */
 export interface MossError extends Error {
   /** The kind of failure, stable across releases. */
@@ -28,6 +30,7 @@ const CODES = {
   NETWORK: true,
   DESERIALIZATION: true,
   MODEL_UNAVAILABLE: true,
+  SESSIONS_NOT_ENABLED: true,
   INTERNAL: true,
 } satisfies Record<MossErrorCode, true>;
 

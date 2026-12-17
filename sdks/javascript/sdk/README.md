@@ -461,8 +461,9 @@ gateway reads the language from the source and returns it as `language`,
 `chromium.connectOverCDP(process.env.MOSS_CDP_URL)`, in Python
 `chromium.connect_over_cdp(os.environ["MOSS_CDP_URL"])`, and does not launch
 one. `script` takes the `id`, `retries`, how many times a failing script runs
-again, 2 when left out, and `env`, the environment variables the
-script reads its inputs from. Pass `goal` or `script`, not both. The task's
+again, 2 when left out, `env`, the environment variables the
+script reads its inputs from, and `fallback`, which is false to never fall back
+to the agent: a failing script then fails the task with `script_failed`. Pass `goal` or `script`, not both. The task's
 time limit covers the script, its retries and the agent. The task's `script`
 has the script's `id`, `ran_by`,
 which is `script` or `agent` once one of them has run, else null, and `updated`, true
