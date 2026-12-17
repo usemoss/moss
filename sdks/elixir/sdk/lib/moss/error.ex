@@ -4,9 +4,10 @@ defmodule Moss.Error do
   `Moss.Inference.Responses.create/3`, which returns `Moss.Inference.Error`.
 
   `code` is an atom a caller can match on: `:invalid_argument`, `:not_found`,
-  `:unauthorized`, `:network`, `:deserialization`, `:model_unavailable` or
-  `:internal`. `message` is fixed text for each kind of failure and carries no
-  URLs, file paths or index names. `detail` holds the native core's error text,
+  `:unauthorized`, `:network`, `:deserialization`, `:model_unavailable`,
+  `:sessions_not_enabled` or `:internal`. `message` is fixed text for each kind of failure and carries no
+  URLs, file paths or index names, except for `:sessions_not_enabled`, where it is the service's text and
+  says where to enable Sessions. `detail` holds the native core's error text,
   for logs and support rather than a stable contract, and is `nil` when there is none.
 
   `Moss.Error` is an exception, so `raise reason` works, and it implements
@@ -25,6 +26,7 @@ defmodule Moss.Error do
           | :network
           | :deserialization
           | :model_unavailable
+          | :sessions_not_enabled
           | :internal
 
   @type t :: %__MODULE__{code: code(), message: String.t(), detail: String.t() | nil}

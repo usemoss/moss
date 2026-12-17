@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-17
+
+### Added
+
+- `fallback` in the `script` of `tasks.create` and `tasks.run`. Set it to `false` to never fall back to the agent: a failing script then fails the task with the error code `script_failed`. It is `true` when left out.
+
+### Changed
+
+- `client.session()` rejects with a `MossError` of code `SESSIONS_NOT_ENABLED` for a project that has Sessions turned off in the Moss portal. The message says how to enable them, and Sessions are billed per minute. Loading and querying an index outside a session are unaffected.
+
 ## [1.29.0] - 2026-12-10
 
 ### Added

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-17
+
+### Changed
+
+- `Moss.Client.session/3` returns `{:error, %Moss.Error{code: :sessions_not_enabled}}` for a project that has Sessions turned off in the Moss portal. The message says how to enable them, and Sessions are billed per minute. Loading and querying an index outside a session are unaffected.
+
 ## [1.16.0] - 2026-12-10
 
 ### Added

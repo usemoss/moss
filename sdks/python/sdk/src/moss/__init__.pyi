@@ -346,8 +346,9 @@ class MossError(RuntimeError):
 
     `code` is a stable string a caller can branch on: `INVALID_ARGUMENT`,
     `NOT_FOUND`, `UNAUTHORIZED`, `NETWORK`, `DESERIALIZATION`,
-    `MODEL_UNAVAILABLE` or `INTERNAL`. The message is fixed for each kind of
-    failure. `detail` is the core error text, for logs and support rather
+    `MODEL_UNAVAILABLE`, `SESSIONS_NOT_ENABLED` or `INTERNAL`. The message is fixed for each kind of
+    failure, except for `SESSIONS_NOT_ENABLED`, where it is the service's text and says
+    where to enable Sessions. `detail` is the core error text, for logs and support rather
     than a stable contract, or `None` when there is none.
     """
 
