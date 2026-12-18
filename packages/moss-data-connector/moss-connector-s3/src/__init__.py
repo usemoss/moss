@@ -6,6 +6,7 @@ Reads objects from an S3 bucket into a Moss index, with an optional
 
 from .aio import ingest
 from .connector import S3Connector
+from .ingest import IngestResult
 from .watch import watch
 
-__all__ = ["S3Connector", "ingest", "watch"]
+__all__ = ["IngestResult", "S3Connector", "ingest", "watch"]
