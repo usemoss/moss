@@ -31,7 +31,7 @@ jobs:
             exit 1
           fi
 
-          cd packages/vercel-sdk
+          cd retrieval/packages/vercel-sdk
           VERSION=$(node -p "require('./package.json').version")
 
           if [[ $VERSION =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      PKG_DIR: packages/vercel-sdk
+      PKG_DIR: retrieval/packages/vercel-sdk
       VERSION: ${{ needs.determine-version.outputs.version }}
 
     steps:

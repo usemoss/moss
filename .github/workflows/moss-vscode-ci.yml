@@ -7,12 +7,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "apps/moss-vscode/**"
+      - "retrieval/apps/moss-vscode/**"
       - ".github/workflows/moss-vscode-ci.yml"
   pull_request:
     branches: [main]
     paths:
-      - "apps/moss-vscode/**"
+      - "retrieval/apps/moss-vscode/**"
       - ".github/workflows/moss-vscode-ci.yml"
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
         os: [macos-latest, ubuntu-latest, windows-latest]
     defaults:
       run:
-        working-directory: apps/moss-vscode
+        working-directory: retrieval/apps/moss-vscode
     steps:
       - uses: actions/checkout@v4
 
@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: "20"
           cache: npm
-          cache-dependency-path: apps/moss-vscode/package-lock.json
+          cache-dependency-path: retrieval/apps/moss-vscode/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -57,4 +57,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: moss-vscode-vsix
-          path: apps/moss-vscode/*.vsix
+          path: retrieval/apps/moss-vscode/*.vsix

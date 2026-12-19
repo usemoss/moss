@@ -31,7 +31,7 @@ jobs:
             exit 1
           fi
 
-          cd packages/moss-md-indexer
+          cd retrieval/packages/moss-md-indexer
           VERSION=$(node -p "require('./package.json').version")
 
           if [[ -z "$VERSION" || "$VERSION" == "undefined" ]]; then
@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      PKG_DIR: packages/moss-md-indexer
+      PKG_DIR: retrieval/packages/moss-md-indexer
       VERSION: ${{ needs.determine-version.outputs.version }}
 
     steps:

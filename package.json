@@ -6,8 +6,8 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "type-check": "npm run type-check --prefix examples/javascript && npm run type-check --prefix apps/next-js",
-    "lint": "npm run lint --prefix examples/javascript && npm run lint --prefix apps/next-js"
+    "type-check": "npm run type-check --prefix retrieval/examples/javascript && npm run type-check --prefix retrieval/apps/next-js",
+    "lint": "npm run lint --prefix retrieval/examples/javascript && npm run lint --prefix retrieval/apps/next-js"
   },
   "dependencies": {
     "vitepress": "^1.6.4"

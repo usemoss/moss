@@ -7,20 +7,23 @@
 # Language SDKs (Python, JS/TS, Elixir, C bindings)
 /sdks/ @r4ghu @ashvathsureshkumar
 
-# Applications and end-to-end integrations
-/apps/ @r4ghu @ashvathsureshkumar
+# Search SDK applications and end-to-end integrations
+/retrieval/apps/ @r4ghu @ashvathsureshkumar
 
-# Standalone language examples, framework cookbooks, voice agents
+# Moss Inference recipes
 /examples/  @r4ghu @ashvathsureshkumar
 
+# Search SDK language examples, framework cookbooks, voice agents
+/retrieval/examples/  @r4ghu @ashvathsureshkumar
+
 # Reusable packages (CLI, connectors, framework adapters, plugins)
-/packages/ @r4ghu @ashvathsureshkumar
+/retrieval/packages/ @r4ghu @ashvathsureshkumar
 
 # Moss Live Labs (experimental SDKs, voice/image demos, community demos)
-/moss-live-labs/ @r4ghu @ashvathsureshkumar
+/retrieval/moss-live-labs/ @r4ghu @ashvathsureshkumar
 
 # Latency / throughput benchmarks
-/benchmarks/ @r4ghu @ashvathsureshkumar
+/retrieval/benchmarks/ @r4ghu @ashvathsureshkumar
 
 # CI/CD workflows
 /.github/  @r4ghu @ashvathsureshkumar

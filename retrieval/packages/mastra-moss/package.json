@@ -1,0 +1,56 @@
+{
+  "name": "@moss-tools/mastra",
+  "version": "0.2.0",
+  "description": "Moss semantic search tools for Mastra agents",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/usemoss/moss.git",
+    "directory": "retrieval/packages/mastra-moss"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "mastra",
+    "moss",
+    "semantic-search",
+    "rag",
+    "ai-agent",
+    "inferedge"
+  ],
+  "author": "InferEdge Inc.",
+  "license": "BSD-2-Clause",
+  "peerDependencies": {
+    "@mastra/core": ">=1.0.0",
+    "@moss-js/moss": "^1.16.0",
+    "zod": "^3.0.0 || ^4.0.0"
+  },
+  "overrides": {
+    "postcss": "8.5.32",
+    "fast-uri": "4.2.3"
+  },
+  "devDependencies": {
+    "@mastra/core": "1.26.0",
+    "@moss-js/moss": "1.26.0",
+    "@types/node": "22.13.14",
+    "tsup": "8.4.0",
+    "typescript": "5.8.2",
+    "vitest": "4.1.12",
+    "zod": "3.25.76"
+  }
+}

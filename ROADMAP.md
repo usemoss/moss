@@ -25,7 +25,7 @@ A hosted, OpenAI-compatible LLM API with opt-in retrieval. The gateway and model
 
 ## Search SDK
 
-The on-device retrieval SDK, its integrations and its connectors. Its guide is [docs/retrieval.md](docs/retrieval.md).
+The on-device retrieval SDK, its integrations and its connectors. Its guide is [retrieval/README.md](retrieval/README.md).
 
 ### Shipped
 
