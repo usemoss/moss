@@ -46,7 +46,7 @@
   "devDependencies": {
     "@moss-js/moss": "1.26.0",
     "@types/node": "22.13.14",
-    "ai": "7.0.8",
+    "ai": "7.0.35",
     "tsup": "8.4.0",
     "typescript": "5.8.2",
     "vitest": "4.1.12",
