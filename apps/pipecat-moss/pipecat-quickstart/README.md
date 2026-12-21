@@ -17,7 +17,7 @@ Build and deploy your first voice AI bot in under 10 minutes. Develop locally, t
 
 You'll need API keys from four services:
 
-- [Moss](https://portal.usemoss.dev) for semantic retrieval
+- [Moss](https://portal.moss.dev) for semantic retrieval
 - [Deepgram](https://console.deepgram.com/signup) for Speech-to-Text
 - [OpenAI](https://auth.openai.com/create-account) for LLM inference
 - [Cartesia](https://play.cartesia.ai/sign-up) for Text-to-Speech

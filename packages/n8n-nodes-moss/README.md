@@ -45,7 +45,7 @@ n8n start
 
 ## Credentials
 
-Create a **Moss API** credential with values from the [Moss Portal](https://portal.usemoss.dev):
+Create a **Moss API** credential with values from the [Moss Portal](https://portal.moss.dev):
 
 | Field | Description |
 |---|---|

@@ -12,7 +12,7 @@ pip install sim-moss
 
 ## Prerequisites
 
-- Moss project ID and project key (get them from [Moss Portal](https://portal.usemoss.dev))
+- Moss project ID and project key (get them from [Moss Portal](https://portal.moss.dev))
 - Python 3.10+
 - A sim.ai workspace with a deployed workflow
 

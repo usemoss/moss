@@ -22,7 +22,7 @@ Microphone → Daily/WebRTC → Deepgram STT → Moss Retrieval → Ollama LLM �
 - [Docker](https://www.docker.com/) and Docker Compose
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) (for one-time index setup)
 - API keys:
-  - [Moss](https://portal.usemoss.dev) — semantic retrieval
+  - [Moss](https://portal.moss.dev) — semantic retrieval
   - [Deepgram](https://console.deepgram.com/signup) — speech-to-text
   - [Hume AI](https://platform.hume.ai) — text-to-speech
 

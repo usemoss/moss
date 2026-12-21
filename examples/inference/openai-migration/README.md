@@ -30,7 +30,7 @@ Node:
 +})
 ```
 
-The project id and key come from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys). The index is the one [grounded-answer](../grounded-answer) creates; the header can also be set per request. In each call, set `model` to `moss/fastlane-1` or an id from `GET /v1/models`.
+The project id and key come from the [API keys page](https://portal.moss.dev/dashboard/settings/api-keys). The index is the one [grounded-answer](../grounded-answer) creates; the header can also be set per request. In each call, set `model` to `moss/fastlane-1` or an id from `GET /v1/models`.
 
 ## Responses
 

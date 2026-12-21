@@ -99,7 +99,7 @@ asyncio.run(main())
 ### Prerequisites
 
 - Python 3.8 or higher
-- Valid Moss project credentials from [Moss Portal](https://portal.usemoss.dev)
+- Valid Moss project credentials from [Moss Portal](https://portal.moss.dev)
 
 ### Environment setup
 

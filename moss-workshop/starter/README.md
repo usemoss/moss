@@ -17,7 +17,7 @@ pip install -r requirements.txt
 # 3. Add your keys
 cp .env.example .env
 #    then edit .env:
-#    MOSS_PROJECT_ID, MOSS_PROJECT_KEY   <- from https://portal.usemoss.dev
+#    MOSS_PROJECT_ID, MOSS_PROJECT_KEY   <- from https://portal.moss.dev
 #    LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET
 #    OPENAI_API_KEY, DEEPGRAM_API_KEY
 

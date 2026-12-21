@@ -57,6 +57,6 @@ Speak into your microphone and the agent responds out loud.
 ## Resources
 
 - [Docs](https://docs.moss.dev/?utm_source=github&utm_medium=readme&utm_campaign=voice-agent)
-- [Portal](https://portal.usemoss.dev/?utm_source=github&utm_medium=readme&utm_campaign=voice-agent)
+- [Portal](https://portal.moss.dev/?utm_source=github&utm_medium=readme&utm_campaign=voice-agent)
 - [GitHub](https://github.com/usemoss/moss)
 - [Discord](https://discord.com/invite/eMXExuafBR?utm_source=github&utm_medium=readme&utm_campaign=voice-agent)

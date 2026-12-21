@@ -216,7 +216,7 @@ async def bot(runner_args: RunnerArguments):
         for var in missing_vars:
             logger.error(f"   - {var}")
         logger.error("\nPlease update your .env file with the required API keys")
-        logger.error("Get your Moss credentials from: https://portal.usemoss.dev")
+        logger.error("Get your Moss credentials from: https://portal.moss.dev")
         logger.error("Ollama runs locally — no API key needed")
         return
 

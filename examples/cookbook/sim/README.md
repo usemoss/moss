@@ -14,7 +14,7 @@ sim.ai workflow
 
 ## Prerequisites
 
-- [Moss Portal](https://portal.usemoss.dev) project with credentials
+- [Moss Portal](https://portal.moss.dev) project with credentials
 - sim.ai workspace with a deployed workflow
 - Python 3.10+
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)

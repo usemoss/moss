@@ -22,7 +22,7 @@ apps/docker/
 
 **1. Configure credentials**
 
-Get your project credentials from the [Moss Portal](https://portal.usemoss.dev).
+Get your project credentials from the [Moss Portal](https://portal.moss.dev).
 
 ```bash
 cp .env.example .env

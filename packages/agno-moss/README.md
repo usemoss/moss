@@ -14,7 +14,7 @@ uv add agno-moss
 
 ## Prerequisites
 
-- Moss project ID and project key — get them from the [Moss Portal](https://portal.usemoss.dev)
+- Moss project ID and project key — get them from the [Moss Portal](https://portal.moss.dev)
 - Python 3.10+
 - An Agno-compatible model provider (OpenAI, Anthropic, etc.)
 

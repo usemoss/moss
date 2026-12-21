@@ -10,7 +10,7 @@ pip install elevenlabs-moss
 
 ## Prerequisites
 
-- Moss project ID and project key (get them from [Moss Portal](https://portal.usemoss.dev))
+- Moss project ID and project key (get them from [Moss Portal](https://portal.moss.dev))
 - ElevenLabs API key and a Conversational AI agent ID (get them from [ElevenLabs](https://elevenlabs.io))
 
 ## Usage
