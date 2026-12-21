@@ -104,6 +104,6 @@ A sample React app is included in the `react-app` folder that demonstrates how t
 ## Resources
 
 - [Docs](https://docs.moss.dev/?utm_source=github&utm_medium=readme&utm_campaign=image-search)
-- [Portal](https://portal.usemoss.dev/?utm_source=github&utm_medium=readme&utm_campaign=image-search)
+- [Portal](https://portal.moss.dev/?utm_source=github&utm_medium=readme&utm_campaign=image-search)
 - [GitHub](https://github.com/usemoss/moss)
 - [Discord](https://discord.com/invite/eMXExuafBR?utm_source=github&utm_medium=readme&utm_campaign=image-search)

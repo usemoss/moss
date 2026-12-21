@@ -10,7 +10,7 @@ No network hop on the hot path. No clusters to tune. Point the SDK at Moss Cloud
 
 ## Quickstart
 
-[Sign up](https://portal.usemoss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys). The SDK uses the same credentials as Inference.
+[Sign up](https://portal.moss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.moss.dev/dashboard/settings/api-keys). The SDK uses the same credentials as Inference.
 
 ```bash
 export MOSS_PROJECT_ID="your-project-id"

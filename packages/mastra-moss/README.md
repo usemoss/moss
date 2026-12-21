@@ -12,7 +12,7 @@ npm install @moss-tools/mastra @moss-js/moss @mastra/core zod
 
 ## Prerequisites
 
-- Moss project ID and project key — get them from the [Moss Portal](https://portal.usemoss.dev)
+- Moss project ID and project key — get them from the [Moss Portal](https://portal.moss.dev)
 - Node.js 22.13+ (required by `@mastra/core`)
 
 ## Quickstart

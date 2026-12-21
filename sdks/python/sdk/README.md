@@ -413,7 +413,7 @@ pip install moss
 
 2. **Get your credentials:**
 
-Sign in to the [Moss portal](https://portal.usemoss.dev), copy your project ID and create a key on the **API Keys** page.
+Sign in to the [Moss portal](https://portal.moss.dev), copy your project ID and create a key on the **API Keys** page.
 
 3. **Pass them to the client:**
 

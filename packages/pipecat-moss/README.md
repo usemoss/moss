@@ -13,7 +13,7 @@ pip install pipecat-moss
 ```
 
 ## Prerequisites
-- Moss project ID and project key (get them from [Moss Portal](https://portal.usemoss.dev))
+- Moss project ID and project key (get them from [Moss Portal](https://portal.moss.dev))
 - Deepgram, OpenAI, Cartesia API keys (to run the example)
 
 ## Usage with Pipecat Pipeline

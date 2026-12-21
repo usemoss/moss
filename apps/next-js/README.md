@@ -20,7 +20,7 @@ This demo showcases how to use `@moss-dev/moss-web` to interact with Moss from a
    ```
 
 2. **Configure Credentials**:
-   Get your credentials from the [Moss Portal](https://portal.usemoss.dev), then enter your `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` in the app UI after it starts.
+   Get your credentials from the [Moss Portal](https://portal.moss.dev), then enter your `MOSS_PROJECT_ID` and `MOSS_PROJECT_KEY` in the app UI after it starts.
 
 3. **Run Development Server**:
    ```bash

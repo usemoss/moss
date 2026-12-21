@@ -313,7 +313,7 @@ export default function Home() {
 					</p>
 					<div className='mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row'>
 						<a
-							href='https://portal.usemoss.dev/auth/sign-up'
+							href='https://portal.moss.dev/auth/sign-up'
 							target='_blank'
 							rel='noopener noreferrer'
 							className='inline-flex items-center justify-center rounded-lg bg-white px-6 py-3 text-base font-normal text-[--color-moss-dark] hover:opacity-90 transition-opacity duration-100'

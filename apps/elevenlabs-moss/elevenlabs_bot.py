@@ -49,7 +49,7 @@ async def main():
     if missing:
         logger.error("Missing required environment variables: %s", ", ".join(missing))
         logger.error("Copy env.example to .env and fill in your credentials.")
-        logger.error("  Moss credentials: https://portal.usemoss.dev")
+        logger.error("  Moss credentials: https://portal.moss.dev")
         logger.error("  ElevenLabs API key: https://elevenlabs.io")
         return
 

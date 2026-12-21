@@ -8,7 +8,7 @@ Get from zero to your first query in under 5 minutes.
 
 ## 1. Sign in to the portal
 
-Open [portal.usemoss.dev](https://portal.usemoss.dev) and sign in. You'll land straight in the **Create your first index** onboarding dialog.
+Open [portal.moss.dev](https://portal.moss.dev) and sign in. You'll land straight in the **Create your first index** onboarding dialog.
 
 ## 2. Create your first index
 

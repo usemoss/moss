@@ -10,7 +10,7 @@ pip install strands-agents-moss
 
 ## Prerequisites
 
-- Moss project ID and project key (get them from [Moss Portal](https://portal.usemoss.dev))
+- Moss project ID and project key (get them from [Moss Portal](https://portal.moss.dev))
 - Python 3.10+
 - **Model provider credentials** — Strands Agents defaults to [Amazon Bedrock](https://aws.amazon.com/bedrock/) as the LLM provider. Make sure your AWS credentials are configured (e.g. `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`). To use a different provider, see [Choosing a model provider](#choosing-a-model-provider) below.
 

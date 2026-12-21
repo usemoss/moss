@@ -23,11 +23,11 @@
 
 Low-latency LLM inference with built-in retrieval for real-time and long-running agents.
 
-[Get project credentials](https://portal.usemoss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Benchmarks](#benchmarks) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
+[Get project credentials](https://portal.moss.dev/auth/sign-up) · [Run the quickstart](#first-response) · [Benchmarks](#benchmarks) · [Use an existing OpenAI client](examples/inference/openai-migration/) · [Pricing](https://docs.moss.dev/docs/inference/pricing)
 
 ## First response
 
-[Sign up](https://portal.usemoss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys). Calls are billed against the project's credits; see [pricing](https://docs.moss.dev/docs/inference/pricing).
+[Sign up](https://portal.moss.dev/auth/sign-up), then copy the project id and key from the [API keys page](https://portal.moss.dev/dashboard/settings/api-keys). Calls are billed against the project's credits; see [pricing](https://docs.moss.dev/docs/inference/pricing).
 
 ```bash
 export MOSS_PROJECT_ID="your-project-id"

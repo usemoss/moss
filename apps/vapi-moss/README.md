@@ -15,7 +15,7 @@ User speaks → VAPI STT → LLM refines query → tool-calls request → This s
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - [ngrok](https://ngrok.com/) (for exposing localhost to VAPI)
 - API keys:
-  - [Moss](https://portal.usemoss.dev) — semantic retrieval
+  - [Moss](https://portal.moss.dev) — semantic retrieval
   - [VAPI](https://vapi.ai/) — voice agent platform
 
 ## Quick Start

@@ -65,7 +65,7 @@ export default function Navbar() {
 						))}
 						<div className='hidden md:flex items-center ml-4'>
 							<Link
-								href='https://portal.usemoss.dev/auth/sign-up'
+								href='https://portal.moss.dev/auth/sign-up'
 								target='_blank'
 								rel='noopener noreferrer'
 							>
@@ -128,7 +128,7 @@ export default function Navbar() {
 										transition={{ delay: navItems.length * 0.1 + 0.1 }}
 										className='flex flex-col gap-3 mt-4 pt-4 border-t border-gray-200'
 									>
-										<Link href='https://portal.usemoss.dev/auth/sign-up' target='_blank' rel='noopener noreferrer' onClick={() => setIsOpen(false)}>
+										<Link href='https://portal.moss.dev/auth/sign-up' target='_blank' rel='noopener noreferrer' onClick={() => setIsOpen(false)}>
 											<Button className='w-full text-lg hover:cursor-pointer'>Sign Up</Button>
 										</Link>
 									</motion.div>

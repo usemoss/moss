@@ -33,7 +33,7 @@
   },
   {
     "id": "faq-credits",
-    "text": "How do I get Moss credits? Sign up first at https://portal.usemoss.dev, create a project, and copy your Project ID and Project Key into your project's .env. If you need more credits, find the Moss team at their table."
+    "text": "How do I get Moss credits? Sign up first at https://portal.moss.dev, create a project, and copy your Project ID and Project Key into your project's .env. If you need more credits, find the Moss team at their table."
   },
   {
     "id": "faq-use-moss",

@@ -4,7 +4,7 @@ Runnable examples for [Moss Inference](https://docs.moss.dev/docs/inference/over
 
 ## Prerequisites
 
-- A project id and key. [Sign up](https://portal.usemoss.dev/auth/sign-up), then copy them from the [API keys page](https://portal.usemoss.dev/dashboard/settings/api-keys):
+- A project id and key. [Sign up](https://portal.moss.dev/auth/sign-up), then copy them from the [API keys page](https://portal.moss.dev/dashboard/settings/api-keys):
 
   ```bash
   export MOSS_PROJECT_ID=your_project_id

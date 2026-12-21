@@ -66,7 +66,7 @@ Microphone → ElevenLabs (STT → LLM → TTS) → Speaker
 
 ## 2. Set Up Moss
 
-1. Go to [portal.usemoss.dev](https://portal.usemoss.dev) and create a project
+1. Go to [portal.moss.dev](https://portal.moss.dev) and create a project
 2. Create an index and add your FAQ documents
 3. Copy your **Project ID**, **Project Key**, and **Index Name**
 
@@ -107,7 +107,7 @@ Speak into your microphone. The agent searches Moss on every question and answer
 
 | Variable | Description |
 |----------|-------------|
-| `MOSS_PROJECT_ID` | Moss project ID from [portal.usemoss.dev](https://portal.usemoss.dev) |
+| `MOSS_PROJECT_ID` | Moss project ID from [portal.moss.dev](https://portal.moss.dev) |
 | `MOSS_PROJECT_KEY` | Moss project key |
 | `MOSS_INDEX_NAME` | Name of the Moss index to query |
 | `ELEVENLABS_API_KEY` | ElevenLabs API key from [elevenlabs.io](https://elevenlabs.io) |

@@ -52,6 +52,6 @@ Index loaded successfully.
 ## Resources
 
 - [Docs](https://docs.moss.dev/?utm_source=github&utm_medium=readme&utm_campaign=typescript-examples)
-- [Portal](https://portal.usemoss.dev/?utm_source=github&utm_medium=readme&utm_campaign=typescript-examples)
+- [Portal](https://portal.moss.dev/?utm_source=github&utm_medium=readme&utm_campaign=typescript-examples)
 - [GitHub](https://github.com/usemoss/moss)
 - [Discord](https://discord.com/invite/eMXExuafBR?utm_source=github&utm_medium=readme&utm_campaign=typescript-examples)
