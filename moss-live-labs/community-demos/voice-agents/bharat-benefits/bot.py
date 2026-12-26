@@ -36,6 +36,7 @@ import argparse
 import asyncio
 import base64
 import collections
+import io
 import os
 import re
 import sys
@@ -126,19 +127,31 @@ def _check_env():
         sys.exit(1)
 
 
-def _save_wav(audio: np.ndarray) -> Path:
-    """Write 16-bit mono audio to a temporary WAV file. The caller deletes it."""
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-        sf.write(tmp, audio, SAMPLE_RATE, format="WAV", subtype="PCM_16")
-    return Path(tmp.name)
-
-
 def _delete_audio(path: Path) -> None:
     """Delete a temporary audio file, warning if it has to be left behind."""
     try:
         path.unlink(missing_ok=True)
     except OSError as e:
         print(f"   WARNING: could not delete {path}: {e}", file=sys.stderr)
+
+
+def _write_temp_wav(wav_bytes: bytes) -> Path:
+    """Write WAV bytes to a temporary file. The caller deletes it."""
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        try:
+            tmp.write(wav_bytes)
+        except BaseException:
+            tmp.close()  # Windows cannot delete an open file
+            _delete_audio(Path(tmp.name))
+            raise
+    return Path(tmp.name)
+
+
+def _save_wav(audio: np.ndarray) -> Path:
+    """Save 16-bit mono audio to a temporary WAV file. The caller deletes it."""
+    buffer = io.BytesIO()
+    sf.write(buffer, audio, SAMPLE_RATE, format="WAV", subtype="PCM_16")
+    return _write_temp_wav(buffer.getvalue())
 
 
 # -- Recording: fixed window --------------------------------------------------
@@ -356,23 +369,22 @@ def speak(answer: str) -> None:
 
     wav_bytes = base64.b64decode(audios[0])
 
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-        tmp.write(wav_bytes)
+    audio_path = _write_temp_wav(wav_bytes)
 
     try:
         import simpleaudio as sa
 
-        wave_obj = sa.WaveObject.from_wave_file(tmp.name)
+        wave_obj = sa.WaveObject.from_wave_file(str(audio_path))
         play_obj = wave_obj.play()
         play_obj.wait_done()
     except ImportError:
-        data, sr = sf.read(tmp.name, dtype="int16")
+        data, sr = sf.read(audio_path, dtype="int16")
         sd.play(data, sr)
         sd.wait()
     except Exception as e:
         print(f"   WARNING: playback failed: {e}")
     finally:
-        _delete_audio(Path(tmp.name))
+        _delete_audio(audio_path)
 
 
 # -- Main loop ----------------------------------------------------------------
