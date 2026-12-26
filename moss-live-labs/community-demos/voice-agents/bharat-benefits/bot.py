@@ -40,7 +40,6 @@ import os
 import re
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 import httpx
@@ -127,6 +126,21 @@ def _check_env():
         sys.exit(1)
 
 
+def _save_wav(audio: np.ndarray) -> Path:
+    """Write 16-bit mono audio to a temporary WAV file. The caller deletes it."""
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        sf.write(tmp, audio, SAMPLE_RATE, format="WAV", subtype="PCM_16")
+    return Path(tmp.name)
+
+
+def _delete_audio(path: Path) -> None:
+    """Delete a temporary audio file, warning if it has to be left behind."""
+    try:
+        path.unlink(missing_ok=True)
+    except OSError as e:
+        print(f"   WARNING: could not delete {path}: {e}", file=sys.stderr)
+
+
 # -- Recording: fixed window --------------------------------------------------
 
 
@@ -145,10 +159,7 @@ def record_fixed(seconds: int = 5) -> Path:
         print(f"ERROR: microphone unavailable: {e}", file=sys.stderr)
         sys.exit(1)
 
-    tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-    sf.write(tmp.name, audio, SAMPLE_RATE, subtype="PCM_16")
-    tmp.close()
-    return Path(tmp.name)
+    return _save_wav(audio)
 
 
 # -- Recording: VAD (voice activity detection) --------------------------------
@@ -225,19 +236,19 @@ def record_vad() -> Path:
     audio_bytes = b"".join(frames_recorded)
     audio_array = np.frombuffer(audio_bytes, dtype=np.int16)
 
-    tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-    sf.write(tmp.name, audio_array, SAMPLE_RATE, subtype="PCM_16")
-    tmp.close()
-    return Path(tmp.name)
+    return _save_wav(audio_array)
 
 
 # -- Speech to text (Sarvam STT) ----------------------------------------------
 
 
 def transcribe(audio_path: Path) -> str:
-    """Send audio file to Sarvam STT. Returns transcript string."""
-    with open(audio_path, "rb") as f:
-        audio_bytes = f.read()
+    """Send audio file to Sarvam STT, then delete it. Returns transcript string."""
+    try:
+        audio_bytes = audio_path.read_bytes()
+    finally:
+        # Delete before the request so a failed call never leaves a recording behind.
+        _delete_audio(audio_path)
 
     resp = httpx.post(
         f"{SARVAM_BASE}/speech-to-text",
@@ -251,11 +262,6 @@ def transcribe(audio_path: Path) -> str:
     transcript = data.get("transcript", "").strip()
     lang = data.get("language_code", "unknown")
     print(f"   heard [{lang}]: {transcript}")
-
-    try:
-        audio_path.unlink()
-    except Exception:
-        pass
 
     return transcript
 
@@ -350,9 +356,8 @@ def speak(answer: str) -> None:
 
     wav_bytes = base64.b64decode(audios[0])
 
-    tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-    tmp.write(wav_bytes)
-    tmp.close()
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        tmp.write(wav_bytes)
 
     try:
         import simpleaudio as sa
@@ -366,12 +371,8 @@ def speak(answer: str) -> None:
         sd.wait()
     except Exception as e:
         print(f"   WARNING: playback failed: {e}")
-        return
-
-    try:
-        Path(tmp.name).unlink()
-    except Exception:
-        pass
+    finally:
+        _delete_audio(Path(tmp.name))
 
 
 # -- Main loop ----------------------------------------------------------------
@@ -458,11 +459,11 @@ async def live_loop(
         except httpx.HTTPStatusError as e:
             print(f"\nAPI error {e.response.status_code}: {e.response.text[:200]}")
             print("Retrying next turn ...")
-            time.sleep(1)
+            await asyncio.sleep(1)
         except Exception as e:
             print(f"\nERROR: {e}")
             print("Retrying next turn ...")
-            time.sleep(1)
+            await asyncio.sleep(1)
 
 
 # -- Entry --------------------------------------------------------------------
