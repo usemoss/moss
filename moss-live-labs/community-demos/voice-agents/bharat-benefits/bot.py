@@ -137,14 +137,18 @@ def _delete_audio(path: Path) -> None:
 
 def _write_temp_wav(wav_bytes: bytes) -> Path:
     """Write WAV bytes to a temporary file. The caller deletes it."""
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-        try:
+    path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            path = Path(tmp.name)
             tmp.write(wav_bytes)
-        except BaseException:
-            tmp.close()  # Windows cannot delete an open file
-            _delete_audio(Path(tmp.name))
-            raise
-    return Path(tmp.name)
+    except BaseException:
+        # Closing flushes, so it can fail too. The file is closed by this point,
+        # which Windows requires before deleting it.
+        if path is not None:
+            _delete_audio(path)
+        raise
+    return path
 
 
 def _save_wav(audio: np.ndarray) -> Path:
